@@ -1,5 +1,5 @@
 """
-Components/iOS Native
+Behaviors/iOS Native
 =====================
 
 .. versionadded:: 2.0.1

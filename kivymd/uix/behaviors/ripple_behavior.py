@@ -711,8 +711,8 @@ class M3CommonRipple(CommonRipple):
         self.ripple_pos = (0, 0)
         # TODO: Remove group also deallocates it from mem?
         # Give the shader to Fbo() at creation. Assigning fbo.shader.fs after
-        # the Fbo exists crashes some Adreno drivers on the first draw
-        # (#1900; same fix as kivy/kivy#8098 for BoxShadow).
+        # the Fbo exists crashes on Adreno 620/619 (#1900); same fix as
+        # kivy/kivy#8098 for BoxShadow.
         self.fbo = Fbo(
             size=[50] * 2, group="m3_ripple_behavior", fs=get_ripple_fs()
         )

@@ -1283,9 +1283,7 @@ with open(
     Builder.load_string(kv_file.read())
 
 
-class BaseChipIcon(
-    RippleBehavior, ScaleBehavior, ButtonBehavior, MDIcon
-):
+class BaseChipIcon(RippleBehavior, ScaleBehavior, ButtonBehavior, MDIcon):
     icon_color = ColorProperty(None)
     """
     Button icon color in (r, g, b, a) or string format.

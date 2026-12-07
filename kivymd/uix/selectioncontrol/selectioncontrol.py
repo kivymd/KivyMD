@@ -587,11 +587,7 @@ from kivy.uix.floatlayout import FloatLayout
 
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
-from kivymd.uix.behaviors import (
-    RippleBehavior,
-    IOSGlassBehavior,
-    ScaleBehavior,
-)
+from kivymd.uix.behaviors import IOSGlassBehavior, RippleBehavior, ScaleBehavior
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
 from kivymd.uix.floatlayout import MDFloatLayout
 from kivymd.uix.label import MDIcon
@@ -1005,7 +1001,8 @@ class MDCheckbox(
         if root_checkbox:
             MDCheckbox.__allow_root_checkbox_active = False
             root_checkbox[0].active = True in [
-                child.active for child in ToggleButtonBehavior.get_group("child")
+                child.active
+                for child in ToggleButtonBehavior.get_group("child")
             ]
             MDCheckbox.__allow_root_checkbox_active = True
 

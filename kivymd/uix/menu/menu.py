@@ -1096,7 +1096,8 @@ from kivymd.uix.behaviors import (
     IOSButtonBehavior,
     IOSGlassBehavior,
     RippleBehavior,
-    StencilBehavior, ScaleBehavior,
+    ScaleBehavior,
+    StencilBehavior,
 )
 from kivymd.uix.behaviors.motion_behavior import MotionDropDownMenuBehavior
 from kivymd.uix.boxlayout import MDBoxLayout

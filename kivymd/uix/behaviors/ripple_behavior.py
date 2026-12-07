@@ -174,10 +174,10 @@ from kivy.animation import Animation
 from kivy.clock import Clock
 from kivy.graphics import RenderContext, RoundedRectangle, Translate
 from kivy.properties import (
-    NumericProperty,
-    ListProperty,
     BooleanProperty,
     ColorProperty,
+    ListProperty,
+    NumericProperty,
     OptionProperty,
     VariableListProperty,
 )
@@ -371,7 +371,6 @@ class RippleBehavior:
         if self.ripple_effect:
             Clock.schedule_once(self._set_canvas)
 
-
     def on_touch_down(self, touch):
         """
         Start the ripple and sparkle animation when the widget is touched.
@@ -462,7 +461,11 @@ class RippleBehavior:
         Update geometry transform, touch coordinates, and GLSL shader uniforms.
         """
 
-        if self._ripple_rc is None or self._ripple_rect is None or not self.ripple_effect:
+        if (
+            self._ripple_rc is None
+            or self._ripple_rect is None
+            or not self.ripple_effect
+        ):
             print("_update_uniforms return")
             return
 
@@ -616,7 +619,11 @@ class RippleBehavior:
     def _ensure_on_top(self, *args):
         """Keep the ripple render context at the top of the widget's canvas."""
 
-        if self._reordering_canvas or self._ripple_rc is None or not self.ripple_effect:
+        if (
+            self._reordering_canvas
+            or self._ripple_rc is None
+            or not self.ripple_effect
+        ):
             print("_ensure_on_top return")
             return
 
@@ -642,7 +649,10 @@ class RippleBehavior:
         else:
             Animation.cancel_all(self, "_anim_progress")
             self.finish_ripple()
-            if self._ripple_rc is not None and self._ripple_rc in self.canvas.children:
+            if (
+                self._ripple_rc is not None
+                and self._ripple_rc in self.canvas.children
+            ):
                 self.canvas.remove(self._ripple_rc)
 
 

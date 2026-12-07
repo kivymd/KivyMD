@@ -866,8 +866,8 @@ from kivy.uix.widget import Widget
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
-    RippleBehavior,
     ElevationBehavior,
+    RippleBehavior,
     RotateBehavior,
     ScaleBehavior,
 )
@@ -1440,9 +1440,7 @@ class MDCalendarLayout(ScaleBehavior, ThemableBehavior, GridLayout):
     """
 
 
-class MDDatePickerDaySelectableItem(
-    RippleBehavior, ButtonBehavior, MDLabel
-):
+class MDDatePickerDaySelectableItem(RippleBehavior, ButtonBehavior, MDLabel):
     """
     Implements an element for a grid of calendar dates.
 

@@ -134,7 +134,9 @@ class HomeScreen(MDScreen):
                 icon="menu",
                 pos_hint={"top": 0.98},
                 x=dp(12),
-                on_release=lambda x, touch: MDApp.get_running_app().open_menu(x),
+                on_release=lambda x, touch: MDApp.get_running_app().open_menu(
+                    x
+                ),
             ),
             IOSTabBarLayout(
                 self.tab_bar_vertical,

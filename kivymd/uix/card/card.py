@@ -1326,8 +1326,8 @@ from kivymd.theming import ThemableBehavior
 from kivymd.uix import MDAdaptiveWidget
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    ElevationBehavior,
     DeclarativeBehavior,
+    ElevationBehavior,
     RippleBehavior,
 )
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
@@ -1658,7 +1658,9 @@ class MDCardSwipe(FloatLayout):
     and defaults to `100dp`.
     """
 
-    type_swipe = OptionProperty("hand", options=("auto", "hand"), deprecated=True)
+    type_swipe = OptionProperty(
+        "hand", options=("auto", "hand"), deprecated=True
+    )
     """
     Type of card opening when swipe. Shift the card to the edge or to
     a set position :attr:`~max_opened_x`. Available options are:
@@ -2003,10 +2005,11 @@ class MDCardSwipeFrontBox(MDCard):
         super().__init__(*args, **kwargs)
 
         Logger.warning(
-            f"KivyMD: Do not use more "
-            f"`MDCardSwipeFrontBox` class. "
-            f"See https://kivymd.readthedocs.io/en/latest/components/card/#api-break page"
+            "KivyMD: Do not use more "
+            "`MDCardSwipeFrontBox` class. "
+            "See https://kivymd.readthedocs.io/en/latest/components/card/#api-break page"
         )
+
 
 class MDCardSwipeLayerBox(MDBoxLayout):
     """
@@ -2018,12 +2021,11 @@ class MDCardSwipeLayerBox(MDBoxLayout):
     ..deprecated:: 3.0.0
     """
 
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         Logger.warning(
-            f"KivyMD: Do not use more "
-            f"`MDCardSwipeLayerBox` class. "
-            f"See https://kivymd.readthedocs.io/en/latest/components/card/#api-break page"
+            "KivyMD: Do not use more "
+            "`MDCardSwipeLayerBox` class. "
+            "See https://kivymd.readthedocs.io/en/latest/components/card/#api-break page"
         )

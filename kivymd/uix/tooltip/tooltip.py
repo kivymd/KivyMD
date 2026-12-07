@@ -352,8 +352,8 @@ from kivymd.material_resources import DEVICE_TYPE
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    ElevationBehavior,
     DeclarativeBehavior,
+    ElevationBehavior,
     ScaleBehavior,
     TouchBehavior,
 )
@@ -480,16 +480,13 @@ class MDTooltip(TouchBehavior):
         """Adds a tooltip widget to the screen and animates its display."""
 
         if (
-                not self._tooltip
-                or self._tooltip.parent
-                or (
-                hasattr(self._tooltip, "text")
-                and not self._tooltip.text
-        )
-                or (
+            not self._tooltip
+            or self._tooltip.parent
+            or (hasattr(self._tooltip, "text") and not self._tooltip.text)
+            or (
                 not hasattr(self._tooltip, "text")
                 and not getattr(self._tooltip, "children", None)
-        )
+            )
         ):
             return
 

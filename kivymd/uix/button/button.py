@@ -1051,8 +1051,8 @@ from kivymd.theming import ThemableBehavior
 from kivymd.uix import MDAdaptiveWidget
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    ElevationBehavior,
     DeclarativeBehavior,
+    ElevationBehavior,
     IOSButtonBehavior,
     IOSGlassBehavior,
     IOSStretchBehavior,
@@ -1271,7 +1271,6 @@ class BaseButton(
 
 
 class MDButton(BaseButton, ElevationBehavior, RelativeLayout):
-
     """
     Base class for all buttons.
 

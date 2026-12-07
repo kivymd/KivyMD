@@ -32,7 +32,9 @@ class Example(MDApp, CommonApp):
         menu_items = [
             {
                 "text": f"{i}",
-                "on_release": lambda touch, x=f"Item {i}": self.menu_callback(x),
+                "on_release": lambda touch, x=f"Item {i}": self.menu_callback(
+                    x
+                ),
             }
             for i in range(5)
         ]

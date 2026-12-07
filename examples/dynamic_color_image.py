@@ -15,19 +15,21 @@ KV = """
     orientation: "vertical"
     size_hint_y: None
     height: dp(80)
-    radius:[dp(20), dp(20), dp(20), dp(20)]
+    radius: [dp(20), dp(20), dp(20), dp(20)]
 
     MDLabel:
         text: root.text
         color: (1 - root.md_bg_color[0], 1 - root.md_bg_color[1], 1 - root.md_bg_color[2], 1)
         adaptive_height: True
-        padding:[dp(10), 0]
+        padding: [dp(10), 0]
 
 
 MDScreen:
     md_bg_color: app.theme_cls.backgroundColor
+
     MDScrollView:
-        do_scroll_x:False
+        do_scroll_x: False
+
         MDGridLayout:
             id: card_list
             cols: 3
@@ -45,15 +47,17 @@ class ColorCard(MDBoxLayout):
 class Example(MDApp):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        Window.bind(on_dropfile=self.on_drop_file)
 
-    def on_drop_file(self, sdl: Window, path_to_file: str) -> None:
-        ext = os.path.splitext(path_to_file)[1]
+        Window.bind(on_drop_file=self.on_drop_file)
 
+    def on_drop_file(
+        self, sdl: Window, path_to_file: bytes | str, x: int, y: int, *args
+    ) -> None:
         if isinstance(path_to_file, bytes):
             path_to_file = path_to_file.decode()
-        if isinstance(ext, bytes):
-            ext = ext.decode()
+
+        ext = os.path.splitext(path_to_file)[1]
+
         if ext in [".png", ".jpg"]:
             self.theme_cls.path_to_wallpaper = path_to_file
 
@@ -61,6 +65,7 @@ class Example(MDApp):
         self.theme_cls.dynamic_color = True
         self.theme_cls.theme_style = "Dark"
         self.theme_cls.on_colors = lambda: Clock.schedule_once(self.refresh)
+
         return Builder.load_string(KV)
 
     def theme_switch(self) -> None:
@@ -68,8 +73,10 @@ class Example(MDApp):
 
     def generate_cards(self, *args):
         grid = self.root.ids.card_list
+
         if grid.children:
             return
+
         for name_color in self.theme_cls.current_schemes_color_data:
             grid.add_widget(
                 ColorCard(
@@ -80,6 +87,7 @@ class Example(MDApp):
 
     def refresh(self, *args):
         grid = self.root.ids.card_list
+
         for card, name_color in zip(
             grid.children[::-1], self.theme_cls.current_schemes_color_data
         ):

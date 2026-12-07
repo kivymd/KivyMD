@@ -32,14 +32,16 @@ class Example(MDApp, CommonApp):
         menu_items = [
             {
                 "text": f"{i}",
-                "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                "on_release": lambda touch, x=f"Item {i}": self.menu_callback(x),
             }
             for i in range(5)
         ]
+
         if not self.drop_item_menu:
             self.drop_item_menu = MDDropdownMenu(
                 caller=item, items=menu_items, position="center"
             )
+
         self.drop_item_menu.open()
 
     def menu_callback(self, text_item):

@@ -161,7 +161,7 @@ A simple example
                                         MDButtonText(
                                             text="Open Drawer",
                                         ),
-                                        on_release=lambda x: self.root.get_ids().nav_drawer.set_state(
+                                        on_release=lambda x, y: self.root.get_ids().nav_drawer.set_state(
                                             "toggle"
                                         ),
                                         pos_hint={"center_x": 0.5, "center_y": 0.5},

@@ -256,6 +256,12 @@ class _RefreshScrollEffect(DampedScrollEffect):
     and defaults to `'-100dp'`.
     """
 
+    def reset_scale(self, *args):
+        pass
+
+    def convert_overscroll(self, touch):
+        pass
+
     def on_overscroll(
         self, instance_refresh_scroll_effect, overscroll: Union[int, float]
     ) -> bool:

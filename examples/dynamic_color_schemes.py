@@ -64,6 +64,7 @@ class Example(MDApp, CommonApp):
         self.theme_cls.dynamic_color = True
         self.theme_cls.path_to_wallpaper = "path_to_some_image.png"
         self.theme_cls.on_colors = lambda: Clock.schedule_once(self.refresh)
+
         return Builder.load_string(KV)
 
     def on_start(self):

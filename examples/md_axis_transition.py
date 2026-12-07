@@ -41,6 +41,7 @@ KV = """
             text: root.text
             font_style: "Title"
             role: "medium"
+
         MDLabel:
             text: root.subtext
             font_style: "Label"
@@ -263,6 +264,7 @@ class ExampleApp(MDApp, CommonApp):
 
     def build(self):
         self.transition = MDSharedAxisTransition()
+
         return Builder.load_string(KV)
 
 

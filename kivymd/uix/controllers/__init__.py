@@ -9,3 +9,5 @@ about the state of the current application window.
 """
 
 from .windowcontroller import WindowController
+from .swipecontroller import SwipeController
+

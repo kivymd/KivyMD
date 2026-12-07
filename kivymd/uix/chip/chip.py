@@ -821,7 +821,7 @@ Tap a chip to select it. Multiple chips can be selected or unselected:
                         )
                     )
                     self.screen.get_ids().button.bind(
-                        on_release=lambda x: self.screen.unchecks_chips()
+                        on_release=lambda x, touch: self.screen.unchecks_chips()
                     )
                     return self.screen
 
@@ -1268,9 +1268,8 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivymd import uix_path
 from kivymd.material_resources import DEVICE_TYPE
 from kivymd.uix.behaviors import (
-    CircularRippleBehavior,
-    CommonElevationBehavior,
-    RectangularRippleBehavior,
+    ElevationBehavior,
+    RippleBehavior,
     ScaleBehavior,
     TouchBehavior,
 )
@@ -1285,7 +1284,7 @@ with open(
 
 
 class BaseChipIcon(
-    CircularRippleBehavior, ScaleBehavior, ButtonBehavior, MDIcon
+    RippleBehavior, ScaleBehavior, ButtonBehavior, MDIcon
 ):
     icon_color = ColorProperty(None)
     """
@@ -1353,7 +1352,7 @@ class MDChipLeadingAvatar(BaseChipIcon):
     Implements the leading avatar for the chip.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivymd.uix.behaviors.scale_behavior.ScaleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.label.label.MDIcon`
@@ -1366,7 +1365,7 @@ class MDChipLeadingIcon(BaseChipIcon):
     Implements the leading icon for the chip.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivymd.uix.behaviors.scale_behavior.ScaleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.label.label.MDIcon`
@@ -1379,7 +1378,7 @@ class MDChipTrailingIcon(BaseChipIcon):
     Implements the trailing icon for the chip.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivymd.uix.behaviors.scale_behavior.ScaleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.label.label.MDIcon`
@@ -1413,9 +1412,9 @@ class MDChipText(MDLabel):
 
 class MDChip(
     MDBoxLayout,
-    RectangularRippleBehavior,
+    RippleBehavior,
     ButtonBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     TouchBehavior,
     StateLayerBehavior,
 ):
@@ -1424,9 +1423,9 @@ class MDChip(
 
     For more information, see in the
     :class:`~kivymd.uix.boxlayout.MDBoxLayout` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~kivymd.uix.behaviors.touch_behavior.TouchBehavior`
     classes documentation.
     """
@@ -1800,6 +1799,6 @@ class MDChip(
             return super().add_widget(widget)
 
     def _set_allow_chip_ripple(
-        self, instance: MDChipLeadingIcon | MDChipTrailingIcon
+        self, instance: MDChipLeadingIcon | MDChipTrailingIcon, *args
     ) -> None:
         self._allow_chip_ripple = not self._allow_chip_ripple

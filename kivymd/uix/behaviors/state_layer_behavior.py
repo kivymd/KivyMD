@@ -1,12 +1,198 @@
-# TODO: Add docs.
-
 """
 Behaviors/State Layer
 =====================
 
+Provides :class:`~StateLayerBehavior`, a mixin built on top of
+:class:`~kivymd.uix.behaviors.focus_behavior.StateFocusBehavior` that renders
+`Material Design 3` state layers (hover, press, drag, and disabled overlays)
+on ``canvas.after`` using a ``RoundedRectangle`` colored by
+:attr:`~StateLayerBehavior.state_layer_color`.
+
+The class also defines default `Material Design 3` opacity properties for
+disabled states across `KivyMD` components (such as buttons, cards, chips,
+switches, checkboxes, list items, and text fields) and updates
+:attr:`~StateLayerBehavior.state_layer_color` in response to interaction and
+``disabled`` state changes.
+
 .. seealso::
 
    `Material Design spec, State layers <https://m3.material.io/foundations/interaction/states/state-layers>`_
+
+Example
+=======
+
+.. tabs::
+
+    .. tab:: Declarative KV style
+
+        .. code-block:: python
+
+            from kivy.lang import Builder
+            from kivy.metrics import dp
+            from kivy.properties import ListProperty, StringProperty
+            from kivy.uix.behaviors import ButtonBehavior
+
+            from kivymd.app import MDApp
+            from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
+            from kivymd.uix.boxlayout import MDBoxLayout
+
+            KV = '''
+            <InteractiveTile>:
+                orientation: "vertical"
+                padding: dp(16)
+                spacing: dp(6)
+                size_hint: None, None
+                size: dp(240), dp(120)
+                radius: [dp(16), ]
+                md_bg_color: app.theme_cls.surfaceContainerLowColor
+                _md_bg_color: self.md_bg_color
+
+                MDLabel:
+                    text: root.title
+                    font_style: "Title"
+                    role: "medium"
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.onSurfaceColor
+
+                MDLabel:
+                    id: subtitle
+                    text: root.subtitle
+                    font_style: "Body"
+                    role: "small"
+                    theme_text_color: "Custom"
+                    text_color: app.theme_cls.onSurfaceVariantColor
+
+            MDScreen:
+                md_bg_color: self.theme_cls.backgroundColor
+
+                InteractiveTile:
+                    id: tile
+                    title: "Hover or Press Me"
+                    subtitle: "Uses StateLayerBehavior overlay"
+                    pos_hint: {"center_x": .5, "center_y": .5}
+                    focus_behavior: True
+                    on_leave:
+                        self.state_layer_color = [0, 0, 0, 0]
+                        self.ids.subtitle.text = "Uses StateLayerBehavior leave"
+                    on_enter:
+                        self.state_layer_color = app.theme_cls.onSurfaceColor[:-1] + [self.state_hover]
+                        self.ids.subtitle.text = "Uses StateLayerBehavior enter"
+                    on_press:
+                        self.state_layer_color = app.theme_cls.onSurfaceColor[:-1] + [self.state_press]
+                        self.ids.subtitle.text = "Uses StateLayerBehavior pressed"
+                    on_release:
+                        self.state_layer_color = app.theme_cls.onSurfaceColor[:-1] + [self.state_hover]
+                        self.ids.subtitle.text = "Uses StateLayerBehavior released"
+            '''
+
+
+            class InteractiveTile(ButtonBehavior, StateLayerBehavior, MDBoxLayout):
+                title = StringProperty("")
+                subtitle = StringProperty("")
+                radius = ListProperty([dp(16)])
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    return Builder.load_string(KV)
+
+
+            ExampleApp().run()
+
+    .. tab:: Declarative python style
+
+        .. code-block:: python
+
+            from kivy.metrics import dp
+            from kivy.properties import ListProperty, StringProperty
+            from kivy.uix.behaviors import ButtonBehavior
+
+            from kivymd.app import MDApp
+            from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
+            from kivymd.uix.boxlayout import MDBoxLayout
+            from kivymd.uix.label import MDLabel
+            from kivymd.uix.screen import MDScreen
+
+
+            class InteractiveTile(ButtonBehavior, StateLayerBehavior, MDBoxLayout):
+                title = StringProperty("")
+                subtitle = StringProperty("")
+                radius = ListProperty([dp(16), ])
+
+                def __init__(self, **kwargs):
+                    super().__init__(**kwargs)
+                    self.orientation = "vertical"
+                    self.padding = dp(16)
+                    self.spacing = dp(6)
+                    self.size_hint = (None, None)
+                    self.size = (dp(240), dp(120))
+                    self.focus_behavior = True
+
+                    self.widgets = [
+                        MDLabel(
+                            text=self.title,
+                            font_style="Title",
+                            role="medium",
+                            theme_text_color="Custom",
+                        ),
+                        MDLabel(
+                            id="subtitle",
+                            text=self.subtitle,
+                            font_style="Body",
+                            role="small",
+                            theme_text_color="Custom",
+                        )
+                    ]
+
+                def on_enter(self, *args):
+                    super().on_enter()
+
+                    self.state_layer_color = self.theme_cls.onSurfaceColor[:-1] + [
+                        self.state_hover
+                    ]
+                    self.get_ids().subtitle.text = "Uses StateLayerBehavior enter"
+
+                def on_leave(self, *args):
+                    super().on_leave()
+
+                    self.state_layer_color = [0, 0, 0, 0]
+                    self.get_ids().subtitle.text = "Uses StateLayerBehavior leave"
+
+                def on_press(self, *args):
+                    super().on_press(*args)
+
+                    self.state_layer_color = self.theme_cls.onSurfaceColor[:-1] + [
+                        self.state_press
+                    ]
+                    self.get_ids().subtitle.text = "Uses StateLayerBehavior pressed"
+
+                def on_release(self, *args):
+                    super().on_release(*args)
+
+                    self.state_layer_color = self.theme_cls.onSurfaceColor[:-1] + [
+                        self.state_hover
+                    ]
+                    self.get_ids().subtitle.text = "Uses StateLayerBehavior released"
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    self.theme_cls.theme_style = "Dark"
+                    return MDScreen(
+                        InteractiveTile(
+                            title="Hover or Press Me",
+                            subtitle="Uses StateLayerBehavior overlay",
+                            pos_hint={"center_x": 0.5, "center_y": 0.5},
+                            md_bg_color=self.theme_cls.surfaceContainerLowColor,
+                        ),
+                        md_bg_color=self.theme_cls.backgroundColor
+                    )
+
+
+            ExampleApp().run()
+
+.. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/state-layer-behavior-example.gif
+    :align: center
 """
 
 from kivy import platform
@@ -17,15 +203,28 @@ from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
 
 Builder.load_string(
     """
+
 <StateLayerBehavior>
     canvas.after:
-        Color
+        PushMatrix
+        Rotate:
+            angle:
+                self.rotate_value_angle \
+                if hasattr(self, "rotate_value_angle") \
+                else 0
+            axis:
+                tuple(self.rotate_value_axis) \
+                if hasattr(self, "rotate_value_axis") \
+                else (0, 0, 1)
+            origin: self.center
+        Color:
             rgba: self.state_layer_color
         RoundedRectangle:
             group: "State_layer_instruction"
             size: self.size
             pos: self.pos
             radius: self.radius if hasattr(self, "radius") else [0, ]
+        PopMatrix
 """,
     filename="StateLayerBehavior.kv",
 )
@@ -33,6 +232,24 @@ Builder.load_string(
 # TODO: Add methods `set_text_color` and `set_icon_color`
 #  (methods that set the color of text and icons in the state
 #  `on_enter` and `on_leave` and `pressed`).
+
+_STATE_LAYER_WIDGET_NAMES = (
+    "MDCard",
+    "MDTextField",
+    "MDIconButton",
+    "MDButton",
+    "MDFabButton",
+    "MDExtendedFabButton",
+    "MDSegmentedButton",
+    "MDChip",
+    "MDSwitch",
+    "MDCheckbox",
+    "MDListItem",
+    "BaseListItem",
+    "MDTabsItem",
+    "MDNavigationDrawerItem",
+)
+_WIDGET_NAME_CACHE: dict[type, str | None] = {}
 
 
 class StateLayerBehavior(StateFocusBehavior):
@@ -208,9 +425,6 @@ class StateLayerBehavior(StateFocusBehavior):
     _shadow_softness = [0, 0]
     _elevation_level = 0
 
-    # def __init__(self, *args, **kwargs):
-    #     super().__init__(*args, **kwargs)
-
     def set_properties_widget(self) -> None:
         """Fired `on_release/on_press/on_enter/on_leave` events."""
 
@@ -221,122 +435,118 @@ class StateLayerBehavior(StateFocusBehavior):
     def on_disabled(self, instance, value) -> None:
         """Fired when the `disabled` value changes."""
 
-        from kivymd.uix.button import (
-            MDButton,
-            MDExtendedFabButton,
-            MDFabButton,
-            MDIconButton,
-        )
-        from kivymd.uix.card import MDCard
-        from kivymd.uix.list import BaseListItem
-        from kivymd.uix.segmentedbutton import MDSegmentedButtonItem
-        from kivymd.uix.segmentedbutton.segmentedbutton import (
-            MDSegmentButtonSelectedIcon,
-        )
-        from kivymd.uix.selectioncontrol import MDSwitch
-        from kivymd.uix.textfield import MDTextField
-
         if value and not self._is_already_disabled:
             self._is_already_disabled = True
-            if isinstance(self, MDCard):
-                self.state_layer_color = (
-                    {
-                        "filled": self.theme_cls.surfaceColor[:-1]
-                        + [
+            widget_name = self._match_widget_name(self)
+            theme = self.theme_cls
+            bg_disabled = getattr(self, "md_bg_color_disabled", None)
+
+            if widget_name == "MDCard":
+                if bg_disabled:
+                    self.state_layer_color = bg_disabled
+                else:
+                    style = getattr(self, "style", None)
+
+                    if style == "filled":
+                        self.state_layer_color = theme.surfaceColor[:-1] + [
                             self.card_filled_opacity_value_disabled_state_container
-                        ],
-                        "outlined": self.theme_cls.outlineColor[:-1]
-                        + [
+                        ]
+                    elif style == "outlined":
+                        self.state_layer_color = theme.outlineColor[:-1] + [
                             self.card_outlined_opacity_value_disabled_state_container
-                        ],
-                        "elevated": self.theme_cls.surfaceVariantColor[:-1]
-                        + [
+                        ]
+                    elif style == "elevated":
+                        self.state_layer_color = theme.surfaceVariantColor[
+                            :-1
+                        ] + [
                             self.card_opacity_value_disabled_state_elevated_container
-                        ],
-                    }[self.style]
-                    if not self.md_bg_color_disabled
-                    else self.md_bg_color_disabled
-                )
-            elif isinstance(self, MDIconButton):
-                self.state_layer_color = (
-                    {
-                        "tonal": self.theme_cls.onSurfaceColor[:-1]
-                        + [
+                        ]
+            elif widget_name == "MDIconButton":
+                if bg_disabled:
+                    self.state_layer_color = bg_disabled
+                else:
+                    style = getattr(self, "style", None)
+
+                    if style == "tonal":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
                             self.icon_button_tonal_opacity_value_disabled_container
-                        ],
-                        "filled": self.theme_cls.onSurfaceColor[:-1]
-                        + [
+                        ]
+                    elif style == "filled":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
                             self.icon_button_filled_opacity_value_disabled_container
-                        ],
-                        "outlined": self.theme_cls.onSurfaceColor[:-1]
-                        + [
+                        ]
+                    elif style == "outlined":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
                             self.icon_button_outlined_opacity_value_disabled_container
-                        ],
-                        "standard": self.theme_cls.transparentColor,
-                    }[self.style]
-                    if not self.md_bg_color_disabled
-                    else self.md_bg_color_disabled
-                )
-            elif isinstance(self, MDButton):
-                self.state_layer_color = (
-                    {
-                        "elevated": self.theme_cls.onSurfaceColor[:-1]
-                        + [
+                        ]
+                    elif style == "standard":
+                        self.state_layer_color = theme.transparentColor
+            elif widget_name == "MDButton":
+                if bg_disabled:
+                    self.state_layer_color = bg_disabled
+                else:
+                    style = getattr(self, "style", None)
+
+                    if style == "elevated":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
                             self.button_elevated_opacity_value_disabled_container
-                        ],
-                        "tonal": self.theme_cls.onSurfaceColor[:-1]
-                        + [self.button_tonal_opacity_value_disabled_container],
-                        "filled": self.theme_cls.onSurfaceColor[:-1]
-                        + [self.button_filled_opacity_value_disabled_container],
-                        "outlined": self.theme_cls.onSurfaceColor[:-1]
-                        + [
+                        ]
+                    elif style == "tonal":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
+                            self.button_tonal_opacity_value_disabled_container
+                        ]
+                    elif style == "filled":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
+                            self.button_filled_opacity_value_disabled_container
+                        ]
+                    elif style == "outlined":
+                        self.state_layer_color = theme.onSurfaceColor[:-1] + [
                             self.button_outlined_opacity_value_disabled_container
-                        ],
-                        "text": self.theme_cls.transparentColor,
-                    }[self.style]
-                    if not self.md_bg_color_disabled
-                    else self.md_bg_color_disabled
-                )
-            elif isinstance(self, (MDFabButton, MDExtendedFabButton)):
+                        ]
+                    elif style == "text":
+                        self.state_layer_color = theme.transparentColor
+            elif widget_name in ("MDFabButton", "MDExtendedFabButton"):
                 self.state_layer_color = (
-                    self.theme_cls.onSurfaceColor[:-1]
+                    theme.onSurfaceColor[:-1]
                     + [self.fab_button_opacity_value_disabled_container]
-                    if not self.md_bg_color_disabled
-                    else self.md_bg_color_disabled
+                    if not bg_disabled
+                    else bg_disabled
                 )
-            elif isinstance(self, MDTextField):
-                if self.mode == "filled":
-                    self.state_layer_color = self.theme_cls.onSurfaceColor[
-                        :-1
-                    ] + [
+            elif widget_name == "MDTextField":
+                if getattr(self, "mode", None) == "filled":
+                    self.state_layer_color = theme.onSurfaceColor[:-1] + [
                         self.text_field_filled_opacity_value_disabled_state_container
                     ]
                 else:
-                    self.state_layer_color = self.theme_cls.transparentColor
-            elif isinstance(self.parent, MDSegmentedButtonItem):
+                    self.state_layer_color = theme.transparentColor
+            elif widget_name == "MDSegmentedButton":
+                parent_bg_disabled = getattr(
+                    self.parent, "md_bg_color_disabled", None
+                )
                 self.state_layer_color = (
-                    self.theme_cls.onSurfaceColor[:-1]
+                    theme.onSurfaceColor[:-1]
                     + [self.segmented_button_opacity_value_disabled_container]
-                    if not self.parent.md_bg_color_disabled
-                    else self.parent.md_bg_color_disabled
+                    if not parent_bg_disabled
+                    else parent_bg_disabled
                 )
-            elif isinstance(self, MDSwitch):
+            elif widget_name == "MDSwitch":
+                base_color = (
+                    theme.surfaceContainerHighestColor
+                    if not getattr(self, "active", False)
+                    else theme.onSurfaceColor
+                )
                 self.state_layer_color = (
-                    (
-                        self.theme_cls.surfaceContainerHighestColor
-                        if not self.active
-                        else self.theme_cls.onSurfaceColor
-                    )[:-1]
+                    base_color[:-1]
                     + [self.switch_opacity_value_disabled_container]
-                    if not self.md_bg_color_disabled
-                    else self.md_bg_color_disabled
+                    if not bg_disabled
+                    else bg_disabled
                 )
-            elif isinstance(self, BaseListItem):
+            elif widget_name in ("MDListItem", "BaseListItem"):
                 self.state_layer_color = (
-                    self.theme_cls.onSurfaceColor[:-1]
+                    theme.onSurfaceColor[:-1]
                     + [self.list_opacity_value_disabled_container]
-                    if not self.md_bg_color_disabled
-                    else self.md_bg_color_disabled
+                    if not bg_disabled
+                    else bg_disabled
                 )
         elif not value and self._is_already_disabled:
             self.state_layer_color = self.theme_cls.transparentColor
@@ -373,6 +583,11 @@ class StateLayerBehavior(StateFocusBehavior):
         self.set_properties_widget()
 
     def _restore_properties(self):
+        """
+        Saves elevation, shadow softness, and background properties on hover,
+        and restores them when returning to the resting state.
+        """
+
         if self._state == self.state_hover and self.focus_behavior:
             if hasattr(self, "elevation_level"):
                 self._elevation_level = self.elevation_level
@@ -395,127 +610,94 @@ class StateLayerBehavior(StateFocusBehavior):
     #  ignored. For example, for the `MDSwitch` widget, the color of the status
     #  of the `Thumb` element and the color of the icon are ignored.
     def _get_target_color(self):
-        from kivymd.uix.button import (
-            MDButton,
-            MDExtendedFabButton,
-            MDFabButton,
-            MDIconButton,
-        )
-        from kivymd.uix.card import MDCard
-        from kivymd.uix.chip import MDChip
-        from kivymd.uix.list import BaseListItem
-        from kivymd.uix.navigationdrawer import MDNavigationDrawerItem
-        from kivymd.uix.segmentedbutton.segmentedbutton import (
-            MDSegmentedButtonContainer,
-        )
-        from kivymd.uix.selectioncontrol import MDCheckbox, MDSwitch
-        from kivymd.uix.textfield import MDTextField
+        """
+        Returns the base RGBA color for the state layer according to the
+        widget type, style, or state, or ``None`` if the widget is disabled.
+        """
 
-        target_color = None
+        if self.disabled:
+            return None
 
-        if not self.disabled:
-            self._restore_properties()
+        widget_name = self._match_widget_name(self)
+        theme = self.theme_cls
 
-            if isinstance(self, MDTextField):
-                if self.mode == "filled":
-                    target_color = self.theme_cls.onSurfaceColor
-                else:
-                    target_color = self.theme_cls.transparentColor
-            elif isinstance(self, (MDCard, BaseListItem)) and not isinstance(
-                self, MDNavigationDrawerItem
-            ):
-                target_color = self.theme_cls.onSurfaceColor
-            elif isinstance(self, MDNavigationDrawerItem):
-                target_color = self.theme_cls.onSecondaryContainerColor
-            elif isinstance(self.parent, MDSegmentedButtonContainer):
-                target_color = (
-                    self.theme_cls.onSurfaceColor
-                    if not self.active
-                    else self.theme_cls.onSecondaryContainerColor
-                )
-            elif isinstance(self, MDChip):
-                # Here, depending on the widget state (focus/pressed...)
-                # we set the target color of the widget's layer.
-                # For example:
-                #
-                #     if self._state == self.state_press:
-                #         target_color = [., ., ., .]
-                #     else:
-                #         ...
-                if self.type == "assist":
-                    target_color = self.theme_cls.onSurfaceColor
-                elif self.type in ["filter", "input", "suggestion"]:
-                    target_color = self.theme_cls.onSurfaceVariantColor
-            elif isinstance(self, MDIconButton):
-                if self.style == "filled":
-                    target_color = self.theme_cls.onPrimaryColor
-                elif self.style == "tonal":
-                    target_color = self.theme_cls.onSecondaryContainerColor
-                elif self.style in ["outlined", "standard"]:
-                    target_color = self.theme_cls.onSurfaceVariantColor
-            elif isinstance(self, MDButton):
-                target_color = (
-                    self.theme_cls.onPrimaryColor
-                    if self.style == "filled"
-                    else self.theme_cls.primaryColor
-                )
-            elif isinstance(self, MDCheckbox):
-                target_color = (
-                    self.theme_cls.primaryColor
-                    if self.active
-                    else self.theme_cls.onSurfaceColor
-                )
-            elif isinstance(self, (MDFabButton, MDExtendedFabButton)):
-                target_color = self.theme_cls.onPrimaryContainerColor
-            elif isinstance(self, MDSwitch):
-                target_color = (
-                    self.theme_cls.primaryColor
-                    if self.active
-                    else self.theme_cls.onSurfaceVariantColor
-                )
-            else:
-                target_color = self.theme_cls.onSurfaceColor
+        if widget_name == "MDTextField":
+            if getattr(self, "mode", None) == "filled":
+                return theme.onSurfaceColor
 
-        return target_color
+            return theme.transparentColor
+
+        if widget_name == "MDNavigationDrawerItem":
+            return theme.onSecondaryContainerColor
+
+        if widget_name in ("MDCard", "MDListItem", "BaseListItem"):
+            return theme.onSurfaceColor
+
+        if widget_name == "MDSegmentedButton":
+            return (
+                theme.onSurfaceColor
+                if not getattr(self, "active", False)
+                else theme.onSecondaryContainerColor
+            )
+
+        if widget_name == "MDChip":
+            chip_type = getattr(self, "type", None)
+
+            if chip_type == "assist":
+                return theme.onSurfaceColor
+            if chip_type in ("filter", "input", "suggestion"):
+                return theme.onSurfaceVariantColor
+
+            return theme.onSurfaceColor
+
+        if widget_name == "MDIconButton":
+            style = getattr(self, "style", None)
+
+            if style == "filled":
+                return theme.onPrimaryColor
+            if style == "tonal":
+                return theme.onSecondaryContainerColor
+            if style in ("outlined", "standard"):
+                return theme.onSurfaceVariantColor
+
+            return theme.onSurfaceColor
+
+        if widget_name == "MDButton":
+            return (
+                theme.onPrimaryColor
+                if getattr(self, "style", None) == "filled"
+                else theme.primaryColor
+            )
+
+        if widget_name == "MDCheckbox":
+            return (
+                theme.primaryColor
+                if getattr(self, "active", False)
+                else theme.onSurfaceColor
+            )
+
+        if widget_name in ("MDFabButton", "MDExtendedFabButton"):
+            return theme.onPrimaryContainerColor
+
+        if widget_name == "MDSwitch":
+            return (
+                theme.primaryColor
+                if getattr(self, "active", False)
+                else theme.onSurfaceVariantColor
+            )
+
+        return theme.onSurfaceColor
 
     def _set_state_layer_color(self):
-        from kivymd.uix.button import (
-            MDButton,
-            MDExtendedFabButton,
-            MDFabButton,
-            MDIconButton,
-        )
-        from kivymd.uix.card import MDCard
-        from kivymd.uix.chip import MDChip
-        from kivymd.uix.list import BaseListItem
-        from kivymd.uix.segmentedbutton.segmentedbutton import (
-            MDSegmentedButtonContainer,
-        )
-        from kivymd.uix.selectioncontrol import MDCheckbox, MDSwitch
-        from kivymd.uix.tab.tab import MDTabsItemBase
-        from kivymd.uix.textfield import MDTextField
+        """
+        Updates :attr:`state_layer_color` based on the current interaction
+        state (hover, press, or rest) and focus settings.
+        """
 
+        widget_name = self._match_widget_name(self)
         target_color = self._get_target_color()
-        if (
-            isinstance(
-                self,
-                (
-                    MDCard,
-                    MDTextField,
-                    MDIconButton,
-                    MDButton,
-                    MDFabButton,
-                    MDExtendedFabButton,
-                    MDChip,
-                    MDSwitch,
-                    MDCheckbox,
-                    BaseListItem,
-                    MDTabsItemBase,
-                ),
-            )
-            or isinstance(self.parent, MDSegmentedButtonContainer)
-            and target_color
-        ):
+
+        if widget_name in _STATE_LAYER_WIDGET_NAMES and target_color:
             if self._state == self.state_hover and self.focus_behavior:
                 if (
                     not self.focus_color
@@ -523,8 +705,8 @@ class StateLayerBehavior(StateFocusBehavior):
                     and self.theme_focus_color == "Primary"
                 ):
                     if (
-                        isinstance(self, MDTextField)
-                        and self.mode == "outlined"
+                        widget_name == "MDTextField"
+                        and getattr(self, "mode", None) == "outlined"
                     ):
                         self.state_layer_color = target_color
                     else:
@@ -537,3 +719,27 @@ class StateLayerBehavior(StateFocusBehavior):
                 self.state_layer_color = target_color[:-1] + [self._state]
             elif not self._state:
                 self.state_layer_color = target_color[:-1] + [self._state]
+
+    def _match_widget_name(self, widget) -> str | None:
+        """
+        Resolves and caches the first matching widget class name in
+        ``type(widget).__mro__`` against :data:`_STATE_LAYER_WIDGET_NAMES`.
+        """
+
+        cls = type(widget)
+        cached = _WIDGET_NAME_CACHE.get(cls)
+
+        if cached is not None or cls in _WIDGET_NAME_CACHE:
+            return cached
+
+        for base in cls.__mro__:
+            name = base.__name__
+
+            if name in _STATE_LAYER_WIDGET_NAMES:
+                _WIDGET_NAME_CACHE[cls] = name
+
+                return name
+
+        _WIDGET_NAME_CACHE[cls] = None
+
+        return None

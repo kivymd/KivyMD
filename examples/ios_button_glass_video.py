@@ -14,7 +14,7 @@ class VideoPlayerWithIOSButton(MDApp):
         layout = MDScreen()
 
         self.video = Video(
-            source="sample.mp4",
+            source="Awesome-Kivy-and-KivyMD.mp4",
             state="play",
             options={"eos": "loop"},
         )
@@ -43,7 +43,7 @@ class VideoPlayerWithIOSButton(MDApp):
 
         return layout
 
-    def toggle_video(self, instance):
+    def toggle_video(self, *args):
         if self.video.state == "play":
             self.video.state = "pause"
             self.root.get_ids().icon.icon = "pause"

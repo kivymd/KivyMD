@@ -55,7 +55,7 @@ from kivy.uix.scrollview import ScrollView
 from kivymd import uix_path
 from kivymd.effects.stiffscroll import StiffScrollEffect
 from kivymd.theming import ThemableBehavior
-from kivymd.uix.behaviors import CommonElevationBehavior, HoverBehavior
+from kivymd.uix.behaviors import ElevationBehavior, HoverBehavior
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
 from kivymd.uix.button import MDIconButton
 from kivymd.uix.menu import MDDropdownMenu
@@ -920,7 +920,7 @@ class TablePagination(BoxLayout):
     """
 
 
-class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
+class MDDataTable(ThemableBehavior, ElevationBehavior, AnchorLayout):
     """
     Datatable class.
 
@@ -1803,7 +1803,7 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
 
     radius = VariableListProperty([dp(6)], length=4)
     """
-    See :attr:`kivymd.uix.behaviors.elevation.CommonElevationBehavior.shadow_radius`
+    See :attr:`kivymd.uix.behaviors.elevation.ElevationBehavior.shadow_radius`
     attribute.
 
     .. versionadded:: 1.2.0

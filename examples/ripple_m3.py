@@ -2,10 +2,7 @@ from kivy.lang import Builder
 
 from examples.common_app import CommonApp
 from kivymd.app import MDApp
-from kivymd.uix.behaviors import (
-    M3CircularRippleBehavior,
-    M3RectangularRippleBehavior,
-)
+from kivymd.uix.behaviors import RippleBehavior
 from kivymd.uix.boxlayout import MDBoxLayout
 
 KV = """
@@ -102,23 +99,18 @@ MDScreen:
 """
 
 
-class M3RippleBox(
-    M3RectangularRippleBehavior,
-    MDBoxLayout,
-):
+class M3RippleBox(RippleBehavior, MDBoxLayout):
     pass
 
 
-class M3RippleCircle(
-    M3CircularRippleBehavior,
-    MDBoxLayout,
-):
+class M3RippleCircle(RippleBehavior, MDBoxLayout):
     pass
 
 
 class Example(MDApp, CommonApp):
     def build(self):
         self.theme_cls.theme_style = "Dark"
+
         return Builder.load_string(KV)
 
 

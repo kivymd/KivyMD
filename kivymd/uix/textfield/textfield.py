@@ -593,8 +593,10 @@ class AutoFormatTelephoneNumber:
         if self.validator and self.validator == "phone":
             if len(self.text) == 14:
                 return
+
             if self.isnumeric(value):
                 return value
+
         return value
 
     def format(self, value) -> None:
@@ -676,6 +678,7 @@ class Validator:
 
         if not re.match(r"[^@]+@[^@]+\.[^@]+", text):
             return True
+
         return False
 
     def is_time_valid(self, text: str) -> bool:
@@ -700,6 +703,7 @@ class Validator:
         yyyy = "[0-9][0-9][0-9][0-9]"
         fmt = self.date_format.split("/")
         args = locals()
+
         # Access  the local variables  dict in the correct format based on
         # date_format split. Example: "mm/dd/yyyy" -> ["mm", "dd", "yyyy"]
         # args[fmt[0]] would be args["mm"] so the month regex string.
@@ -731,7 +735,9 @@ class Validator:
                     return True
 
             self.datetime_date = datetime
+
             return False
+
         return True
 
     def on_date_interval(self, *args) -> None:
@@ -743,6 +749,7 @@ class Validator:
 
             fmt = self.date_format.split("/")
             args = {}
+
             # Convert string inputs into datetime.date objects and store
             # them back into self.date_interval.
             try:
@@ -1972,12 +1979,14 @@ class MDTextField(
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         self.bind(text=self.set_text)
         self.bind(_lines=self.adjust_height)
         self.theme_cls.bind(
             primary_palette=self.update_colors,
             theme_style=self.update_colors,
         )
+
         Clock.schedule_once(self._check_text)
 
     def update_colors(
@@ -2026,6 +2035,7 @@ class MDTextField(
             rectangle = self.canvas.before.get_group(grop_name)[0]
             rectangle.texture = instance.texture
             rectangle.size = instance.texture_size
+
             if instance is self._helper_text_label:
                 rectangle.pos = self.get_adjusted_pos_helper_text_label()
             elif instance is self._leading_icon:
@@ -2042,6 +2052,7 @@ class MDTextField(
                 rectangle.pos = self.get_adjusted_pos_trailing_icon()
             elif instance is self._max_length_label:
                 rectangle.pos = self.get_adjusted_pos_max_length_label()
+
             instance.texture_update()
 
         def update_hint_text_rectangle(*args):
@@ -2339,6 +2350,7 @@ class MDTextField(
                 ]["small"]["font-size"]
                 self._hint_text_label.texture_update()
                 self.set_hint_text_font_size()
+
                 if self.mode == "outlined":
                     self.set_space_in_line(
                         dp(14), self._hint_text_label.texture_size[0] + dp(18)
@@ -2513,6 +2525,7 @@ class MDTextField(
 
     def _set_texture_hint_text_color(self, text_color_focus=False):
         label = self._hint_text_label
+
         if self.error:
             color = self._get_error_color()
         else:
@@ -2770,6 +2783,7 @@ class MDTextField(
                 has_error = True
             else:
                 has_error = False
+
         return has_error
 
     def _get_error_color(self):
@@ -2874,6 +2888,7 @@ class IOSTextField(
             _cursor_blink=self._update_blink_state,
             line_height=self._update_internal_padding,
         )
+
         Clock.schedule_once(self._schedule_update, 0)
 
     def on_padding(self, instance, value) -> None:
@@ -2901,6 +2916,7 @@ class IOSTextField(
                 self._trailing_icon = widget
 
         super().add_widget(widget, index=index, canvas=canvas)
+
         self._update_all()
 
     def on_touch_down(self, touch):

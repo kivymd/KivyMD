@@ -18,7 +18,7 @@ class MainScreen(MDScreen):
             x="12dp",
             icon="menu",
         )
-        menu.bind(on_release=lambda x: MDApp.get_running_app().open_menu(menu))
+        menu.bind(on_release=lambda x, touch: MDApp.get_running_app().open_menu(menu))
 
         self.widgets = [
             MDBoxLayout(

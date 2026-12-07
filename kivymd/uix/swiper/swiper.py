@@ -168,6 +168,7 @@ __all__ = ("MDSwiperItem", "MDSwiper")
 
 import os
 
+from kivy import Logger
 from kivy.animation import Animation
 from kivy.clock import Clock
 from kivy.core.window import Window
@@ -233,11 +234,13 @@ class MDSwiperItem(MDBoxLayout):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         Clock.schedule_once(self._set_size)
         Window.bind(on_resize=self._set_size)
 
     def _set_size(self, *args):
         Clock.schedule_once(lambda x: self._root._reset_size())
+
         if self._selected:
             self._selected_size()
         else:
@@ -354,7 +357,13 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
     )
 
     def __init__(self, *args, **kwargs):
+        Logger.warning(
+            "KivyMD: Do not use more `kivymd.uix.MDSwiper` class. "
+            "Use `kivymd.uix.carousel.MDCarousel`"
+        )
+
         super().__init__(*args, **kwargs)
+
         self.effect_cls = _ScrollViewHardStop
 
     def add_widget(self, widget, index=0):
@@ -363,6 +372,7 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
             items_box = _ItemsBox(_root=self)
             items_box.add_widget(widget)
             self.ids.anchor_scroll.add_widget(items_box)
+
             return
         else:
             return super().add_widget(widget, index=index)
@@ -396,21 +406,22 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
         ].children[0]
 
     def get_items(self):
-        """Returns the list of :class:`MDSwiperItem` children.
+        """
+        Returns the list of :class:`MDSwiperItem` children.
 
         .. note::
-
             Use `get_items()` to get the list of children instead of
             `MDSwiper.children`.
-
         """
 
         children = list(reversed(self.ids.anchor_scroll.children))
         items = [item.children[0] for item in children]
+
         return items
 
     def _reset_size(self, *args):
         children = list(reversed(self.ids.anchor_scroll.children))
+
         if not children:
             return
 
@@ -462,6 +473,7 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
 
     def swipe_left(self):
         previous_index = self._selected - 1
+
         if previous_index == -1:
             self.set_current(0)
             self.dispatch("on_overswipe_left")
@@ -472,6 +484,7 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
     def swipe_right(self):
         next_index = self._selected + 1
         last_index = len(self.ids.anchor_scroll.children) - 1
+
         if next_index == last_index + 1:
             self.set_current(last_index)
             self.dispatch("on_overswipe_right")
@@ -483,11 +496,12 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
         if platform in ["ios", "android"]:
             return super().on_scroll_start(touch)
 
-        # on touch pad events
+        # On touch pad events.
         if touch.button == "scrollright":
             self.swipe_left()
         elif touch.button == "scrollleft":
             self.swipe_right()
+
         return super().on_scroll_start(touch)
 
     def on_touch_down(self, touch):
@@ -508,6 +522,7 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
 
     def on_touch_up(self, touch):
         super().on_touch_up(touch)
+
         if not self._start_touch_x:
             return
 
@@ -519,15 +534,18 @@ class MDSwiper(DeclarativeBehavior, ScrollView):
         if touch_x_diff <= self.swipe_distance:
             if touch_x_diff == 0:
                 return
+
             self._reset_size()
+
             return
 
-        # swipe to left
+        # Swipe to left.
         if self._start_touch_x < touch.pos[0]:
             self.swipe_left()
-        # swipe to right
+        # Swipe to right.
         else:
             self.swipe_right()
 
         self._start_touch_x = None
+
         return

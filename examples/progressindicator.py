@@ -122,6 +122,7 @@ class Example(MDApp, CommonApp):
 
         if self.demo_is_run:
             self.root.ids.circular_indicator.active = True
+
             if self.type_indicator == "determinate":
                 linear_indicator_horizontal.start()
                 linear_indicator_vertical.start()
@@ -130,6 +131,7 @@ class Example(MDApp, CommonApp):
                 Animation(value=80, d=0.2).start(linear_indicator_horizontal)
         else:
             self.root.ids.circular_indicator.active = False
+
             if self.type_indicator == "determinate":
                 linear_indicator_horizontal.stop()
                 linear_indicator_vertical.stop()
@@ -149,6 +151,7 @@ class Example(MDApp, CommonApp):
             self.root.ids.circular_indicator.determinate = (
                 True if type_indicator == "determinate" else False
             )
+
             if type_indicator == "determinate":
                 linear_indicator_horizontal.type = type_indicator
                 linear_indicator_vertical.type = type_indicator

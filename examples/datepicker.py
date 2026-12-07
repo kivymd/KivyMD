@@ -121,6 +121,7 @@ class Example(MDApp, CommonApp):
 
     def build(self):
         self.theme_cls.primary_palette = "Olive"
+
         return Builder.load_string(KV)
 
     def set_range(self, instance_check, active):
@@ -142,7 +143,7 @@ class Example(MDApp, CommonApp):
     def set_type_dialog(self, instance_check, active, type_dialog):
         if active:
             self.type_dialog = type_dialog
-            self.root.ids.field_hint.text = f"{type_dialog} dara picker"
+            self.root.ids.field_hint.text = f"{type_dialog} data picker"
 
     def on_ok(self, *args):
         print(self.date_picker.get_date())

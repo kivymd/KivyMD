@@ -46,8 +46,8 @@ Usage of tooltip plain
 
                 MDTooltipPlain:
                     text:
-                        "Grant value is calculated using the closing stock price \\n"
-                        "from the day before the grant date. Amounts do not \\n"
+                        "Grant value is calculated using the closing stock price \\n" \
+                        "from the day before the grant date. Amounts do not \\n" \
                         "reflect tax witholdings."
 
 
@@ -129,6 +129,7 @@ Usage of tooltip plain
                             pos_hint={"center_x": .5, "center_y": .5}
                         )
                     ]
+                    Clock.schedule_once(self.adjust_width)
 
 
             class Example(MDApp):
@@ -184,8 +185,8 @@ Usage of tooltip rich
 
                     MDTooltipRichSupportingText:
                         text:
-                            "Grant value is calculated using the closing stock price \\n"
-                            "from the day before the grant date. Amounts do not \\n"
+                            "Grant value is calculated using the closing stock price \\n" \
+                            "from the day before the grant date. Amounts do not \\n" \
                             "reflect tax witholdings."
 
                     MDTooltipRichActionButton:
@@ -351,7 +352,7 @@ from kivymd.material_resources import DEVICE_TYPE
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     DeclarativeBehavior,
     ScaleBehavior,
     TouchBehavior,
@@ -441,6 +442,7 @@ class MDTooltip(TouchBehavior):
         """
 
         pos = self.to_window(self.center_x, self.center_y)
+
         if not self.shift_right and not self.shift_left:
             x = pos[0] - (self._tooltip.width / 2)
         else:
@@ -463,6 +465,7 @@ class MDTooltip(TouchBehavior):
             # of the screen.
             if x < 0:
                 x = "10dp"
+
         # If the tooltip position is below bottom the screen border.
         if y < 0:
             y = dp(10)
@@ -470,13 +473,30 @@ class MDTooltip(TouchBehavior):
         else:
             if Window.height - self._tooltip.height < y:
                 y = Window.height - (self._tooltip.height + dp(10))
+
         return x, y
 
     def display_tooltip(self, *args) -> None:
         """Adds a tooltip widget to the screen and animates its display."""
 
-        if not self._tooltip or self._tooltip.parent or not self._tooltip.text:
+        if (
+                not self._tooltip
+                or self._tooltip.parent
+                or (
+                hasattr(self._tooltip, "text")
+                and not self._tooltip.text
+        )
+                or (
+                not hasattr(self._tooltip, "text")
+                and not getattr(self._tooltip, "children", None)
+        )
+        ):
             return
+
+        self._tooltip.opacity = 0
+        self._tooltip.scale_value_x = 0
+        self._tooltip.scale_value_y = 0
+        self._tooltip.shadow_color = [0, 0, 0, 0]
 
         Window.add_widget(self._tooltip)
         x, y = self.adjust_tooltip_position()
@@ -493,11 +513,14 @@ class MDTooltip(TouchBehavior):
         """Animation of opening tooltip on the screen."""
 
         if self._tooltip:
-            self._tooltip.shadow_color = self._tooltip.theme_cls.shadowColor
-            (
-                Animation(scale_value_x=1, scale_value_y=1, d=0.2)
-                + Animation(opacity=1, d=0.2)
-            ).start(self._tooltip)
+            anim = Animation(
+                scale_value_x=1,
+                scale_value_y=1,
+                opacity=1,
+                shadow_color=self._tooltip.theme_cls.shadowColor,
+                d=0.2,
+            )
+            anim.start(self._tooltip)
             self.dispatch("on_open")
 
     def animation_tooltip_dismiss(self, *args) -> None:
@@ -641,7 +664,7 @@ class MDTooltipRich(
     DeclarativeBehavior,
     ThemableBehavior,
     BackgroundColorBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     ScaleBehavior,
     StateLayerBehavior,
     BoxLayout,
@@ -655,7 +678,7 @@ class MDTooltipRich(
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~kivymd.uix.behaviors.scale_behavior.ScaleBehavior` and
     :class:`~kivymd.uix.behaviors.state_layer_behavior.StateLayerBehavior` and
     :class:`~kivy.uix.boxlayout.BoxLayout` and

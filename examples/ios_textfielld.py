@@ -21,11 +21,11 @@ class TestApp(MDApp, CommonApp):
             IOSTextField(
                 IOSTextFieldLeadingIcon(
                     icon="gmail",
-                    on_release=lambda x: print("Tap gmail"),
+                    on_release=lambda x, touch: print("Tap gmail"),
                 ),
                 IOSTextFieldTrailingIcon(
                     icon="account",
-                    on_release=lambda x: print("Tap account"),
+                    on_release=lambda x, touch: print("Tap account"),
                 ),
                 target_background=bg_image,
                 hint_text="Message",
@@ -36,7 +36,7 @@ class TestApp(MDApp, CommonApp):
                 icon="menu",
                 pos_hint={"top": 0.98},
                 x=dp(12),
-                on_release=lambda x: self.open_menu(x),
+                on_release=lambda x, touch: self.open_menu(x),
             ),
         )
 

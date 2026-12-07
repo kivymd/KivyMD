@@ -127,7 +127,7 @@ Example
 
 
             class Example(MDApp):
-                def set_icon(self, heart_outline):
+                def set_icon(self, heart_outline, touch):
                     heart_outline.icon = (
                         "heart"
                         if heart_outline.icon == "heart-outline"
@@ -225,7 +225,7 @@ from kivy.properties import BooleanProperty, ObjectProperty, OptionProperty
 from kivy.uix.behaviors import ButtonBehavior
 
 from kivymd import uix_path
-from kivymd.uix.behaviors import RectangularRippleBehavior
+from kivymd.uix.behaviors import RippleBehavior
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.fitimage import FitImage
 from kivymd.uix.relativelayout import MDRelativeLayout
@@ -236,7 +236,7 @@ with open(
     Builder.load_string(kv_file.read())
 
 
-class MDSmartTileImage(RectangularRippleBehavior, ButtonBehavior, FitImage):
+class MDSmartTileImage(RippleBehavior, ButtonBehavior, FitImage):
     """
     Implements the tile image.
 
@@ -245,7 +245,7 @@ class MDSmartTileImage(RectangularRippleBehavior, ButtonBehavior, FitImage):
         The `SmartTileImage` class has been renamed to `MDSmartTileImage`.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.fitimage.fitimage.FitImage`
     classes documentation.

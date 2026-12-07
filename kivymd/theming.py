@@ -1234,11 +1234,11 @@ class ThemableBehavior(EventDispatcher):
         super().__init__(**kwargs)
 
         # Fix circular imports.
-        from kivymd.uix.behaviors import CommonElevationBehavior
+        from kivymd.uix.behaviors import ElevationBehavior
         from kivymd.uix.label import MDLabel
         from kivymd.uix.textfield import MDTextField
 
-        self.common_elevation_behavior = CommonElevationBehavior
+        self.common_elevation_behavior = ElevationBehavior
         self.md_label = MDLabel
         self.md_textfield = MDTextField
 

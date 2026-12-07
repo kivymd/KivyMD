@@ -19,7 +19,7 @@ Usage
             from kivy.lang import Builder
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import CommonElevationBehavior
+            from kivymd.uix.behaviors import ElevationBehavior
             from kivymd.uix.boxlayout import MDBoxLayout
             from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
 
@@ -39,11 +39,11 @@ Usage
             '''
 
 
-            class FocusWidget(MDBoxLayout, CommonElevationBehavior, StateFocusBehavior):
+            class FocusWidget(MDBoxLayout, ElevationBehavior, StateFocusBehavior):
                 def on_enter(self):
                     '''Fired when mouse enter the bbox of the widget.'''
 
-                    self.md_bg_color = self.theme_cls.surfaceVariantColor
+                    self.md_bg_color = self.theme_cls.onSurfaceVariantColor
 
                 def on_leave(self):
                     '''Fired when the mouse goes outside the widget border.'''
@@ -64,18 +64,18 @@ Usage
         .. code-block:: python
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import CommonElevationBehavior
+            from kivymd.uix.behaviors import ElevationBehavior
             from kivymd.uix.boxlayout import MDBoxLayout
             from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
             from kivymd.uix.label import MDLabel
             from kivymd.uix.screen import MDScreen
 
 
-            class FocusWidget(MDBoxLayout, CommonElevationBehavior, StateFocusBehavior):
+            class FocusWidget(MDBoxLayout, ElevationBehavior, StateFocusBehavior):
                 def on_enter(self):
                     '''Fired when mouse enter the bbox of the widget.'''
 
-                    self.md_bg_color = self.theme_cls.surfaceVariantColor
+                    self.md_bg_color = self.theme_cls.onSurfaceVariantColor
 
                 def on_leave(self):
                     '''Fired when the mouse goes outside the widget border.'''

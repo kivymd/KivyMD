@@ -93,7 +93,7 @@ KivyMD
     Test().run()
 
 .. warning:: Do not use `RotateBehavior` class with classes that inherited`
-    from `CommonElevationBehavior` class. `CommonElevationBehavior` classes
+    from `ElevationBehavior` class. `ElevationBehavior` classes
     by default contains attributes for rotate widget.
 """
 

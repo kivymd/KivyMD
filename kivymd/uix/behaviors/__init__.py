@@ -12,7 +12,7 @@ from .backgroundcolor_behavior import (
 
 # flake8: NOQA
 from .declarative_behavior import DeclarativeBehavior
-from .elevation import CommonElevationBehavior
+from .elevation import CommonElevationBehavior, ElevationBehavior
 from .ios import (
     IOSBackgroundColorBehavior,
     IOSBaseGlassBehavior,
@@ -20,8 +20,6 @@ from .ios import (
     IOSGlassBehavior,
     IOSLiquidDropdownBehavior,
     IOSLiquidDropdownContainer,
-    IOSMetaballBehavior,
-    IOSMetaballContainer,
     IOSNativeBehavior,
     IOSStretchBehavior,
 )
@@ -36,6 +34,7 @@ from .ripple_behavior import (
     M3CircularRippleBehavior,
     M3RectangularRippleBehavior,
     RectangularRippleBehavior,
+    RippleBehavior,
 )
 from .rotate_behavior import RotateBehavior
 from .scale_behavior import ScaleBehavior

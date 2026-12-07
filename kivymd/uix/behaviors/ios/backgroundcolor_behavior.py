@@ -5,6 +5,83 @@ Behaviors/IOS Background Color
 .. versionadded:: 2.0.1
 
 .. note:: The following classes are intended for in-house use of the library.
+
+.. tabs::
+
+    .. tab:: Declarative KV style
+
+        .. code-block:: python
+
+            from kivy.metrics import dp
+            from kivy.lang import Builder
+
+            from kivymd.app import MDApp
+
+            KV = '''
+            <SquircleBox@IOSBackgroundColorBehavior+BoxLayout>:
+                size_hint: None, None
+                size: dp(180), dp(100)
+                pos_hint: {"center_x": 0.55, "center_y": 0.5}
+                bg_color: 0.2, 0.6, 0.9, 1
+                line_color: 1, 1, 1, 1
+                line_width: dp(2)
+                radius: [dp(20), dp(20), dp(20), dp(20)]
+                angle: 10
+
+            MDScreen:
+                md_bg_color: self.theme_cls.backgroundColor
+
+                SquircleBox:
+            '''
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    self.theme_cls.theme_style = "Dark"
+
+                    return Builder.load_string(KV)
+
+
+            ExampleApp().run()
+
+    .. tab:: Declarative Python style
+
+        .. code-block:: python
+
+            from kivy.metrics import dp
+            from kivy.uix.boxlayout import BoxLayout
+
+            from kivymd.app import MDApp
+            from kivymd.uix.behaviors import IOSBackgroundColorBehavior
+            from kivymd.uix.screen import MDScreen
+
+
+            class SquircleBox(IOSBackgroundColorBehavior, BoxLayout):
+                pass
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    self.theme_cls.theme_style = "Dark"
+
+                    return (
+                        MDScreen(
+                            SquircleBox(
+                                size_hint=(None, None),
+                                size=(dp(180), dp(100)),
+                                pos_hint={"center_x": 0.55, "center_y": 0.5},
+                                bg_color=(0.2, 0.6, 0.9, 1),
+                                line_color=(1, 1, 1, 1),
+                                line_width=dp(2),
+                                radius=[dp(20), dp(20), dp(20), dp(20)],
+                                angle=10,
+                            ),
+                            md_bg_color=self.theme_cls.backgroundColor,
+                        )
+                    )
+
+
+            ExampleApp().run()
 """
 
 from __future__ import annotations
@@ -29,20 +106,75 @@ Builder.load_string(
             angle: self.angle
             origin: self._background_origin
         Color:
-            rgba: (1, 1, 1, 1) if root._texture else root._bg_color
+            rgba:
+                (1, 1, 1, 1) \
+                if root._texture \
+                else ( \
+                    root._bg_color \
+                    if ( \
+                        root._bg_color \
+                        and len(root._bg_color) >= 4 \
+                        and root._bg_color[3] > 0 \
+                    ) \
+                    else [0, 0, 0, 0] \
+                )
         Mesh:
             group: "IOS_Background_instruction"
-            vertices: root._squircle_vertices
-            indices: root._squircle_indices
+            vertices:
+                root._squircle_vertices \
+                if ( \
+                    root._texture \
+                    or ( \
+                        root._bg_color \
+                        and len(root._bg_color) >= 4 \
+                        and root._bg_color[3] > 0 \
+                    ) \
+                ) \
+                else []
+            indices:
+                root._squircle_indices \
+                if ( \
+                    root._texture \
+                    or ( \
+                        root._bg_color \
+                        and len(root._bg_color) >= 4 \
+                        and root._bg_color[3] > 0 \
+                    ) \
+                ) \
+                else []
             mode: "triangle_fan"
             texture: root._texture
         Color:
             group: "ios-backgroundcolor-behavior-line-color"
-            rgba: self._line_color
+            rgba:
+                root._line_color \
+                if ( \
+                    root._line_color \
+                    and len(root._line_color) >= 4 \
+                    and root._line_color[3] > 0 \
+                    and root.line_width > 0 \
+                ) \
+                else (0, 0, 0, 0)
         SmoothLine:
             group: "IOS_Background_line_instruction"
-            points: root._squircle_line_points
-            width: root.line_width
+            points:
+                root._squircle_line_points \
+                if ( \
+                    root._line_color \
+                    and len(root._line_color) >= 4 \
+                    and root._line_color[3] > 0 \
+                    and root.line_width > 0 \
+                ) \
+                else []
+            width:
+                root.line_width \
+                if ( \
+                    root._line_color \
+                    and len(root._line_color) >= 4 \
+                    and root._line_color[3] > 0 \
+                    and root.line_width > 0 \
+                ) \
+                else 0.001
             close: True
         PopMatrix
 """,

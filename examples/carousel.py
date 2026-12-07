@@ -256,6 +256,7 @@ class Example(MDApp):
             self.root.ids.carousel.add_widget(carousel_item)
 
         grid = self.root.ids.grid_container
+
         for i in range(1, 20):
             image = FitImage(
                 source=f"https://picsum.photos/800/600?random={i}",

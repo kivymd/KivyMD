@@ -440,13 +440,13 @@ A practical example
     from kivy.clock import Clock
     from kivy.lang import Builder
     from kivy.properties import StringProperty, BooleanProperty, ObjectProperty
-    from kivy.uix.behaviors import StateFocusBehavior
     from kivy.uix.recycleboxlayout import RecycleBoxLayout
     from kivy.uix.recycleview.layout import LayoutSelectionBehavior
     from kivy.uix.recycleview.views import RecycleDataViewBehavior
 
     from kivymd.uix.appbar import MDActionBottomAppBarButton
     from kivymd.uix.boxlayout import MDBoxLayout
+    from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
     from kivymd.app import MDApp
 
     from faker import Faker  # pip install Faker
@@ -701,13 +701,12 @@ from kivy.properties import (
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.scrollview import ScrollView
-from kivy.uix.widget import Widget
 
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     DeclarativeBehavior,
     RotateBehavior,
     ScaleBehavior,
@@ -715,7 +714,6 @@ from kivymd.uix.behaviors import (
 from kivymd.uix.button import MDFabButton, MDIconButton
 from kivymd.uix.controllers import WindowController
 from kivymd.uix.label import MDLabel
-from kivymd.utils.set_bars_colors import set_bars_colors
 
 with open(
     os.path.join(uix_path, "appbar", "appbar.kv"), encoding="utf-8"
@@ -824,7 +822,7 @@ class MDTopAppBarTrailingButtonContainer(BaseTopAppBarButtonContainer):
 class MDTopAppBar(
     DeclarativeBehavior,
     ThemableBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     BackgroundColorBehavior,
     BoxLayout,
     WindowController,
@@ -835,7 +833,7 @@ class MDTopAppBar(
     For more information, see in the
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
     :class:`~kivy.uix.boxlayout.BoxLayout` and
     :class:`~kivymd.uix.controllers.windowcontroller.WindowController`
@@ -910,7 +908,7 @@ class MDBottomAppBar(
     DeclarativeBehavior,
     ThemableBehavior,
     BackgroundColorBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     FloatLayout,
 ):
     """
@@ -920,7 +918,7 @@ class MDBottomAppBar(
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~kivy.uix.floatlayout.FloatLayout`
     classes documentation.
 

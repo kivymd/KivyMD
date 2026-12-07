@@ -49,14 +49,14 @@ Usage
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     MDDropdownMenu(
                         caller=self.root.ids.button, items=menu_items
                     ).open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     print(text_item)
 
                 def build(self):
@@ -78,16 +78,16 @@ Usage
 
 
             class Example(MDApp):
-                def menu_open(self, button_press_me):
+                def menu_open(self, button_press_me, *args):
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     MDDropdownMenu(caller=button_press_me, items=menu_items).open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     print(text_item)
 
                 def build(self):
@@ -311,7 +311,7 @@ Header
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     self.menu = MDDropdownMenu(
@@ -320,7 +320,7 @@ Header
                         items=menu_items,
                     )
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     print(text_item)
 
                 def build(self):
@@ -353,7 +353,7 @@ Header
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     self.menu = MDDropdownMenu(
@@ -381,14 +381,14 @@ Header
                                 ),
                                 id="button_press_me",
                                 pos_hint={"center_x": .5, "center_y": .5},
-                                on_release=lambda x: self.menu.open(),
+                                on_release=lambda *args: self.menu.open(),
                             ),
                             md_bg_color=self.theme_cls.backgroundColor
                         )
                     )
                     self.menu.caller = self.screen.get_ids().button_press_me
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     print(text_item)
 
                 def build(self):
@@ -460,7 +460,7 @@ for both the righthand and lefthand menus.
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     self.menu = MDDropdownMenu(items=menu_items)
@@ -470,7 +470,7 @@ for both the righthand and lefthand menus.
                     self.menu.caller = button
                     self.menu.open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     self.menu.dismiss()
                     MDSnackbar(
                         MDSnackbarText(
@@ -511,7 +511,7 @@ for both the righthand and lefthand menus.
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     self.menu = MDDropdownMenu(items=menu_items)
@@ -544,11 +544,11 @@ for both the righthand and lefthand menus.
                         )
                     )
 
-                def callback(self, button):
+                def callback(self, button, *args):
                     self.menu.caller = button
                     self.menu.open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     self.menu.dismiss()
                     MDSnackbar(
                         MDSnackbarText(
@@ -612,7 +612,7 @@ Bottom position
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.set_item(x),
+                            "on_release": lambda x, y=f"Item {i}": self.set_item(y),
                         } for i in range(5)]
                     self.menu = MDDropdownMenu(
                         caller=self.screen.ids.field,
@@ -620,7 +620,7 @@ Bottom position
                         position="bottom",
                     )
 
-                def set_item(self, text_item):
+                def set_item(self, text_item, *args):
                     self.screen.ids.field.text = text_item
                     self.menu.dismiss()
 
@@ -648,7 +648,7 @@ Bottom position
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.set_item(x),
+                            "on_release": lambda x, y=f"Item {i}": self.set_item(y),
                         }
                         for i in range(5)
                     ]
@@ -669,7 +669,7 @@ Bottom position
                         focus=lambda instance, value: self.menu.open() if value else None
                     )
 
-                def set_item(self, text_item):
+                def set_item(self, text_item, *args):
                     self.screen.get_ids().field.text = text_item
                     self.menu.dismiss()
 
@@ -719,7 +719,7 @@ Center position
                     menu_items = [
                         {
                             "text": f"{i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     if not self.drop_item_menu:
@@ -728,7 +728,7 @@ Center position
                         )
                         self.drop_item_menu.open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     self.root.ids.drop_text.text = text_item
                     self.drop_item_menu.dismiss()
 
@@ -751,11 +751,11 @@ Center position
             class Example(MDApp):
                 drop_item_menu: MDDropdownMenu = None
 
-                def open_drop_item_menu(self, item):
+                def open_drop_item_menu(self, item, *args):
                     menu_items = [
                         {
                             "text": f"{i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     if not self.drop_item_menu:
@@ -764,7 +764,7 @@ Center position
                         )
                         self.drop_item_menu.open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     self.root.get_ids().drop_text.text = text_item
                     self.drop_item_menu.dismiss()
 
@@ -996,14 +996,14 @@ API break
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     MDDropdownMenu(
                         caller=self.root.ids.button, items=menu_items
                     ).open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     print(text_item)
 
                 def build(self):
@@ -1025,16 +1025,16 @@ API break
 
 
             class Example(MDApp):
-                def menu_open(self, button_press_me):
+                def menu_open(self, button_press_me, *args):
                     menu_items = [
                         {
                             "text": f"Item {i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda x, y=f"Item {i}": self.menu_callback(y),
                         } for i in range(5)
                     ]
                     MDDropdownMenu(caller=button_press_me, items=menu_items).open()
 
-                def menu_callback(self, text_item):
+                def menu_callback(self, text_item, *args):
                     print(text_item)
 
                 def build(self):
@@ -1095,8 +1095,8 @@ from kivymd import uix_path
 from kivymd.uix.behaviors import (
     IOSButtonBehavior,
     IOSGlassBehavior,
-    RectangularRippleBehavior,
-    StencilBehavior,
+    RippleBehavior,
+    StencilBehavior, ScaleBehavior,
 )
 from kivymd.uix.behaviors.motion_behavior import MotionDropDownMenuBehavior
 from kivymd.uix.boxlayout import MDBoxLayout
@@ -1128,14 +1128,14 @@ class MDMenu(RecycleView):
     """
 
 
-class BaseDropdownItem(RectangularRippleBehavior, ButtonBehavior, MDBoxLayout):
+class BaseDropdownItem(RippleBehavior, ButtonBehavior, MDBoxLayout):
     """
     Base class for menu items.
 
     .. versionadded:: 1.2.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.button_behavior.ButtonBehavior` and
     :class:`~kivymd.uix.boxlayout.MDBoxLayout` classes.
     """
@@ -1334,7 +1334,9 @@ class MDDropdownLeadingTrailingIconItem(BaseDropdownItem):
     """
 
 
-class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
+class MDDropdownMenu(
+    MotionDropDownMenuBehavior, ScaleBehavior, StencilBehavior, MDCard
+):
     """
     Dropdown menu class.
 
@@ -1927,7 +1929,7 @@ if __name__ == "__main__":
             self.screen = MDScreen(md_bg_color=self.theme_cls.backgroundColor)
             self.menu_items = [{"text": f"Item {i}"} for i in range(55)]
 
-        def open_menu(self, caller):
+        def open_menu(self, caller, touch):
             self.menu = MDDropdownMenu(items=self.menu_items, width_mult=4)
             self.menu.caller = caller
             self.menu.open()

@@ -3,6 +3,86 @@ Behaviors/Background Color
 ==========================
 
 .. note:: The following classes are intended for in-house use of the library.
+
+.. tabs::
+
+    .. tab:: Declarative KV style
+
+        .. code-block:: python
+
+            from kivy.metrics import dp
+            from kivy.lang import Builder
+
+            from kivymd.app import MDApp
+
+            KV = '''
+            <ColoredBox@BackgroundColorBehavior+BoxLayout>:
+                size_hint: None, None
+                size: dp(180), dp(100)
+                pos_hint: {"center_x": 0.55, "center_y": 0.5}
+                md_bg_color: 0.2, 0.6, 0.9, 1
+                line_color: 1, 1, 1, 1
+                line_width: dp(2)
+                radius: [dp(20), dp(20), dp(20), dp(20)]
+                angle: 10
+
+            MDScreen:
+                md_bg_color: self.theme_cls.backgroundColor
+
+                ColoredBox:
+            '''
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    self.theme_cls.theme_style = "Dark"
+
+                    return Builder.load_string(KV)
+
+
+            ExampleApp().run()
+
+    .. tab:: Declarative Python style
+
+        .. code-block:: python
+
+            from kivy.metrics import dp
+            from kivy.uix.boxlayout import BoxLayout
+
+            from kivymd.app import MDApp
+            from kivymd.uix.behaviors import BackgroundColorBehavior
+            from kivymd.uix.screen import MDScreen
+
+
+            class ColoredBox(BackgroundColorBehavior, BoxLayout):
+                pass
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    self.theme_cls.theme_style = "Dark"
+
+                    return (
+                        MDScreen(
+                            ColoredBox(
+                                size_hint=(None, None),
+                                size=(dp(180), dp(100)),
+                                pos_hint={"center_x": 0.55, "center_y": 0.5},
+                                md_bg_color=(0.2, 0.6, 0.9, 1),
+                                line_color=(1, 1, 1, 1),
+                                line_width=dp(2),
+                                radius=[dp(20), dp(20), dp(20), dp(20)],
+                                angle=10,
+                            ),
+                            md_bg_color=self.theme_cls.backgroundColor,
+                        )
+                    )
+
+
+            ExampleApp().run()
+
+.. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/background-color-behavior.png
+    :align: center
 """
 
 from __future__ import annotations
@@ -36,40 +116,80 @@ Builder.load_string(
             origin: self._background_origin
         Color:
             group: "backgroundcolor-behavior-bg-color"
-            rgba: self._md_bg_color
-        # FIXME: Using RoundedRectangle instead of SmoothRoundedRectangle
-        #  fixes the issue https://github.com/kivymd/KivyMD/issues/1635
-        #  But in this case we lose smoothing.
+            rgba:
+                self._md_bg_color \
+                if ( \
+                    self._md_bg_color \
+                    and (self._md_bg_color[3] > 0 or self.background) \
+                ) \
+                else [0, 0, 0, 0]
         RoundedRectangle:
-        # SmoothRoundedRectangle:
             group: "Background_instruction"
-            size: self.size
-            pos: self.pos if not isinstance(self, RelativeLayout) else (0, 0)
-            # FIXME: Sometimes the radius has the value [], which get a
-            # `GraphicException:
-            #     Invalid radius value, must be list of tuples/numerics` error`
+            size:
+                self.size \
+                if ( \
+                    self._md_bg_color \
+                    and (self._md_bg_color[3] > 0 or self.background) \
+                ) \
+                else [0, 0]
+            pos:
+                ( \
+                    self.pos \
+                    if not isinstance(self, RelativeLayout) \
+                    else (0, 0) \
+                ) \
+                if ( \
+                    self._md_bg_color \
+                    and (self._md_bg_color[3] > 0 or self.background) \
+                ) \
+                else [0, 0]
             radius: root.radius if root.radius else [0, 0, 0, 0]
             source: root.background
         Color:
-            rgba: self.line_color if self.line_color else (0, 0, 0, 0)
+            rgba:
+                self.line_color \
+                if ( \
+                    self.line_color \
+                    and len(self.line_color) >= 4 \
+                    and self.line_color[3] > 0 \
+                    and self.line_width > 0 \
+                ) \
+                else (0, 0, 0, 0)
         SmoothLine:
-            width: root.line_width
+            width:
+                root.line_width \
+                if ( \
+                    self.line_color \
+                    and len(self.line_color) >= 4 \
+                    and self.line_color[3] > 0 \
+                    and self.line_width > 0 \
+                ) \
+                else 0.001
             rounded_rectangle:
-                [ \
-                0,
-                0, \
-                self.width, \
-                self.height, \
-                *self.radius, \
-                ] \
-                if isinstance(self, RelativeLayout) else \
-                [ \
-                self.x,
-                self.y, \
-                self.width, \
-                self.height, \
-                *self.radius, \
-                ]
+                ( \
+                    [ \
+                        0, \
+                        0, \
+                        self.width, \
+                        self.height, \
+                        *(root.radius if root.radius else [0, 0, 0, 0]), \
+                    ] \
+                    if isinstance(self, RelativeLayout) \
+                    else [ \
+                        self.x, \
+                        self.y, \
+                        self.width, \
+                        self.height, \
+                        *(root.radius if root.radius else [0, 0, 0, 0]), \
+                    ] \
+                ) \
+                if ( \
+                    self.line_color \
+                    and len(self.line_color) >= 4 \
+                    and self.line_color[3] > 0 \
+                    and self.line_width > 0 \
+                ) \
+                else [0, 0, 0, 0, 0]
         PopMatrix
 """,
     filename="BackgroundColorBehavior.kv",
@@ -165,7 +285,21 @@ class BaseBackgroundColorBehavior:
     """
 
     angle = NumericProperty(0)
+    """
+    Background rotation angle in degrees.
+
+    :attr:`angle` is a :class:`~kivy.properties.NumericProperty`
+    and defaults to `0`.
+    """
+
     background_origin = ListProperty(None)
+    """
+    Origin point ``[x, y]`` for background rotation. If ``None``, the widget
+    center is used.
+
+    :attr:`background_origin` is a :class:`~kivy.properties.ListProperty`
+    and defaults to `None`.
+    """
 
     _background_x = NumericProperty(0)
     _background_y = NumericProperty(0)
@@ -189,9 +323,10 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
     def __init__(self, **kwarg):
         super().__init__(**kwarg)
+
         self.bind(pos=self.update_background_origin)
 
-    def on_md_bg_color(self, instance, color: list | str):
+    def on_md_bg_color(self, instance, color: list | str) -> None:
         """Fired when the values of :attr:`md_bg_color` change."""
 
         if (

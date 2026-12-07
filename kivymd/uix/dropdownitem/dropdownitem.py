@@ -38,7 +38,7 @@ Usage
                     menu_items = [
                         {
                             "text": f"{i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda y, x=f"Item {i}": self.menu_callback(x),
                         } for i in range(5)
                     ]
                     MDDropdownMenu(caller=item, items=menu_items).open()
@@ -63,11 +63,11 @@ Usage
 
 
             class Example(MDApp):
-                def open_menu(self, item):
+                def open_menu(self, item, touch):
                     menu_items = [
                         {
                             "text": f"{i}",
-                            "on_release": lambda x=f"Item {i}": self.menu_callback(x),
+                            "on_release": lambda y, x=f"Item {i}": self.menu_callback(x),
                         } for i in range(5)
                     ]
                     MDDropdownMenu(caller=item, items=menu_items).open()

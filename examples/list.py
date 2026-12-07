@@ -18,7 +18,7 @@ class Example(MDApp, CommonApp):
     def build(self):
         return Builder.load_string(KV)
 
-    def on_tap_list_item(self, list_item: MDListItem):
+    def on_tap_list_item(self, *args):
         print("on_tap_list_item")
 
     def on_start(self):

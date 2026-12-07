@@ -54,6 +54,7 @@ class CommonApp:
 
     def open_menu(self, menu_button):
         menu_items = []
+
         for item, method in {
             "Set palette": lambda *a: self.set_palette(),
             "Switch theme style": lambda *a: self.switch_theme(),
@@ -66,6 +67,7 @@ class CommonApp:
                     "on_release": method,
                 }
             )
+
         self.menu = MDDropdownMenu(
             caller=menu_button,
             items=menu_items,
@@ -85,6 +87,7 @@ class CommonApp:
         ]
 
         menu_items = []
+
         for name_palette in available_palettes:
             menu_items.append(
                 {
@@ -94,6 +97,7 @@ class CommonApp:
                     ),
                 }
             )
+
         MDDropdownMenu(
             caller=instance_from_menu,
             items=menu_items,
@@ -103,6 +107,7 @@ class CommonApp:
         instance_from_menu = self.get_instance_from_menu("Switch scheme type")
 
         menu_items = []
+
         for scheme_name in SCHEMES.keys():
             menu_items.append(
                 {
@@ -112,6 +117,7 @@ class CommonApp:
                     ),
                 }
             )
+
         MDDropdownMenu(
             caller=instance_from_menu,
             items=menu_items,
@@ -134,6 +140,7 @@ class CommonApp:
         instance = rv.view_adapter.get_view(
             index, datas, opts[index]["viewclass"]
         )
+
         return instance
 
     def disabled_widgets(self):

@@ -391,9 +391,8 @@ from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    CircularRippleBehavior,
     DeclarativeBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
 )
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
 from kivymd.uix.fitimage import FitImage
@@ -429,7 +428,7 @@ class MDList(MDGridLayout):
 class BaseListItem(
     DeclarativeBehavior,
     BackgroundColorBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
     ButtonBehavior,
     ThemableBehavior,
     StateLayerBehavior,
@@ -440,7 +439,7 @@ class BaseListItem(
     For more information, see in the
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.behaviors.state_layer_behavior.StateLayerBehavior`
@@ -554,14 +553,14 @@ class MDListItemLeadingIcon(BaseListItemIcon):
 
 
 class MDListItemLeadingAvatar(
-    ThemableBehavior, CircularRippleBehavior, ButtonBehavior, FitImage
+    ThemableBehavior, RippleBehavior, ButtonBehavior, FitImage
 ):
     """
     Implements a class for leading avatar class.
 
     For more information, see in the
     :class:`~kivymd.theming.ThemableBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.fitimage.fitimage.FitImage`
     classes documentation.

@@ -508,13 +508,16 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
             self._panel_is_process_opening = True
             self.add_widget(self._content)
 
-            anim_height = Animation(
-                height=self._original_content_height,
-                t=self.opening_transition,
-                d=self.opening_time,
-            )
-            anim_height.bind(on_complete=set_content_opacity)
-            anim_height.start(self._content)
+            def start_anim(*args):
+                anim_height = Animation(
+                    height=self._content.minimum_height,
+                    t=self.opening_transition,
+                    d=self.opening_time,
+                )
+                anim_height.bind(on_complete=set_content_opacity)
+                anim_height.start(self._content)
+
+            Clock.schedule_once(start_anim, 0)
 
     def add_widget(self, widget, index=0, canvas=None):
         if isinstance(widget, MDExpansionPanelHeader):

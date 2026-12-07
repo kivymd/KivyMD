@@ -665,7 +665,7 @@ from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
     DeclarativeBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
 )
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
 from kivymd.uix.boxlayout import MDBoxLayout
@@ -682,7 +682,7 @@ class MDSegmentedButtonItem(
     DeclarativeBehavior,
     ThemableBehavior,
     BackgroundColorBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
     ButtonBehavior,
     StateLayerBehavior,
     RelativeLayout,
@@ -694,7 +694,7 @@ class MDSegmentedButtonItem(
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.behaviors.state_layer_behavior.StateLayerBehavior` and
     :class:`~kivy.uix.relativelayout.RelativeLayout` and
@@ -936,7 +936,7 @@ class MDSegmentedButton(MDBoxLayout):
             else:
                 child.radius = _optimal_radius
 
-    def mark_item(self, segment_item: MDSegmentedButtonItem) -> None:
+    def mark_item(self, segment_item: MDSegmentedButtonItem, touch) -> None:
         """Fired when a segment element is clicked (`on_release` event)."""
 
         if not segment_item.disabled:

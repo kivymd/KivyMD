@@ -332,7 +332,9 @@ class Example(MDApp, CommonApp):
             ),
             fab_state="expand",
         )
-        button.bind(on_release=self.fab_button_expand)
+        button.bind(
+            on_release=lambda instance, touch: self.fab_button_expand(instance)
+        )
         self.root.ids.extended_fab_button_box.add_widget(
             MDExtendedFabButton(
                 MDExtendedFabButtonText(

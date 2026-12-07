@@ -278,6 +278,7 @@ class SelectedItem(MDBoxLayout):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         self.register_event_type("on_active")
 
     def on_active(self, *args): ...
@@ -287,6 +288,7 @@ class Example(MDApp, CommonApp):
     def build(self):
         self.theme_cls.primary_palette = "Olive"
         self.theme_cls.theme_style = "Dark"
+
         return Builder.load_string(KV)
 
     def on_start(self):

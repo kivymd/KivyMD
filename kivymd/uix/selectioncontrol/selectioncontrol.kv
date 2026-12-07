@@ -30,7 +30,7 @@
 
     # FIXME: Move to `kivymd/uix/behaviors/state_layer_behavior.py`
     canvas.after:
-        # Clear
+        Clear
         Color
             rgba: self.state_layer_color
         RoundedRectangle:
@@ -161,9 +161,9 @@
             ) \
             )
         on_press:
-            if not root.disabled: root.dispatch("on_press")
+            if not root.disabled: root.dispatch("on_press", args[1])
         on_release:
-            if not root.disabled: root.dispatch("on_release")
+            if not root.disabled: root.dispatch("on_release", args[1])
         pos:
             root.pos[0] + (self.width / 2) + root._thumb_pos[0] \
             + dp(6 if root.icon_inactive else 0), \

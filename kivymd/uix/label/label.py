@@ -525,14 +525,14 @@ Example of copying/cutting labels using the context menu
                     menu_items = [
                         {
                             "text": "Copy text",
-                            "on_release": lambda: self.click_item_context_menu(
-                                "copy", instance_label
+                            "on_release": lambda x="copy", y=instance_label: self.click_item_context_menu(
+                                x, y
                             ),
                         },
                         {
                             "text": "Cut text",
-                            "on_release": lambda: self.click_item_context_menu(
-                                "cut", instance_label
+                            "on_release": lambda x="cut", y=instance_label: self.click_item_context_menu(
+                                x, y
                             ),
                         },
                     ]
@@ -638,14 +638,14 @@ Example of copying/cutting labels using the context menu
                     menu_items = [
                         {
                             "text": "Copy text",
-                            "on_release": lambda: self.click_item_context_menu(
-                                "copy", instance_label
+                            "on_release": lambda x="copy", y=instance_label: self.click_item_context_menu(
+                                x, y
                             ),
                         },
                         {
                             "text": "Cut text",
-                            "on_release": lambda: self.click_item_context_menu(
-                                "cut", instance_label
+                            "on_release": lambda x="cut", y=instance_label: self.click_item_context_menu(
+                                x, y
                             ),
                         },
                     ]
@@ -1066,6 +1066,8 @@ class MDLabel(
         super().__init__(*args, **kwargs)
 
     def do_selection(self) -> None:
+        """Highlights the label background when text selection is triggered."""
+
         if not self.is_selected:
             self.md_bg_color = (
                 self.theme_cls.secondaryContainerColor
@@ -1074,6 +1076,10 @@ class MDLabel(
             )
 
     def cancel_selection(self) -> None:
+        """
+        Removes text selection highlighting and restores background color.
+        """
+
         if self.is_selected:
             self.canvas.before.remove_group("md-label-selection-color")
             self.canvas.before.remove_group(
@@ -1176,7 +1182,7 @@ class MDLabel(
                     )
                     self.bind(pos=self.update_canvas_bg_pos)
 
-        Clock.schedule_once(on_md_bg_color)
+        Clock.schedule_once(on_md_bg_color, 0.4)
 
     def on_size(self, instance_label, size: list) -> None:
         """Fired when the parent window of the application is resized."""
@@ -1185,6 +1191,8 @@ class MDLabel(
             self._canvas_bg.size = size
 
     def update_canvas_bg_pos(self, instance_label, pos: list) -> None:
+        """Updates the position of the selection background rectangle."""
+
         if self._canvas_bg:
             self._canvas_bg.pos = pos
 
@@ -1193,8 +1201,7 @@ class MDIcon(MDLabel):
     """
     Icon class.
 
-    For more information, see in the
-    :class:`~MDLabel` class documentation.
+    For more information, see in the :class:`~MDLabel` class documentation.
     """
 
     icon = StringProperty("blank")
@@ -1242,4 +1249,5 @@ class MDIcon(MDLabel):
 
         if isinstance(widget, MDBadge):
             self._badge = widget
+
             return super().add_widget(widget)

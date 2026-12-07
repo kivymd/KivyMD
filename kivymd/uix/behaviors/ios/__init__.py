@@ -5,6 +5,6 @@ from .dropdown_behavior import (
     IOSLiquidDropdownContainer,
 )
 from .glass_behavior import IOSBaseGlassBehavior, IOSGlassBehavior
-from .metaball_behavior import IOSMetaballBehavior, IOSMetaballContainer
+# from .metaball_behavior import IOSMetaballBehavior, IOSMetaballContainer
 from .native_behavior import IOSNativeBehavior
 from .stretch_behavior import IOSStretchBehavior

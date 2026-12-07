@@ -1,12 +1,5 @@
-<MDCardSwipeLayerBox>:
-    md_bg_color:
-        app.theme_cls.secondaryContainerColor \
-        if self.theme_bg_color == "Primary" else \
-        self.md_bg_color
-
-
 <MDCard>
-    shadow_radius: [(self.radius[0] / 2) + dp(2), ]
+    shadow_radius: [(self.radius[0]), ]
     shadow_color:
         { \
         "filled": self.theme_cls.transparentColor, \

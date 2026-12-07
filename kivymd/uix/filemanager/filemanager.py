@@ -246,7 +246,7 @@ from kivy.uix.relativelayout import RelativeLayout
 
 from kivymd import images_path, uix_path
 from kivymd.theming import ThemableBehavior
-from kivymd.uix.behaviors import CircularRippleBehavior
+from kivymd.uix.behaviors import RippleBehavior
 from kivymd.uix.button import MDFabButton
 from kivymd.uix.fitimage import FitImage
 from kivymd.uix.list import MDListItem
@@ -284,7 +284,7 @@ class MDFileManagerItemPreview(BoxLayout):
     """
 
 
-class MDFileManagerThumbnail(CircularRippleBehavior, ButtonBehavior, FitImage):
+class MDFileManagerThumbnail(RippleBehavior, ButtonBehavior, FitImage):
     """
     Folder icons/thumbnails images in `preview` mode.
 
@@ -293,7 +293,7 @@ class MDFileManagerThumbnail(CircularRippleBehavior, ButtonBehavior, FitImage):
         The `IconButton` class has been renamed to `MDFileManagerThumbnail`.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.fitimage.fitimage.FitImage`
     classes documentation.

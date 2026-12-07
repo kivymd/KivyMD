@@ -588,7 +588,7 @@ from kivy.uix.floatlayout import FloatLayout
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
-    CircularRippleBehavior,
+    RippleBehavior,
     IOSGlassBehavior,
     ScaleBehavior,
 )
@@ -789,7 +789,7 @@ class ActiveBehavior:
 
 class MDCheckbox(
     ActiveBehavior,
-    CircularRippleBehavior,
+    RippleBehavior,
     ScaleBehavior,
     ToggleButtonBehavior,
     MDIcon,
@@ -799,7 +799,7 @@ class MDCheckbox(
 
     For more information, see in the
     :class:`~kivymd.uix.behaviors.state_layer_behavior.StateLayerBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivymd.uix.behaviors.scale_behavior.ScaleBehavior` and
     :class:`~kivy.uix.behaviors.ToggleButtonBehavior` and
     :class:`~kivymd.uix.label.label.MDIcon`
@@ -968,6 +968,7 @@ class MDCheckbox(
             radio_icon_normal=self.update_icon,
             radio_icon_down=self.update_icon,
             group=self.update_icon,
+            active=self.update_icon,
         )
         self.update_icon()
 
@@ -981,7 +982,7 @@ class MDCheckbox(
         change.
         """
 
-        if self.state == "down":
+        if self.active:
             self.icon = (
                 self.radio_icon_down
                 if self.group and self.group not in ["root", "child"]
@@ -999,25 +1000,25 @@ class MDCheckbox(
             )
 
     def set_root_active(self) -> None:
-        root_checkbox = self.get_widgets("root")
+        root_checkbox = ToggleButtonBehavior.get_group("root")
 
         if root_checkbox:
             MDCheckbox.__allow_root_checkbox_active = False
             root_checkbox[0].active = True in [
-                child.active for child in self.get_widgets("child")
+                child.active for child in ToggleButtonBehavior.get_group("child")
             ]
             MDCheckbox.__allow_root_checkbox_active = True
 
     def set_child_active(self, active: bool):
-        for child in self.get_widgets("child"):
+        for child in ToggleButtonBehavior.get_group("child"):
             child.active = active
 
         MDCheckbox.__allow_child_checkboxes_active = True
 
-    def on_state(self, *args) -> None:
+    def on_pressed(self, *args) -> None:
         """Fired when the values of :attr:`state` change."""
 
-        is_down = self.state == "down"
+        is_down = self.pressed
 
         # Without animation.
         if self.disable_animation:
@@ -1030,17 +1031,14 @@ class MDCheckbox(
             if is_down or not self.group:
                 self.check_anim_out.start(self)
 
-        self.update_icon()
+        if is_down:
+            if self.group:
+                self._release_group(self)
 
-        if is_down and self.group:
-            self._release_group(self)
-
-        self.active = is_down
+            self.active = not self.active
 
     def on_active(self, *args) -> None:
         """Fired when the values of :attr:`active` change."""
-
-        self.state = "down" if self.active else "normal"
 
         if (
             self.group
@@ -1060,10 +1058,12 @@ class MDCheckbox(
         return super().on_touch_down(touch)
 
     def _release_group(self, current):
-        if self.group and self.group in ["root", "child"]:
+        if not self.group or self.group in ["root", "child"]:
             return
 
-        super()._release_group(current)
+        for widget in ToggleButtonBehavior.get_group(self.group):
+            if widget is not current:
+                widget.active = False
 
 
 class ThumbIcon(MDIcon):
@@ -1077,12 +1077,12 @@ class ThumbIcon(MDIcon):
     """
 
 
-class Thumb(CircularRippleBehavior, ButtonBehavior, MDFloatLayout):
+class Thumb(RippleBehavior, ButtonBehavior, MDFloatLayout):
     """
     Implements a thumb for the :class:`~MDSwitch` widget.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.state_layer_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.state_layer_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.floatlayout.MDFloatLayout`
     classes documentation.
@@ -1093,6 +1093,7 @@ class Thumb(CircularRippleBehavior, ButtonBehavior, MDFloatLayout):
 
         if self.ellipse.size[0] > self.width * 1.5 and not self._fading_out:
             self.fade_out()
+
         self.ellipse.pos = (
             self.center_x - self._ripple_rad / 2.0,
             self.center_y - self._ripple_rad / 2.0,
@@ -1621,7 +1622,7 @@ class IOSSwitch(
 
         target_y = (self.track_height - exp_h) / 2
 
-        # Если анимации отключены — сразу ставим целевые значения
+        # If animations are disabled, set the final state immediately.
         if self.disable_animation:
             self._thumb_w = exp_w
             self._thumb_h = exp_h
@@ -1629,6 +1630,7 @@ class IOSSwitch(
             self._thumb_y = target_y
             thumb._press_factor = 1.0
             thumb._scale_factor = 1.0
+
             return
 
         anim_switch = Animation(

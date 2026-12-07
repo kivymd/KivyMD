@@ -428,10 +428,7 @@ from kivy.uix.relativelayout import RelativeLayout
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
-    BackgroundColorBehavior,
-    DeclarativeBehavior,
-    RectangularRippleBehavior,
-    ScaleBehavior,
+    BackgroundColorBehavior, DeclarativeBehavior, ScaleBehavior
 )
 from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
 from kivymd.uix.button import MDFabButton, MDIconButton
@@ -681,7 +678,7 @@ class MDNavigationRail(
 
         return self.ids.box_items.children
 
-    def set_active_item(self, item: MDNavigationRailItem) -> None:
+    def set_active_item(self, item: MDNavigationRailItem, *args) -> None:
         """Sets the active menu list item."""
 
         for widget in self.ids.box_items.children:

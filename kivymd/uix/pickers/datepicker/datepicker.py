@@ -235,7 +235,7 @@ a docked datepicker instead.
                                 ),
                                 id="button",
                                 pos_hint={'center_x': .5, 'center_y': 0.5},
-                                on_release=self.show_date_picker,
+                                on_release=lambda x, touch: self.show_date_picker(x),
                             ),
                             md_bg_color=self.theme_cls.backgroundColor
                         )
@@ -316,13 +316,13 @@ keyboard. Users can input a date or a range of dates in a dialog.
                                 ),
                                 id="button",
                                 pos_hint={'center_x': .5, 'center_y': 0.5},
-                                on_release=self.show_date_picker,
+                                on_release=lambda x, touch: self.show_date_picker(x),
                             ),
                             md_bg_color=self.theme_cls.backgroundColor
                         )
                     )
 
-                def show_date_picker(self, args):
+                def show_date_picker(self, *args):
                     date_dialog = MDModalInputDatePicker()
                     date_dialog.open()
 
@@ -460,7 +460,7 @@ Events
                                 ),
                                 id="button",
                                 pos_hint={'center_x': .5, 'center_y': 0.5},
-                                on_release=self.show_modal_date_picker,
+                                on_release=lambda x, touch: self.show_modal_date_picker(x),
                             ),
                             md_bg_color=self.theme_cls.backgroundColor
                         )
@@ -568,7 +568,7 @@ Events
                                 ),
                                 id="button",
                                 pos_hint={'center_x': .5, 'center_y': 0.5},
-                                on_release=self.show_modal_date_picker,
+                                on_release=lambda x, touch: self.show_modal_date_picker(x),
                             ),
                             md_bg_color=self.theme_cls.backgroundColor
                         )
@@ -758,7 +758,7 @@ Events
                                 ),
                                 id="button",
                                 pos_hint={'center_x': .5, 'center_y': 0.5},
-                                on_release=self.show_modal_date_picker,
+                                on_release=lambda x, touch: self.show_modal_date_picker(x),
                             ),
                             md_bg_color=self.theme_cls.backgroundColor
                         )
@@ -866,8 +866,8 @@ from kivy.uix.widget import Widget
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
-    CircularRippleBehavior,
-    CommonElevationBehavior,
+    RippleBehavior,
+    ElevationBehavior,
     RotateBehavior,
     ScaleBehavior,
 )
@@ -1441,7 +1441,7 @@ class MDCalendarLayout(ScaleBehavior, ThemableBehavior, GridLayout):
 
 
 class MDDatePickerDaySelectableItem(
-    CircularRippleBehavior, ButtonBehavior, MDLabel
+    RippleBehavior, ButtonBehavior, MDLabel
 ):
     """
     Implements an element for a grid of calendar dates.
@@ -1449,7 +1449,7 @@ class MDDatePickerDaySelectableItem(
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.CircularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.label.label.MDLabel`
     classes documentation.
@@ -1464,7 +1464,7 @@ class MDDatePickerDaySelectableItem(
     is_month_end = BooleanProperty(False)
     is_week_end = BooleanProperty(False)
 
-    def on_release(self):
+    def on_release(self, *args):
         self.date_picker.set_selected_widget(self)
 
 
@@ -1546,7 +1546,7 @@ class MDDockedDatePickerMonthSelectionItem(
             )
             self.date_picker._menu_month_year_selection_is_open = False
 
-    def on_release(self, direction: str) -> None:
+    def on_release(self, direction: str, *largs) -> None:
         """
         Fired when the 'chevron-left' and chevron-right buttons are pressed.
         """
@@ -1589,7 +1589,7 @@ class MDDockedDatePickerYearSelectionItem(
             )
             self.date_picker._menu_month_year_selection_is_open = False
 
-    def on_release(self, direction: str) -> None:
+    def on_release(self, direction: str, *largs) -> None:
         """
         Fired when the 'chevron-left' and chevron-right buttons are pressed.
         """
@@ -1609,7 +1609,6 @@ class MDDockedDatePickerYearSelectionItem(
                 "The maximum/minimum value of the year is exceeded or less "
                 "than the set value"
             )
-            return
 
         self.date_picker.set_calendar_layout_properties(set_year)
 
@@ -1710,14 +1709,14 @@ class MDDockedDatePickerMenuSelectionItem(RecycleDataViewBehavior, BoxLayout):
         rv.data[index]["selected"] = is_selected
 
 
-class MDDockedDatePicker(CommonElevationBehavior, MDBaseDatePicker):
+class MDDockedDatePicker(ElevationBehavior, MDBaseDatePicker):
     """
     Implements docked date picker.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~MDBaseDatePicker`
     classes documentation.
     """
@@ -1837,14 +1836,14 @@ class MDDockedDatePicker(CommonElevationBehavior, MDBaseDatePicker):
 ###############################################################################
 
 
-class MDModalDatePicker(CommonElevationBehavior, MDBaseDatePicker):
+class MDModalDatePicker(ElevationBehavior, MDBaseDatePicker):
     """
     Implements modal date picker.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~MDBaseDatePicker`
     classes documentation.
     """
@@ -2001,7 +2000,7 @@ class MDModalDatePickerYearSelectionItem(ScaleBehavior, BoxLayout):
         self.date_picker.open_menu_year_selection()
         self.date_picker.generate_list_widgets_years()
 
-    def on_release(self, direction: str) -> None:
+    def on_release(self, direction: str, *largs) -> None:
         """
         Fired when the 'chevron-left' and `chevron-right` buttons are pressed.
         """
@@ -2064,14 +2063,14 @@ class MDModalDatePickerContainerMenuYearSelection(
 ###############################################################################
 
 
-class MDModalInputDatePicker(CommonElevationBehavior, MDBaseDatePicker):
+class MDModalInputDatePicker(ElevationBehavior, MDBaseDatePicker):
     """
     Implements modal input date picker.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~MDBaseDatePicker`
     classes documentation.
     """

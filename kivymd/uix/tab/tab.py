@@ -1381,7 +1381,7 @@ from kivymd.uix.behaviors import (
     DeclarativeBehavior,
     IOSButtonBehavior,
     IOSGlassBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
 )
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
 from kivymd.uix.button import IOSButton, IOSButtonText, IOSIconButton
@@ -1430,6 +1430,7 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
     def on_touch_move(self, touch) -> str | bool | None:
         if self.lock_swiping:  # lock a swiping
             return
+
         if not self.touch_mode_change:
             if self.ignore_perpendicular_swipes and self.direction in (
                 "top",
@@ -1450,9 +1451,12 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
 
         if self._get_uid("cavoid") in touch.ud:
             return
+
         if self._touch is not touch:
             super().on_touch_move(touch)
+
             return self._get_uid() in touch.ud
+
         if touch.grab_current is not self:
             return True
 
@@ -1464,8 +1468,10 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
                 distance = abs(touch.ox - touch.x)
             else:
                 distance = abs(touch.oy - touch.y)
+
             if distance > self.scroll_distance:
                 ev = self._change_touch_mode_ev
+
                 if ev is not None:
                     ev.cancel()
                 ud["mode"] = "scroll"
@@ -1474,13 +1480,16 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
                 self._offset += touch.dx
             if direction in "tb":
                 self._offset += touch.dy
+
         return True
 
     def add_widget(self, widget, *args, **kwargs):
         super().add_widget(widget, *args, **kwargs)
+
         if hasattr(self, "_tabs") and self._tabs:
             index = len(self.slides) - 1
             tabs_items = self._tabs.ids.container.children[::-1]
+
             if index < len(tabs_items):
                 tab_item = tabs_items[index]
                 tab_item._tab_content = widget
@@ -1541,7 +1550,7 @@ class MDTabsItemIcon(MDIcon):
 class MDTabsItemBase(
     DeclarativeBehavior,
     BackgroundColorBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
     ButtonBehavior,
     ThemableBehavior,
     StateLayerBehavior,
@@ -1554,7 +1563,7 @@ class MDTabsItemBase(
     For more information, see in the
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~kivymd.uix.behaviors.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.theming.ThemableBehavior`
     classes documentation.
@@ -1765,6 +1774,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
         canvas_instructions = self.ids.container.canvas.before.get_group(
             "md-tabs-rounded-rectangle"
         )
+
         return canvas_instructions[0]
 
     indicator = AliasProperty(get_rect_instruction, cache=True)
@@ -1876,6 +1886,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                     return
 
                 gap_x = abs(a.x - b.x)
+
                 if forward:
                     x_step = (
                         a.x
@@ -1950,7 +1961,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
             lambda x: self._switch_tab(instance, text, icon), 0.8
         )
 
-    def set_active_item(self, item: MDTabsItem) -> None:
+    def set_active_item(self, item: MDTabsItem, *args) -> None:
         """Sets the active tab item."""
 
         for widget in self.ids.container.children:
@@ -1984,8 +1995,10 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                         ).start(widget_item)
             else:
                 widget.active = False
+
                 for widget_item in widget.children:
                     widget_item._active = widget.active
+
                     if isinstance(widget_item, MDTabsItemText):
                         Animation(
                             text_color=self.theme_cls.onSurfaceVariantColor,
@@ -2091,10 +2104,12 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
         """
 
         number_tabs = len(self.ids.container.children)
+
         if number_tabs == 0:
             return
 
         width = self.width
+
         if self.allow_stretch:
             for tab in self.ids.container.children:
                 tab.width = width / number_tabs
@@ -2176,6 +2191,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                         ):
                             item_text_object = child
                             break
+
         return item_text_object
 
     def _check_panel_height(self, *args):
@@ -2467,11 +2483,14 @@ class IOSTabBarItem(DeclarativeBehavior, ButtonBehavior, BoxLayout):
 
         self._configure_layout()
 
+        pressed_property = (
+            "pressed" if "pressed" in self.properties() else "state"
+        )
         self.bind(
             active=self._update_colors,
             active_color=self._update_colors,
             inactive_color=self._update_colors,
-            state=self._on_state_change,
+            **{pressed_property: self._on_state_change},
         )
 
     def add_widget(self, widget, index=0, canvas=None):
@@ -2813,7 +2832,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
     def _on_anim_complete(self, anim, instance):
         self._animating = False
 
-    def _on_item_release(self, item):
+    def _on_item_release(self, item, *args):
         self.select_tab(item)
 
     def _update_spring_physics(self, dt):

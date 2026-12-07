@@ -189,7 +189,7 @@ Full example
                                 "viewclass": "IconItem",
                                 "icon": name_icon,
                                 "text": name_icon,
-                                "on_release": lambda y=name_icon: self.on_select_text(y),
+                                "on_release": lambda x, y=name_icon: self.on_select_text(y),
                             }
                         )
 
@@ -269,6 +269,7 @@ Full example
                 def build(self):
                     self.theme_cls.theme_style = "Dark"
                     self.theme_cls.primary_palette = "Olive"
+
                     return MDScreen(
                         MDBoxLayout(
                             MDSearchBar(
@@ -291,13 +292,13 @@ Full example
                                 MDSearchViewLeadingContainer(
                                     MDSearchLeadingIcon(
                                         icon="arrow-left",
-                                        on_release=lambda x: self.search_bar_close_view(),
+                                        on_release=self.search_bar_close_view,
                                     ),
                                 ),
                                 MDSearchViewTrailingContainer(
                                     MDSearchTrailingIcon(
                                         icon="window-close",
-                                        on_release=lambda x: self.set_search_bar_text(),
+                                        on_release=self.set_search_bar_text,
                                     ),
                                 ),
                                 MDSearchViewContainer(
@@ -337,13 +338,13 @@ Full example
                 def set_docked(self, value):
                     self.root.get_ids().search_bar.docked = value
 
-                def search_bar_close_view(self):
+                def search_bar_close_view(self, *args):
                     self.root.get_ids().search_bar.close_view()
 
-                def set_search_bar_text(self):
+                def set_search_bar_text(self, *args):
                     self.root.get_ids().search_bar.text = ""
 
-                def on_select_text(self, text):
+                def on_select_text(self, text, *args):
                     self.root.get_ids().search_bar.text = text
 
                 def on_start(self):
@@ -369,7 +370,7 @@ Full example
                                 "viewclass": "IconItem",
                                 "icon": name_icon,
                                 "text": name_icon,
-                                "on_release": lambda y=name_icon: self.on_select_text(y),
+                                "on_release": lambda x, y=name_icon: self.on_select_text(y),
                             }
                         )
 

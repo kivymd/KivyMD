@@ -83,16 +83,17 @@ IOS Usage
 
         .. code-block:: python
 
-            bg_image = FitImage(source="bg.png")
-            MDScreen(
+            bg_image = FitImage(source="bg.jpg")
+            screen = MDScreen()
+            screen.widgets = [
                 bg_image,
                 IOSSlider(
                     min=0,
                     max=100,
                     value=45,
-                    target_background=bg_image,
+                    target_background=screen,
                 ),
-            )
+            ]
 
     .. tab:: Declarative KV style
 
@@ -108,7 +109,7 @@ IOS Usage
                     min: 0
                     max: 100
                     value: 45
-                    target_background: bg_image
+                    target_background: root
 """
 
 __all__ = (
@@ -395,6 +396,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
     def on_touch_down(self, touch):
         if self.disabled or not self.collide_point(*touch.pos):
             return
+
         if touch.is_mouse_scrolling:
             if "down" in touch.button or "left" in touch.button:
                 if self.step:
@@ -444,6 +446,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
         if touch.grab_current == self:
             if self._handle:
                 self._handle.on_leave()
+
             return True
 
     def on_touch_move(self, touch):
@@ -452,6 +455,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
                 self._update_state_layer_pos()
             if self._handle and not self._handle._active:
                 self._handle.on_enter()
+
         return super().on_touch_move(touch)
 
     def on_handle_enter(self) -> None:
@@ -563,6 +567,7 @@ class MDSliderHandle(
                 anim = Animation(scale_value_x=1, scale_value_y=1, d=0.2)
                 anim.bind(on_complete=self._slider._update_state_layer_pos)
                 anim.start(self._state_layer)
+
             if not self._slider.disabled:
                 self._slider.on_handle_enter()
 
@@ -578,6 +583,7 @@ class MDSliderHandle(
                 anim = Animation(scale_value_x=0, scale_value_y=0, d=0.2)
                 anim.bind(on_complete=self._slider._update_state_layer_pos)
                 anim.start(self._state_layer)
+
             if not self._slider.disabled:
                 self._slider.on_handle_leave()
 

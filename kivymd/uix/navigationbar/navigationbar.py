@@ -93,6 +93,7 @@ Example
 
 
             <BaseScreen>
+                image_size: "1024"
 
                 FitImage:
                     source: f"https://picsum.photos/{root.image_size}/{root.image_size}"
@@ -515,9 +516,9 @@ from kivy.uix.relativelayout import RelativeLayout
 
 from kivymd import uix_path
 from kivymd.uix.behaviors import (
-    CommonElevationBehavior,
+    ElevationBehavior,
     DeclarativeBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
 )
 from kivymd.uix.boxlayout import MDBoxLayout
 from kivymd.uix.label import MDIcon, MDLabel
@@ -586,7 +587,7 @@ class MDNavigationItemIcon(MDIcon):
 
 class MDNavigationItem(
     DeclarativeBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
     ButtonBehavior,
     RelativeLayout,
 ):
@@ -595,7 +596,7 @@ class MDNavigationItem(
 
     For more information, see in the
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.anchorlayout.AnchorLayout` and
     :class:`~kivy.uix.behaviors.ButtonBehavior`
     classes documentation.
@@ -656,7 +657,7 @@ class MDNavigationItem(
 
         Clock.schedule_once(on_active)
 
-    def on_release(self) -> None:
+    def on_release(self, *args) -> None:
         """Fired when clicking on a panel item."""
 
         self.parent.set_active_item(self)
@@ -673,12 +674,12 @@ class MDNavigationItem(
             return super().add_widget(widget)
 
 
-class MDNavigationBar(CommonElevationBehavior, MDBoxLayout):
+class MDNavigationBar(ElevationBehavior, MDBoxLayout):
     """
     A navigation bar class.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~kivymd.uix.boxlayout.MDBoxLayout`
     classes documentation.
 

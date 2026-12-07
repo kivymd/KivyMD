@@ -103,13 +103,16 @@ class UserCard(RecycleDataViewBehavior, MDBoxLayout):
 
     def refresh_view_attrs(self, rv, index, data):
         self.index = index
+
         return super().refresh_view_attrs(rv, index, data)
 
     def on_touch_down(self, touch):
         if super().on_touch_down(touch):
             return True
+
         if self.collide_point(*touch.pos) and self.selectable:
             Clock.schedule_once(self.callback)
+
             return self.parent.select_with_touch(self.index, touch)
 
     def apply_selection(self, rv, index, is_selected):
@@ -136,6 +139,7 @@ class Example(MDApp):
 
     def on_tap_card(self, *args):
         datas = [data["selected"] for data in self.root.ids.card_list.data]
+
         if True in datas and not self.selected_cards:
             self.root.ids.bottom_appbar.action_items = [
                 BottomAppBarButton(icon="gmail"),
@@ -147,6 +151,7 @@ class Example(MDApp):
         else:
             if len(list(set(datas))) == 1 and not list(set(datas))[0]:
                 self.selected_cards = False
+
             if not self.selected_cards:
                 self.root.ids.bottom_appbar.action_items = [
                     BottomAppBarButton(icon="magnify"),
@@ -159,6 +164,7 @@ class Example(MDApp):
         async def generate_card():
             for i in range(10):
                 await asynckivy.sleep(0)
+
                 self.root.ids.card_list.data.append(
                     {
                         "name": fake.name(),
@@ -172,6 +178,7 @@ class Example(MDApp):
 
         self.on_tap_card()
         fake = Faker()
+
         Clock.schedule_once(lambda x: asynckivy.start(generate_card()))
 
 

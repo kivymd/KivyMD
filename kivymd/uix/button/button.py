@@ -541,19 +541,19 @@ With icon
     MDScreen:
         md_bg_color: app.theme_cls.surfaceColor
         on_touch_down:
-            if not btn.collide_point(*args[1].pos): \\
+            if btn.collide_point(*args[1].pos): \\
             btn.fab_state = "expand" \\
             if btn.fab_state == "collapse" else "collapse"
 
-            MDExtendedFabButton:
-                id: btn
-                pos_hint: {"center_x": .5, "center_y": .5}
+        MDExtendedFabButton:
+            id: btn
+            pos_hint: {"center_x": .5, "center_y": .5}
 
-                MDExtendedFabButtonIcon:
-                    icon: "pencil-outline"
+            MDExtendedFabButtonIcon:
+                icon: "pencil-outline"
 
-                MDExtendedFabButtonText:
-                    text: "Compose"
+            MDExtendedFabButtonText:
+                text: "Compose"
     '''
 
 
@@ -1051,12 +1051,12 @@ from kivymd.theming import ThemableBehavior
 from kivymd.uix import MDAdaptiveWidget
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     DeclarativeBehavior,
     IOSButtonBehavior,
     IOSGlassBehavior,
     IOSStretchBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
 )
 from kivymd.uix.behaviors.motion_behavior import MotionExtendedFabButtonBehavior
 from kivymd.uix.behaviors.state_layer_behavior import StateLayerBehavior
@@ -1163,7 +1163,7 @@ class BaseFabButton:
 class BaseButton(
     DeclarativeBehavior,
     BackgroundColorBehavior,
-    RectangularRippleBehavior,
+    RippleBehavior,
     ButtonBehavior,
     ThemableBehavior,
     StateLayerBehavior,
@@ -1174,7 +1174,7 @@ class BaseButton(
     For more information, see in the
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.state_layer_behavior.StateLayerBehavior`
@@ -1266,21 +1266,25 @@ class BaseButton(
             self.hover_visible = False
 
         super().finish_ripple()
+
         Clock.schedule_once(reset_state, 0.2)
 
 
-class MDButton(BaseButton, CommonElevationBehavior, RelativeLayout):
+class MDButton(BaseButton, ElevationBehavior, RelativeLayout):
+
     """
     Base class for all buttons.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~BaseButton` and
     :class:`~kivy.uix.relativelayout.RelativeLayout`
     classes documentation.
     """
+
+    __name = "MDButton"
 
     style = OptionProperty(
         "elevated", options=("elevated", "filled", "tonal", "outlined", "text")
@@ -1371,6 +1375,7 @@ class MDButton(BaseButton, CommonElevationBehavior, RelativeLayout):
         elif isinstance(widget, MDButtonIcon):
             self._button_icon = widget
             widget._button = self
+
         if isinstance(widget, (MDButtonIcon, MDButtonText)):
             return super().add_widget(widget)
 
@@ -1446,12 +1451,12 @@ class MDButtonIcon(MDIcon):
     _button = ObjectProperty()
 
 
-class MDIconButton(RectangularRippleBehavior, ButtonBehavior, MDIcon):
+class MDIconButton(RippleBehavior, ButtonBehavior, MDIcon):
     """
     Base class for icon buttons.
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivy.uix.label.label.MDIcon`
     classes documentation.
@@ -1491,8 +1496,8 @@ class MDIconButton(RectangularRippleBehavior, ButtonBehavior, MDIcon):
 
 class MDFabButton(
     BaseFabButton,
-    CommonElevationBehavior,
-    RectangularRippleBehavior,
+    ElevationBehavior,
+    RippleBehavior,
     ButtonBehavior,
     MDIcon,
 ):
@@ -1501,8 +1506,8 @@ class MDFabButton(
 
     For more information, see in the
     :class:`~BaseFabButton` and
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
-    :class:`~kivymd.uix.behaviors.ripple_behavior.RectangularRippleBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.ripple_behavior.RippleBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
     :class:`~kivymd.uix.label.label.MDIcon`
     classes documentation.
@@ -1580,7 +1585,7 @@ class MDExtendedFabButton(
     DeclarativeBehavior,
     ThemableBehavior,
     MotionExtendedFabButtonBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
     StateLayerBehavior,
     BaseFabButton,
     ButtonBehavior,
@@ -1595,7 +1600,7 @@ class MDExtendedFabButton(
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.motion_behavior.MotionExtendedFabButtonBehavior` and
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~kivymd.uix.behaviors.state_layer_behavior.StateLayerBehavior` and
     :class:`~BaseFabButton` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and

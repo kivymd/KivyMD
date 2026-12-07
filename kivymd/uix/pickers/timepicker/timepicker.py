@@ -706,7 +706,7 @@ from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
     BackgroundColorBehavior,
-    CommonElevationBehavior,
+    ElevationBehavior,
 )
 from kivymd.uix.behaviors.motion_behavior import MotionTimePickerBehavior
 from kivymd.uix.circularlayout import MDCircularLayout
@@ -1048,40 +1048,40 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
 ###############################################################################
 
 
-class MDTimePickerInput(CommonElevationBehavior, MDBaseTimePicker):
+class MDTimePickerInput(ElevationBehavior, MDBaseTimePicker):
     """
     Implements input time picker.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~MDBaseTimePicker`
     classes documentation.
     """
 
 
-class MDTimePickerDialVertical(CommonElevationBehavior, MDBaseTimePicker):
+class MDTimePickerDialVertical(ElevationBehavior, MDBaseTimePicker):
     """
     Implements vertical time picker.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~MDBaseTimePicker`
     classes documentation.
     """
 
 
-class MDTimePickerDialHorizontal(CommonElevationBehavior, MDBaseTimePicker):
+class MDTimePickerDialHorizontal(ElevationBehavior, MDBaseTimePicker):
     """
     Implements horizontal time picker.
 
     .. versionadded:: 2.0.0
 
     For more information, see in the
-    :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior` and
+    :class:`~kivymd.uix.behaviors.elevation.ElevationBehavior` and
     :class:`~MDBaseTimePicker`
     classes documentation.
     """

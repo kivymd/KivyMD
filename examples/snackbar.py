@@ -60,7 +60,7 @@ class Example(MDApp, CommonApp):
                     MDButtonText(
                         text=text_button,
                     ),
-                    on_release=lambda x, f=function: f(),
+                    on_release=lambda x, touch, f=function: f(),
                 )
             )
 

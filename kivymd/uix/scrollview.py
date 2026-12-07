@@ -497,7 +497,7 @@ class StretchOverScrollStencil(ScrollEffect):
             new_scale = 1 + exponential_intensity + linear_intensity
             setattr(self.scroll_scale, self.scale_axis, new_scale)
 
-    def reset_scale(self, *arg):
+    def reset_scale(self, *args):
         if not self.scroll_scale:
             return
 

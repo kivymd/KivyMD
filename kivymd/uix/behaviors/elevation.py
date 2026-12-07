@@ -25,7 +25,7 @@ For example, let's create a button with a rectangular elevation effect:
 
             from kivymd.app import MDApp
             from kivymd.uix.behaviors import (
-                RectangularRippleBehavior,
+                RippleBehavior,
                 BackgroundColorBehavior,
                 CommonElevationBehavior,
             )
@@ -56,7 +56,7 @@ For example, let's create a button with a rectangular elevation effect:
 
 
             class ElevationWidget(
-                RectangularRippleBehavior,
+                RippleBehavior,
                 CommonElevationBehavior,
                 ButtonBehavior,
                 BackgroundColorBehavior,
@@ -81,7 +81,7 @@ For example, let's create a button with a rectangular elevation effect:
 
             from kivymd.app import MDApp
             from kivymd.uix.behaviors import (
-                RectangularRippleBehavior,
+                RippleBehavior,
                 BackgroundColorBehavior,
                 CommonElevationBehavior,
             )
@@ -89,7 +89,7 @@ For example, let's create a button with a rectangular elevation effect:
 
 
             class ElevationWidget(
-                RectangularRippleBehavior,
+                RippleBehavior,
                 CommonElevationBehavior,
                 ButtonBehavior,
                 BackgroundColorBehavior,
@@ -146,7 +146,7 @@ Similarly, create a circular button:
             from kivy.uix.behaviors import ButtonBehavior
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import CircularRippleBehavior, CommonElevationBehavior
+            from kivymd.uix.behaviors import RippleBehavior, CommonElevationBehavior
             from kivymd.uix.floatlayout import MDFloatLayout
 
             KV = '''
@@ -184,7 +184,7 @@ Similarly, create a circular button:
 
             class CircularElevationButton(
                 CommonElevationBehavior,
-                CircularRippleBehavior,
+                RippleBehavior,
                 ButtonBehavior,
                 MDFloatLayout,
             ):
@@ -206,7 +206,7 @@ Similarly, create a circular button:
             from kivy.uix.behaviors import ButtonBehavior
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import CircularRippleBehavior, CommonElevationBehavior
+            from kivymd.uix.behaviors import RippleBehavior, CommonElevationBehavior
             from kivymd.uix.floatlayout import MDFloatLayout
             from kivymd.uix.label import MDIcon
             from kivymd.uix.screen import MDScreen
@@ -214,7 +214,7 @@ Similarly, create a circular button:
 
             class CircularElevationButton(
                 CommonElevationBehavior,
-                CircularRippleBehavior,
+                RippleBehavior,
                 ButtonBehavior,
                 MDFloatLayout,
             ):
@@ -275,7 +275,7 @@ Animating the elevation
             from kivy.uix.behaviors import ButtonBehavior
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import CommonElevationBehavior, RectangularRippleBehavior
+            from kivymd.uix.behaviors import CommonElevationBehavior, RippleBehavior
             from kivymd.uix.widget import MDWidget
 
             KV = '''
@@ -293,7 +293,7 @@ Animating the elevation
 
             class ElevatedWidget(
                 CommonElevationBehavior,
-                RectangularRippleBehavior,
+                RippleBehavior,
                 ButtonBehavior,
                 MDWidget,
             ):
@@ -325,14 +325,14 @@ Animating the elevation
             from kivy.metrics import dp
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import CommonElevationBehavior, RectangularRippleBehavior
+            from kivymd.uix.behaviors import CommonElevationBehavior, RippleBehavior
             from kivymd.uix.screen import MDScreen
             from kivymd.uix.widget import MDWidget
 
 
             class ElevatedWidget(
                 CommonElevationBehavior,
-                RectangularRippleBehavior,
+                RippleBehavior,
                 ButtonBehavior,
                 MDWidget,
             ):
@@ -368,13 +368,148 @@ Animating the elevation
 
 .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/rectangular-elevation-animation-effect.gif
     :align: center
+
+API break
+=========
+
+2.0.0 version
+-------------
+
+.. code-block:: python
+
+    from kivy.lang import Builder
+    from kivy.uix.behaviors import ButtonBehavior
+
+    from kivymd.app import MDApp
+    from kivymd.uix.behaviors import (
+        RectangularRippleBehavior,
+        BackgroundColorBehavior,
+        CommonElevationBehavior,
+    )
+
+    KV = '''
+    <ElevationWidget>
+        size_hint: None, None
+        size: "250dp", "50dp"
+
+
+    MDScreen:
+        md_bg_color: self.theme_cls.backgroundColor
+
+        # With elevation effect
+        ElevationWidget:
+            pos_hint: {"center_x": .5, "center_y": .6}
+            theme_elevation_level: "Custom"
+            elevation_level: 4
+            theme_shadow_offset: "Custom"
+            shadow_offset: 0, -6
+            theme_shadow_softness: "Custom"
+            shadow_softness: 4
+
+        # Without elevation effect
+        ElevationWidget:
+            pos_hint: {"center_x": .5, "center_y": .4}
+    '''
+
+
+    class ElevationWidget(
+        RectangularRippleBehavior,
+        CommonElevationBehavior,
+        ButtonBehavior,
+        BackgroundColorBehavior,
+    ):
+        def __init__(self, **kwargs):
+            super().__init__(**kwargs)
+            self.md_bg_color = "red"
+
+
+    class Example(MDApp):
+        def build(self):
+            return Builder.load_string(KV)
+
+
+    Example().run()
+
+
+3.0.0 version
+-------------
+
+.. code-block:: python
+
+    from kivy.lang import Builder
+    from kivy.uix.behaviors import ButtonBehavior
+    from kivy.uix.widget import Widget
+
+    from kivymd.app import MDApp
+    from kivymd.uix.behaviors import (
+        RippleBehavior,
+        BackgroundColorBehavior,
+        ElevationBehavior,
+    )
+
+    KV = '''
+    <ElevationWidget>
+        size_hint: None, None
+        size: "250dp", "50dp"
+
+
+    MDScreen:
+        md_bg_color: self.theme_cls.backgroundColor
+
+        # With elevation effect
+        ElevationWidget:
+            pos_hint: {"center_x": .5, "center_y": .6}
+            theme_elevation_level: "Custom"
+            elevation_level: 4
+            theme_shadow_offset: "Custom"
+            shadow_offset: 0, -6
+            theme_shadow_softness: "Custom"
+            shadow_softness: 4
+
+        # Without elevation effect
+        ElevationWidget:
+            pos_hint: {"center_x": .5, "center_y": .4}
+    '''
+
+
+    class ElevationWidget(
+        RippleBehavior,
+        ElevationBehavior,
+        ButtonBehavior,
+        BackgroundColorBehavior,
+        Widget,
+    ):
+        def __init__(self, **kwargs):
+            super().__init__(**kwargs)
+            self.md_bg_color = "red"
+
+
+    class Example(MDApp):
+        def build(self):
+            return Builder.load_string(KV)
+
+
+    Example().run()
 """
 
 from __future__ import annotations
 
-__all__ = ("CommonElevationBehavior",)
+__all__ = (
+    "ElevationBehavior",
+    "CommonElevationBehavior",
+)
 
-from kivy.lang import Builder
+import os
+
+from kivy import Logger
+from kivy.clock import Clock
+from kivy.graphics import (
+    RenderContext,
+    Rectangle,
+    Rotate,
+    Scale,
+    Translate,
+)
 from kivy.metrics import dp
 from kivy.properties import (
     BoundedNumericProperty,
@@ -384,47 +519,29 @@ from kivy.properties import (
     NumericProperty,
     VariableListProperty,
 )
-from kivy.uix.widget import Widget
+from kivy.uix.relativelayout import RelativeLayout
 
-Builder.load_string("""
-<CommonElevationBehavior>
-    canvas.before:
-        PushMatrix
-        Scale:
-            x: self.scale_value_x
-            y: self.scale_value_y
-            z: self.scale_value_x
-            origin:
-                self.center \
-                if not self.scale_value_center else \
-                self.scale_value_center
-        Rotate:
-            angle: self.rotate_value_angle
-            axis: tuple(self.rotate_value_axis)
-            origin: self.center
-        Color:
-            rgba: root.shadow_color
-        BoxShadow:
-            pos: self.pos if not isinstance(self, RelativeLayout) else (0, 0)
-            size: self.size
-            offset: root.shadow_offset
-            spread_radius: -(root.shadow_softness), -(root.shadow_softness)
-            blur_radius: root.elevation_levels[root.elevation_level]
-            border_radius:
-                (root.radius if hasattr(self, "radius") and root.radius else [0, 0, 0, 0]) \
-                if root.shadow_radius == [0.0, 0.0, 0.0, 0.0] else \
-                root.shadow_radius
-    canvas.after:
-        PopMatrix
-""")
+from kivymd import glsl_path
+
+GLSL_ELEVATION_PATH = os.path.join(glsl_path, "elevation")
+GLSL_ELEVATION_VS_PATH = os.path.join(GLSL_ELEVATION_PATH, "elevation_vs.glsl")
+GLSL_ELEVATION_FS_PATH = os.path.join(GLSL_ELEVATION_PATH, "elevation_fs.glsl")
+
+with open(GLSL_ELEVATION_VS_PATH, encoding="utf-8") as shader_file:
+    ELEVATION_VS = "$HEADER$\n" + shader_file.read()
+
+with open(GLSL_ELEVATION_FS_PATH, encoding="utf-8") as shader_file:
+    ELEVATION_FS = "$HEADER$\n" + shader_file.read()
 
 
-class CommonElevationBehavior(Widget):
+class ElevationBehavior:
     """
-    Common base class for rectangular and circular elevation behavior.
+    Class for rectangular and circular elevation behavior rendered via a custom
+    GLSL shader.
 
-    For more information, see in the :class:`~kivy.uix.widget.Widget`
-    class documentation.
+    .. versionchanged:: 3.0.0
+        Renamed from :class:`~kivymd.uix.behaviors.elevation.CommonElevationBehavior`
+        to :class:`ElevationBehavior`.
     """
 
     elevation_level = BoundedNumericProperty(0, min=0, max=5)
@@ -731,3 +848,177 @@ class CommonElevationBehavior(Widget):
     _elevation_level = 0
     _shadow_softness = 0
     _shadow_color = (0, 0, 0, 0)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self._elev_rc = None
+        self._elev_translate = None
+        self._elev_scale = None
+        self._elev_rotate = None
+        self._elev_rect = None
+        self._reordering_elev_canvas = False
+
+        Clock.schedule_once(self._setup_elevation_canvas, -1)
+
+    def _needs_manual_translate(self) -> bool:
+        return not isinstance(self, RelativeLayout)
+
+    def _resolve_radius(self) -> list[float]:
+        if list(self.shadow_radius) != [0.0, 0.0, 0.0, 0.0]:
+            raw = self.shadow_radius
+        elif hasattr(self, "radius") and self.radius:
+            raw = self.radius
+        else:
+            raw = [0.0, 0.0, 0.0, 0.0]
+
+        if isinstance(raw, (int, float)):
+            return [float(raw)] * 4
+        if len(raw) == 1:
+            return [float(raw[0])] * 4
+        if len(raw) == 2:
+            return [float(raw[0]), float(raw[1]), float(raw[0]), float(raw[1])]
+        if len(raw) >= 4:
+            return [float(raw[0]), float(raw[1]), float(raw[2]), float(raw[3])]
+
+        return [0.0, 0.0, 0.0, 0.0]
+
+    def _resolve_blur_radius(self) -> float:
+        level_blur = float(self.elevation_levels.get(self.elevation_level, 0.0))
+
+        if level_blur > 0.0:
+            return level_blur
+        if self.elevation > 0:
+            return float(self.elevation) * dp(4)
+
+        return 0.0
+
+    def _update_elevation_shader(self, *args):
+        if self._elev_rc is None or self._elev_rect is None:
+            return
+
+        w = max(float(self.width), 1.0)
+        h = max(float(self.height), 1.0)
+
+        blur = self._resolve_blur_radius()
+        softness = max(float(self.shadow_softness), 0.0)
+        pad_x = max(
+            blur * 3.0 + softness * 2.5 + abs(float(self.shadow_offset[0])),
+            dp(36)
+        )
+        pad_y = max(
+            blur * 3.0 + softness * 2.5 + abs(float(self.shadow_offset[1])),
+            dp(36)
+        )
+
+        rect_w = w + pad_x * 2.0
+        rect_h = h + pad_y * 2.0
+
+        tx = float(self.x) - pad_x
+        ty = float(self.y) - pad_y
+
+        origin = (
+            tuple(self.scale_value_center)
+            if len(self.scale_value_center) >= 2
+            else (
+                float(self.x + w * 0.5) if self._needs_manual_translate() else w * 0.5,
+                float(self.y + h * 0.5) if self._needs_manual_translate() else h * 0.5,
+            )
+        )
+        rot_origin = (
+            (float(self.x + w * 0.5), float(self.y + h * 0.5))
+            if self._needs_manual_translate()
+            else (w * 0.5, h * 0.5)
+        )
+
+        if self._elev_scale is not None:
+            self._elev_scale.x = float(self.scale_value_x)
+            self._elev_scale.y = float(self.scale_value_y)
+            self._elev_scale.z = float(self.scale_value_z)
+            self._elev_scale.origin = origin
+
+        if self._elev_rotate is not None:
+            self._elev_rotate.angle = float(self.rotate_value_angle)
+            self._elev_rotate.axis = tuple(self.rotate_value_axis)
+            self._elev_rotate.origin = rot_origin
+
+        if self._elev_translate is not None:
+            self._elev_translate.xy = (tx, ty)
+
+        self._elev_rect.pos = (0.0, 0.0)
+        self._elev_rect.size = (rect_w, rect_h)
+
+        rc = self._elev_rc
+        rc["in_rect_size"] = [rect_w, rect_h]
+        rc["in_widget_size"] = [w, h]
+        rc["in_offset"] = [float(self.shadow_offset[0]), float(self.shadow_offset[1])]
+        rc["in_blur"] = blur
+        rc["in_spread"] = softness
+        rc["in_radius"] = self._resolve_radius()
+
+        r, g, b, a = (float(v) for v in self.shadow_color[:4])
+        rc["in_color"] = [r, g, b, a * float(self.opacity)]
+
+    def _setup_elevation_canvas(self, *args):
+        if self._elev_rc is not None:
+            return
+
+        self._elev_rc = RenderContext(
+            use_parent_projection=True,
+            use_parent_modelview=True,
+            clear_color=(0.0, 0.0, 0.0, 0.0),
+        )
+        self._elev_rc.shader.vs = ELEVATION_VS
+        self._elev_rc.shader.fs = ELEVATION_FS
+
+        with self._elev_rc:
+            self._elev_scale = Scale(1.0, 1.0, 1.0)
+            self._elev_rotate = Rotate(0.0, 0.0, 0.0, 1.0)
+            self._elev_translate = Translate(0.0, 0.0, 0.0)
+            self._elev_rect = Rectangle(pos=(0.0, 0.0), size=self.size)
+
+        self.canvas.before.insert(0, self._elev_rc)
+
+        self.bind(
+            opacity=self._update_elevation_shader,
+            pos=self._update_elevation_shader,
+            size=self._update_elevation_shader,
+            elevation_level=self._update_elevation_shader,
+            elevation_levels=self._update_elevation_shader,
+            elevation=self._update_elevation_shader,
+            shadow_radius=self._update_elevation_shader,
+            shadow_softness=self._update_elevation_shader,
+            shadow_offset=self._update_elevation_shader,
+            shadow_color=self._update_elevation_shader,
+            scale_value_x=self._update_elevation_shader,
+            scale_value_y=self._update_elevation_shader,
+            scale_value_z=self._update_elevation_shader,
+            scale_value_center=self._update_elevation_shader,
+            rotate_value_angle=self._update_elevation_shader,
+            rotate_value_axis=self._update_elevation_shader,
+        )
+
+        if hasattr(self, "radius"):
+            self.bind(radius=self._update_elevation_shader)
+
+        self._update_elevation_shader()
+
+
+# Deprecated classes.
+
+
+class CommonElevationBehavior(ElevationBehavior):
+    """
+    Common base class for rectangular and circular elevation behavior.
+
+    .. deprecated:: 3.0.0
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        Logger.warning(
+            f"KivyMD: Do not use more "
+            f"`kivymd.uix.behaviors.CommonElevationBehavior` class. "
+            f"Use `kivymd.uix.behaviors.ElevationBehavior` class instead"
+        )

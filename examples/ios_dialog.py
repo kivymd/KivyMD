@@ -46,7 +46,7 @@ class Example(MDApp):
                 adaptive_width=True,
                 pos_hint={"center_x": 0.5, "center_y": 0.5},
                 border_radius=[dp(22)] * 4,
-                on_release=lambda x: self.show_dialog(),
+                on_release=lambda instance, touch: self.show_dialog(),
             ),
         )
 
@@ -68,12 +68,12 @@ class Example(MDApp):
             IOSDialogButtonContainer(
                 CommonIOSDialogButton(
                     text="Cancel",
-                    on_release=lambda x: self.dialog_dismiss(),
+                    on_release=lambda x, touch: self.dialog_dismiss(),
                 ),
                 CommonIOSDialogButton(
                     text="Delete",
                     color="red",
-                    on_release=lambda x: self.dialog_dismiss(),
+                    on_release=lambda x, touch: self.dialog_dismiss(),
                 ),
                 orientation="vertical",
             ),

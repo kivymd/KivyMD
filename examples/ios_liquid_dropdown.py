@@ -128,7 +128,7 @@ class ListLayout(MDBoxLayout):
 
             if self.dropdown_container:
                 item.bind(
-                    on_release=lambda x: self.dropdown_container.toggle_dropdown()
+                    on_release=lambda x, touch: self.dropdown_container.toggle_dropdown()
                 )
 
             self.add_widget(item)
@@ -218,7 +218,7 @@ class Example(MDApp):
         menu.border_radius = [dp(24)] * 4
 
         trigger_btn.bind(
-            on_release=lambda x: dropdown_container.toggle_dropdown()
+            on_release=lambda x, touch: dropdown_container.toggle_dropdown()
         )
 
         dropdown_container.widgets = [trigger_btn, menu]

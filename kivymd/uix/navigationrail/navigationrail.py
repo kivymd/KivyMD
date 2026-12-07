@@ -428,7 +428,9 @@ from kivy.uix.relativelayout import RelativeLayout
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
 from kivymd.uix.behaviors import (
-    BackgroundColorBehavior, DeclarativeBehavior, ScaleBehavior
+    BackgroundColorBehavior,
+    DeclarativeBehavior,
+    ScaleBehavior,
 )
 from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
 from kivymd.uix.button import MDFabButton, MDIconButton

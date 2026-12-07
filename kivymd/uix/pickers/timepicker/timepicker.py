@@ -704,10 +704,7 @@ from kivy.vector import Vector
 
 from kivymd import uix_path
 from kivymd.theming import ThemableBehavior
-from kivymd.uix.behaviors import (
-    BackgroundColorBehavior,
-    ElevationBehavior,
-)
+from kivymd.uix.behaviors import BackgroundColorBehavior, ElevationBehavior
 from kivymd.uix.behaviors.motion_behavior import MotionTimePickerBehavior
 from kivymd.uix.circularlayout import MDCircularLayout
 from kivymd.uix.label import MDLabel

@@ -96,8 +96,14 @@ register("MDListItemLeadingIcon", module="kivymd.uix.list")
 register("MDListItemTrailingIcon", module="kivymd.uix.list")
 register("MDListItemTrailingCheckbox", module="kivymd.uix.list")
 register("MDListItemTertiaryText", module="kivymd.uix.list")
-register("BackgroundColorBehavior", module="kivymd.uix.behaviors.backgroundcolor_behavior")
-register("IOSBackgroundColorBehavior", module="kivymd.uix.behaviors.ios.backgroundcolor_behavior")
+register(
+    "BackgroundColorBehavior",
+    module="kivymd.uix.behaviors.backgroundcolor_behavior",
+)
+register(
+    "IOSBackgroundColorBehavior",
+    module="kivymd.uix.behaviors.ios.backgroundcolor_behavior",
+)
 register("HoverBehavior", module="kivymd.uix.behaviors.hover_behavior")
 register("StateFocusBehavior", module="kivymd.uix.behaviors.focus_behavior")
 register("MagicBehavior", module="kivymd.uix.behaviors.magic_behavior")

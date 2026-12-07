@@ -516,8 +516,8 @@ from kivy.uix.relativelayout import RelativeLayout
 
 from kivymd import uix_path
 from kivymd.uix.behaviors import (
-    ElevationBehavior,
     DeclarativeBehavior,
+    ElevationBehavior,
     RippleBehavior,
 )
 from kivymd.uix.boxlayout import MDBoxLayout

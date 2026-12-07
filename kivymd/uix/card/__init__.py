@@ -3,8 +3,8 @@ from .card import (
     MDCard,
     MDCardSwipe,
     MDCardSwipeContainer,
-    MDCardSwipeLeftWidgets,
-    MDCardSwipeRightWidgets,
     MDCardSwipeFrontBox,
     MDCardSwipeLayerBox,
+    MDCardSwipeLeftWidgets,
+    MDCardSwipeRightWidgets,
 )

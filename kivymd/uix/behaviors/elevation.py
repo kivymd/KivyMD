@@ -503,13 +503,7 @@ import os
 
 from kivy import Logger
 from kivy.clock import Clock
-from kivy.graphics import (
-    RenderContext,
-    Rectangle,
-    Rotate,
-    Scale,
-    Translate,
-)
+from kivy.graphics import Rectangle, RenderContext, Rotate, Scale, Translate
 from kivy.metrics import dp
 from kivy.properties import (
     BoundedNumericProperty,
@@ -904,11 +898,11 @@ class ElevationBehavior:
         softness = max(float(self.shadow_softness), 0.0)
         pad_x = max(
             blur * 3.0 + softness * 2.5 + abs(float(self.shadow_offset[0])),
-            dp(36)
+            dp(36),
         )
         pad_y = max(
             blur * 3.0 + softness * 2.5 + abs(float(self.shadow_offset[1])),
-            dp(36)
+            dp(36),
         )
 
         rect_w = w + pad_x * 2.0
@@ -921,8 +915,16 @@ class ElevationBehavior:
             tuple(self.scale_value_center)
             if len(self.scale_value_center) >= 2
             else (
-                float(self.x + w * 0.5) if self._needs_manual_translate() else w * 0.5,
-                float(self.y + h * 0.5) if self._needs_manual_translate() else h * 0.5,
+                (
+                    float(self.x + w * 0.5)
+                    if self._needs_manual_translate()
+                    else w * 0.5
+                ),
+                (
+                    float(self.y + h * 0.5)
+                    if self._needs_manual_translate()
+                    else h * 0.5
+                ),
             )
         )
         rot_origin = (
@@ -951,7 +953,10 @@ class ElevationBehavior:
         rc = self._elev_rc
         rc["in_rect_size"] = [rect_w, rect_h]
         rc["in_widget_size"] = [w, h]
-        rc["in_offset"] = [float(self.shadow_offset[0]), float(self.shadow_offset[1])]
+        rc["in_offset"] = [
+            float(self.shadow_offset[0]),
+            float(self.shadow_offset[1]),
+        ]
         rc["in_blur"] = blur
         rc["in_spread"] = softness
         rc["in_radius"] = self._resolve_radius()
@@ -1018,7 +1023,7 @@ class CommonElevationBehavior(ElevationBehavior):
         super().__init__(*args, **kwargs)
 
         Logger.warning(
-            f"KivyMD: Do not use more "
-            f"`kivymd.uix.behaviors.CommonElevationBehavior` class. "
-            f"Use `kivymd.uix.behaviors.ElevationBehavior` class instead"
+            "KivyMD: Do not use more "
+            "`kivymd.uix.behaviors.CommonElevationBehavior` class. "
+            "Use `kivymd.uix.behaviors.ElevationBehavior` class instead"
         )

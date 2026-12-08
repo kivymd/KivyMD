@@ -642,16 +642,17 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
 
             # Window/WindowSDL is the root — stop here.
             if isinstance(current, Window.__class__) or type(
-                    current).__name__ in (
-                    "WindowSDL",
-                    "WindowPygame",
-                    "WindowX11",
+                current
+            ).__name__ in (
+                "WindowSDL",
+                "WindowPygame",
+                "WindowX11",
             ):
                 break
 
             # Screen found — bind to it.
             if hasattr(current, "is_event_type") and current.is_event_type(
-                    "on_enter"
+                "on_enter"
             ):
                 if self._bound_screen != current:
                     if self._bound_screen:

@@ -175,6 +175,9 @@ register("IOSTextField", module="kivymd.uix.textfield")
 register("IOSTextFieldLeadingIcon", module="kivymd.uix.textfield")
 register("IOSTextFieldTrailingIcon", module="kivymd.uix.textfield")
 register("IOSSwitch", module="kivymd.uix.selectioncontrol")
+register(
+    "IOSMetaballContainer", module="kivymd.uix.behaviors.ios.metaball_behavior"
+)
 register("IOSBoxLayout", module="kivymd.uix.boxlayout")
 register("IOSFloatLayout", module="kivymd.uix.floatlayout")
 register("IOSGridLayout", module="kivymd.uix.gridlayout")

@@ -20,8 +20,6 @@ from .ios import (
     IOSGlassBehavior,
     IOSLiquidDropdownBehavior,
     IOSLiquidDropdownContainer,
-    IOSMetaballBehavior,
-    IOSMetaballContainer,
     IOSNativeBehavior,
     IOSStretchBehavior,
 )
@@ -44,3 +42,12 @@ from .tilt_behavior import TiltBehavior
 from .touch_behavior import TouchBehavior
 
 from .hover_behavior import HoverBehavior  # isort:skip
+
+
+def __getattr__(name):
+    # The metaball classes load lazily: see ios/__init__.py.
+    if name in ("IOSMetaballBehavior", "IOSMetaballContainer"):
+        from . import ios
+
+        return getattr(ios, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

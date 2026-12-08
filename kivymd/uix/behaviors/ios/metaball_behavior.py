@@ -103,7 +103,7 @@ Example
             from kivy.metrics import dp
 
             from kivymd.app import MDApp
-            from kivymd.uix.floatlayout import IOSMetaballContainer
+            from kivymd.uix.behaviors import IOSMetaballContainer
             from kivymd.uix.button import IOSButton, IOSIconButton
             from kivymd.uix.screen import MDScreen
             from kivymd.uix.fitimage import FitImage
@@ -249,7 +249,7 @@ Example with various glass objects
             from kivy.metrics import dp
 
             from kivymd.app import MDApp
-            from kivymd.uix.floatlayout import IOSMetaballContainer
+            from kivymd.uix.behaviors import IOSMetaballContainer
             from kivymd.uix.button import IOSButton, IOSIconButton
             from kivymd.uix.screen import MDScreen
             from kivymd.uix.fitimage import FitImage
@@ -319,7 +319,10 @@ Example with various glass objects
     :align: center
 """
 
-__all__ = ("IOSMetaballBehavior",)
+__all__ = (
+    "IOSMetaballBehavior",
+    "IOSMetaballContainer",
+)
 
 import math
 import os
@@ -329,8 +332,21 @@ from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.metrics import dp
 from kivy.properties import NumericProperty, StringProperty
+from kivy.uix.floatlayout import FloatLayout
 
 from kivymd import glsl_path
+from kivymd.theming import ThemableBehavior
+from kivymd.uix import MDAdaptiveWidget
+
+# IOSMetaballContainer is built from MDFloatLayout's bases (keep the two lists
+# in sync), each imported from its defining submodule. Never import from
+# kivymd.uix.floatlayout, or names from the kivymd.uix.behaviors namespace:
+# both are still initialising while behaviors/ios loads this module
+# (floatlayout -> behaviors -> ios -> metaball_behavior).
+from kivymd.uix.behaviors.backgroundcolor_behavior import (
+    BackgroundColorBehavior,
+)
+from kivymd.uix.behaviors.declarative_behavior import DeclarativeBehavior
 
 GLSL_IOS_METABALL_PATH = os.path.join(glsl_path, "ios", "metaball")
 GLSL_IOS_METABALL_VS_PATH = os.path.join(
@@ -535,8 +551,6 @@ class IOSMetaballBehavior:
 
     def toggle_state(self, sender=None) -> None | bool:
         """Toggles state between merged metaballs and separated widgets."""
-
-        from kivymd.uix.floatlayout import IOSMetaballContainer
 
         if sender.opacity <= 0.001 or (
             isinstance(sender.parent, IOSMetaballContainer)
@@ -967,3 +981,65 @@ class IOSMetaballBehavior:
 
         if hasattr(mb, "state"):
             mb.state = "normal"
+
+
+class IOSMetaballContainer(
+    IOSMetaballBehavior,
+    DeclarativeBehavior,
+    ThemableBehavior,
+    BackgroundColorBehavior,
+    FloatLayout,
+    MDAdaptiveWidget,
+):
+    """
+    Layout container managing liquid metaball UI components, layout bindings,
+    and widget life cycles.
+
+    For more information, see in the
+    :class:`~kivymd.uix.behaviors.ios.metaball_behavior.IOSMetaballBehavior` and
+    :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
+    :class:`~kivymd.theming.ThemableBehavior` and
+    :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
+    :class:`~kivy.uix.floatlayout.FloatLayout` and
+    :class:`~kivymd.uix.MDAdaptiveWidget`
+    classes documentation.
+    """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.bind(size=self._on_size)
+
+    def on_parent(self, instance, parent) -> None:
+        """Stops the schedule when the container is deleted."""
+
+        if parent is None:
+            Clock.unschedule(self._update_shader_uniforms)
+
+    def add_widget(self, widget, *args, **kwargs) -> None:
+        super().add_widget(widget, *args, **kwargs)
+
+        self._prepare_child(widget)
+
+        if (
+            hasattr(widget, "_glass_rc")
+            and hasattr(widget, "_metaball_shader_owner")
+            and widget not in self._initial_states
+        ):
+            Clock.schedule_once(lambda dt: self._store_initial_state(widget))
+
+    def _on_size(self, instance, value) -> None:
+        """Recalculates position hints and centers when container resizes."""
+
+        if not self.width or not self.height:
+            return
+
+        center_x = self.x + self.width * 0.5
+        center_y = self.y + self.height * 0.5
+
+        for mb, state in self._initial_states.items():
+            if self.is_merged:
+                mb.center_x = center_x
+                mb.center_y = center_y
+            elif state.get("pos_hint"):
+                mb.pos_hint = dict(state["pos_hint"])

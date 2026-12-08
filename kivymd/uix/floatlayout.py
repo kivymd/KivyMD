@@ -159,10 +159,8 @@ Equivalent
 __all__ = (
     "MDFloatLayout",
     "IOSFloatLayout",
-    "IOSMetaballContainer",
 )
 
-from kivy.clock import Clock
 from kivy.uix.floatlayout import FloatLayout
 
 from kivymd.theming import ThemableBehavior
@@ -171,7 +169,6 @@ from kivymd.uix.behaviors import BackgroundColorBehavior, DeclarativeBehavior
 from kivymd.uix.behaviors.ios.backgroundcolor_behavior import (
     IOSBackgroundColorBehavior,
 )
-from kivymd.uix.behaviors.ios.metaball_behavior import IOSMetaballBehavior
 
 
 class MDFloatLayout(
@@ -214,54 +211,3 @@ class IOSFloatLayout(
     :class:`~kivymd.uix.MDAdaptiveWidget`
     classes documentation.
     """
-
-
-class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
-    """
-    Layout container managing liquid metaball UI components, layout bindings,
-    and widget life cycles.
-
-    For more information, see in the
-    :class:`~kivymd.uix.behaviors.metaball_behavior.IOSMetaballBehavior` and
-    :class:`~kivymd.uix.floatlayout.MDFloatLayout`
-    classes documentation.
-    """
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-        self.bind(size=self._on_size)
-
-    def on_parent(self, instance, parent) -> None:
-        """Stops the schedule when the container is deleted."""
-
-        if parent is None:
-            Clock.unschedule(self._update_shader_uniforms)
-
-    def add_widget(self, widget, *args, **kwargs) -> None:
-        super().add_widget(widget, *args, **kwargs)
-
-        self._prepare_child(widget)
-
-        if (
-            hasattr(widget, "_glass_rc")
-            and hasattr(widget, "_metaball_shader_owner")
-            and widget not in self._initial_states
-        ):
-            Clock.schedule_once(lambda dt: self._store_initial_state(widget))
-
-    def _on_size(self, instance, value) -> None:
-        """Recalculates position hints and centers when container resizes."""
-
-        if not self.width or not self.height:
-            return
-
-        center_x = self.x + self.width * 0.5
-        center_y = self.y + self.height * 0.5
-
-        for mb, state in self._initial_states.items():
-            if self.is_merged:
-                mb.center_x = center_x
-                mb.center_y = center_y
-            elif state.get("pos_hint"):
-                mb.pos_hint = dict(state["pos_hint"])

@@ -21,6 +21,7 @@ from .ios import (
     IOSLiquidDropdownBehavior,
     IOSLiquidDropdownContainer,
     IOSMetaballBehavior,
+    IOSMetaballContainer,
     IOSNativeBehavior,
     IOSStretchBehavior,
 )

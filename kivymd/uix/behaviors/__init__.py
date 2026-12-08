@@ -45,9 +45,12 @@ from .hover_behavior import HoverBehavior  # isort:skip
 
 
 def __getattr__(name):
-    # The metaball classes load lazily: see ios/__init__.py.
+    # The metaball classes load lazily: see ios/__init__.py (and its TODO).
+    # The value is cached in globals(), so this runs once per name.
     if name in ("IOSMetaballBehavior", "IOSMetaballContainer"):
         from . import ios
 
-        return getattr(ios, name)
+        attr = getattr(ios, name)
+        globals()[name] = attr
+        return attr
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

@@ -1452,6 +1452,7 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
             return
         if self._touch is not touch:
             super().on_touch_move(touch)
+
             return self._get_uid() in touch.ud
         if touch.grab_current is not self:
             return True
@@ -1466,21 +1467,26 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
                 distance = abs(touch.oy - touch.y)
             if distance > self.scroll_distance:
                 ev = self._change_touch_mode_ev
+
                 if ev is not None:
                     ev.cancel()
+
                 ud["mode"] = "scroll"
         else:
             if direction in "rl":
                 self._offset += touch.dx
             if direction in "tb":
                 self._offset += touch.dy
+
         return True
 
     def add_widget(self, widget, *args, **kwargs):
         super().add_widget(widget, *args, **kwargs)
+
         if hasattr(self, "_tabs") and self._tabs:
             index = len(self.slides) - 1
             tabs_items = self._tabs.ids.container.children[::-1]
+
             if index < len(tabs_items):
                 tab_item = tabs_items[index]
                 tab_item._tab_content = widget
@@ -1793,6 +1799,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
             widget.bind(
                 _offset=self.android_animation, index=self.on_carousel_index
             )
+
             return super().add_widget(widget)
         elif isinstance(widget, MDTabsItem) or (
             isinstance(self, MDTabsSecondary)
@@ -1876,6 +1883,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                     return
 
                 gap_x = abs(a.x - b.x)
+
                 if forward:
                     x_step = (
                         a.x
@@ -2091,10 +2099,12 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
         """
 
         number_tabs = len(self.ids.container.children)
+
         if number_tabs == 0:
             return
 
         width = self.width
+
         if self.allow_stretch:
             for tab in self.ids.container.children:
                 tab.width = width / number_tabs
@@ -2719,6 +2729,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
             size=(0, 0),
             pos=(0, 0),
         )
+
         super().add_widget(self.indicator)
 
         self.bind(
@@ -2846,8 +2857,10 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
             if closest_index != self.current_index:
                 self.current_index = closest_index
                 self.current_item = closest_item
+
                 for idx, item in enumerate(items):
                     item.active = idx == closest_index
+
                 self.dispatch("on_tab_switch", closest_item, closest_index)
 
         if dt > 0.1:
@@ -2925,6 +2938,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
             self._spring_size = list(self._target_size)
             self.indicator.pos = tuple(self._spring_pos)
             self.indicator.size = tuple(self._spring_size)
+
             try:
                 self.indicator.canvas["u_stretch_factor"] = (1.0, 1.0)
                 self.indicator.canvas["u_velocity"] = (0.0, 0.0)
@@ -3157,6 +3171,7 @@ class IOSTabBarHorizontal(DeclarativeBehavior, IOSGlassBehavior, IOSBaseTabBar):
             self.items_box.add_widget(widget, index=index, canvas=canvas)
 
             items = self.get_tab_items()
+
             if len(items) == 1:
                 Clock.schedule_once(lambda dt: self.select_tab(0), 0)
         else:

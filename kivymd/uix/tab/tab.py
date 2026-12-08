@@ -2825,6 +2825,9 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
         self._animating = False
 
     def _on_item_release(self, item):
+        if item is self.current_item:
+            return
+
         self.select_tab(item)
 
     def _update_spring_physics(self, dt):
@@ -2860,8 +2863,6 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
 
                 for idx, item in enumerate(items):
                     item.active = idx == closest_index
-
-                self.dispatch("on_tab_switch", closest_item, closest_index)
 
         if dt > 0.1:
             dt = 0.1

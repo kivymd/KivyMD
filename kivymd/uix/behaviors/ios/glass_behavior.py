@@ -628,8 +628,29 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
 
     def _find_and_bind_screen(self):
         current = self.parent
+        visited = set()
+        depth = 0
 
-        while current:
+        while current is not None:
+            current_id = id(current)
+
+            # Protection against cycles in the widget tree
+            if current_id in visited:
+                break
+
+            visited.add(current_id)
+
+            # Window/WindowSDL is the root — stop here.
+            if isinstance(current, Window.__class__) or type(
+                current
+            ).__name__ in (
+                "WindowSDL",
+                "WindowPygame",
+                "WindowX11",
+            ):
+                break
+
+            # Screen found — bind to it.
             if hasattr(current, "is_event_type") and current.is_event_type(
                 "on_enter"
             ):
@@ -645,9 +666,23 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
                     self._bound_screen = current
                     self._bound_screen.bind(on_enter=self._on_screen_enter)
 
-                break
+                return
 
             current = getattr(current, "parent", None)
+            depth += 1
+
+            # Safety net against a too-deep tree.
+            if depth > 100:
+                break
+
+        # No screen found — clear the binding..
+        if self._bound_screen:
+            try:
+                self._bound_screen.unbind(on_enter=self._on_screen_enter)
+            except Exception:
+                pass
+
+            self._bound_screen = None
 
     def _on_screen_enter(self, screen_instance):
         if self.target_background:

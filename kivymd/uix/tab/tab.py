@@ -753,82 +753,72 @@ Example vertical tab bar
 
         .. code-block:: python
 
+            from kivy.lang import Builder
+
             from kivymd.app import MDApp
-            from kivymd.uix.button import IOSIconButton
-            from kivymd.uix.fitimage import FitImage
-            from kivymd.uix.screen import MDScreen
-            from kivymd.uix.tab import (
-                IOSTabBarButton,
-                IOSTabBarItem,
-                IOSTabBarItemIcon,
-                IOSTabBarLayout,
-                IOSTabBarVertical,
-            )
 
 
-            class TabBarVertical(IOSTabBarVertical):
-                def __init__(self, **kwargs):
-                    super().__init__(**kwargs)
-
-                    items_data = [
-                        "home",
-                        "compass",
-                        "bell",
-                        "account",
-                    ]
-
-                    for icon in items_data:
-                        item = IOSTabBarItem(
-                            IOSTabBarItemIcon(
-                                icon=icon
-                            ),
-                            inactive_color=self.theme_cls.primaryColor,
-                            active_color="#CD853F",
-                        )
-                        self.add_widget(item)
+            KV = '''
+            <TabBarItem@IOSTabBarItem>
+                inactive_color: inactive_color: app.theme_cls.primaryColor
+                active_color: "#CD853F"
 
 
-            class HomeScreen(MDScreen):
-                def __init__(self, **kwargs):
-                    super().__init__(**kwargs)
+            <TabBarVertical@IOSTabBarVertical>
 
-                    image = FitImage(
-                        source="bg.png",
-                        opacity=0.3,
-                    )
-                    self.add_widget(image)
+                TabBarItem:
 
-                    self.tab_bar = TabBarVertical(
-                        target_background=image,
-                        blur_amount=20,
-                    )
+                    IOSTabBarItemIcon:
+                        icon: "home"
 
-                    search_btn = IOSTabBarButton(
-                        IOSIconButton(
-                            icon="magnify"
-                        ),
-                        size=(self.tab_bar.width, self.tab_bar.width),
-                        border_radius=[self.tab_bar.width / 2] * 4,
-                        target_background=image,
-                        on_release=lambda btn: print("Search pressed!"),
-                    )
+                TabBarItem:
 
-                    self.tab_layout = IOSTabBarLayout(
-                        orientation="vertical",
-                        pos_hint={"center_x": 0.5, "center_y": 0.5},
-                        size_hint=(None, None),
-                    )
+                    IOSTabBarItemIcon:
+                        icon: "compass"
 
-                    self.tab_layout.add_widget(self.tab_bar)
-                    self.tab_layout.add_widget(search_btn)
-                    self.add_widget(self.tab_layout)
+                TabBarItem:
+
+                    IOSTabBarItemIcon:
+                        icon: "bell"
+
+                TabBarItem:
+
+                    IOSTabBarItemIcon:
+                        icon: "account"
+
+
+            MDScreen:
+
+                FitImage:
+                    id: bg
+                    source: "bg.png"
+                    opacity: 0.3
+
+                IOSTabBarLayout:
+                    id: tab_layout
+                    orientation: "vertical"
+                    pos_hint: {"center_x": 0.5, "center_y": 0.5}
+                    size_hint: (None, None)
+
+                    TabBarVertical:
+                        id: tab_bar
+                        target_background: bg
+                        blur_amount: 20
+
+                    IOSTabBarButton:
+                        size: (tab_bar.width, tab_bar.width)
+                        border_radius: [tab_bar.width / 2] * 4
+                        target_background: bg
+                        on_release: print("Search pressed")
+
+                        IOSIconButton:
+                            icon: "magnify"
+            '''
 
 
             class MainApp(MDApp):
                 def build(self):
-                    self.theme_cls.theme_style = "Dark"
-                    self.theme_cls.primary_palette = "Olive"
-                    return HomeScreen()
+                    return Builder.load_string(KV)
 
 
             if __name__ == "__main__":
@@ -911,6 +901,7 @@ Example vertical tab bar
                 def build(self):
                     self.theme_cls.theme_style = "Dark"
                     self.theme_cls.primary_palette = "Olive"
+
                     return HomeScreen()
 
 
@@ -2475,8 +2466,6 @@ class IOSTabBarItem(DeclarativeBehavior, ButtonBehavior, BoxLayout):
 
         super().__init__(*args, **kwargs)
 
-        self._configure_layout()
-
         self.bind(
             active=self._update_colors,
             active_color=self._update_colors,
@@ -2493,6 +2482,8 @@ class IOSTabBarItem(DeclarativeBehavior, ButtonBehavior, BoxLayout):
             widget.theme_text_color = "Custom"
 
         super().add_widget(widget, index=index, canvas=canvas)
+
+        self._configure_layout()
 
         Clock.schedule_once(lambda dt: self._update_colors(self, self.active))
 

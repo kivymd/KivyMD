@@ -103,7 +103,7 @@ Example
             from kivy.metrics import dp
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import IOSMetaballContainer
+            from kivymd.uix.behaviors.ios.metaball_behavior import IOSMetaballContainer
             from kivymd.uix.button import IOSButton, IOSIconButton
             from kivymd.uix.screen import MDScreen
             from kivymd.uix.fitimage import FitImage
@@ -249,7 +249,7 @@ Example with various glass objects
             from kivy.metrics import dp
 
             from kivymd.app import MDApp
-            from kivymd.uix.behaviors import IOSMetaballContainer
+            from kivymd.uix.behaviors.ios.metaball_behavior import IOSMetaballContainer
             from kivymd.uix.button import IOSButton, IOSIconButton
             from kivymd.uix.screen import MDScreen
             from kivymd.uix.fitimage import FitImage
@@ -317,6 +317,17 @@ Example with various glass objects
 
 .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/metaball-behavior-example-with-various-glass-objects.gif
     :align: center
+
+.. note::
+
+    Unlike other behaviors, which can be imported from the
+    ``kivymd.uix.behaviors`` package (e.g.
+    ``from kivymd.uix.behaviors import SomeBehavior``),
+    ``IOSMetaballContainer`` must be imported via its full path:
+
+    .. code-block:: python
+
+        from kivymd.uix.behaviors.ios.metaball_behavior import IOSMetaballContainer
 """
 
 __all__ = (

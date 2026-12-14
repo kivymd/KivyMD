@@ -20,8 +20,6 @@ from .ios import (
     IOSGlassBehavior,
     IOSLiquidDropdownBehavior,
     IOSLiquidDropdownContainer,
-    IOSMetaballBehavior,
-    IOSMetaballContainer,
     IOSNativeBehavior,
     IOSStretchBehavior,
 )

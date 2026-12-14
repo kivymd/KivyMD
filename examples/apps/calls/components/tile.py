@@ -6,7 +6,6 @@ from kivymd.uix.list import (
     MDListItemLeadingIcon,
     MDListItemSupportingText,
     MDListItemTrailingIcon,
-    MDListItemTrailingSupportingText,
 )
 
 
@@ -44,11 +43,6 @@ class CallsTile(MDListItem):
                 icon=self.trailing_icon,
                 theme_icon_color="Custom",
                 icon_color="#42AAFF",
-            ),
-            MDListItemTrailingSupportingText(
-                text="text",
-                theme_text_color="Custom",
-                text_color=[1, 1, 1, 1],
             ),
         ]
 

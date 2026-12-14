@@ -23,51 +23,98 @@ Anatomy
 Base example
 ============
 
-.. code-block:: python
+.. tabs::
 
-    import calendar
+    .. tab:: Imperative Python Style
 
-    from kivy.metrics import dp
+        .. code-block:: python
 
-    from kivymd.uix.pickers import IOSWheelPickerLabel, IOSWheelPicker
-    from kivymd.app import MDApp
-    from kivymd.uix.screen import MDScreen
+            from kivy.lang import Builder
 
+            from kivymd.app import MDApp
+            from kivymd.uix.screen import MDScreen
 
-    class MainScreen(MDScreen):
-        def __init__(self, **kwargs):
-            super().__init__(**kwargs)
+            KV = '''
+            #:import calendar calendar
 
-            months = list(calendar.month_name)[1:]
-            custom_cols = [
-                (months, "August"),
-            ]
+            <MainScreen>:
+                md_bg_color: self.theme_cls.backgroundColor
 
-            self.widgets = [
-                IOSWheelPicker(
-                    IOSWheelPickerLabel(
-                        bold=True,
-                        selected_color="white",
-                        normal_color=(1, 1, 1, .5),
-                    ),
-                    columns=custom_cols,
-                    visible_count=7,
-                    picker_width=dp(320),
-                    curve_factor=dp(35),
-                )
-            ]
+                IOSWheelPicker:
+                    columns: [(list(calendar.month_name)[1:], "August")]
+                    visible_count: 7
+                    picker_width: dp(320)
+                    curve_factor: dp(35)
+
+                    IOSWheelPickerLabel:
+                        bold: True
+                        selected_color: "white"
+                        normal_color: (1, 1, 1, .5)
+            '''
 
 
-    class ExampleApp(MDApp):
-        def build(self):
-            self.theme_cls.theme_style = "Dark"
-            return MainScreen(
-                md_bg_color=self.theme_cls.backgroundColor
-            )
+            class MainScreen(MDScreen):
+                pass
 
 
-    if __name__ == "__main__":
-        ExampleApp().run()
+            class ExampleApp(MDApp):
+
+                def build(self):
+                    Builder.load_string(KV)
+
+                    return MainScreen()
+
+
+            if __name__ == "__main__":
+                ExampleApp().run()
+
+    .. tab:: Declarative Python Style
+
+        .. code-block:: python
+
+            import calendar
+
+            from kivy.metrics import dp
+
+            from kivymd.uix.pickers import IOSWheelPickerLabel, IOSWheelPicker
+            from kivymd.app import MDApp
+            from kivymd.uix.screen import MDScreen
+
+
+            class MainScreen(MDScreen):
+                def __init__(self, **kwargs):
+                    super().__init__(**kwargs)
+
+                    months = list(calendar.month_name)[1:]
+                    custom_cols = [
+                        (months, "August"),
+                    ]
+
+                    self.widgets = [
+                        IOSWheelPicker(
+                            IOSWheelPickerLabel(
+                                bold=True,
+                                selected_color="white",
+                                normal_color=(1, 1, 1, .5),
+                            ),
+                            columns=custom_cols,
+                            visible_count=7,
+                            picker_width=dp(320),
+                            curve_factor=dp(35),
+                        )
+                    ]
+
+
+            class ExampleApp(MDApp):
+                def build(self):
+                    self.theme_cls.theme_style = "Dark"
+                    return MainScreen(
+                        md_bg_color=self.theme_cls.backgroundColor
+                    )
+
+
+            if __name__ == "__main__":
+                ExampleApp().run()
 
 .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ios-components-pickers-base-example.png
     :align: center
@@ -383,7 +430,8 @@ from kivy.graphics import (
     Translate,
 )
 from kivy.metrics import dp
-from kivy.properties import BooleanProperty, ColorProperty, NumericProperty
+from kivy.properties import BooleanProperty, ColorProperty, NumericProperty, \
+    ListProperty
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.relativelayout import RelativeLayout
 
@@ -466,6 +514,7 @@ class IOSWheelPickerLabel(MDLabel):
     def __init__(self, **kwargs):
         self._user_selected_color = "selected_color" in kwargs
         self._user_normal_color = "normal_color" in kwargs
+        self._updating_theme_color = False
 
         super().__init__(**kwargs)
 
@@ -480,17 +529,25 @@ class IOSWheelPickerLabel(MDLabel):
             theme_style=self._on_theme_style_change,
             primary_palette=self._on_theme_style_change,
         )
+        self._on_theme_style_change(None, None)
 
-        if not self._user_normal_color:
-            self.normal_color = list(self.theme_cls.secondaryColor)
-        if not self._user_selected_color:
-            self.selected_color = list(self.theme_cls.primaryColor)
+    def on_selected_color(self, instance, value):
+        if not getattr(self, "_updating_theme_color", False):
+            self._user_selected_color = value is not None
+
+    def on_normal_color(self, instance, value):
+        if not getattr(self, "_updating_theme_color", False):
+            self._user_normal_color = value is not None
 
     def _on_theme_style_change(self, instance, value):
+        self._updating_theme_color = True
+
         if not self._user_selected_color:
             self.selected_color = list(self.theme_cls.primaryColor)
         if not self._user_normal_color:
             self.normal_color = list(self.theme_cls.secondaryColor)
+
+        self._updating_theme_color = False
 
     def apply_3d_transform(self, scale_x, scale_y) -> None:
         """
@@ -1018,19 +1075,59 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
     and defaults to `[1, 1, 1, 0.18]`.
     """
 
+    columns = ListProperty(
+        [(0, 23, 12, "H"), (0, 59, 30, "M"), (0, 59, 0, "S")]
+    )
+    """
+    List of column definitions. Each item can be a tuple for numeric bounds
+    `(min, max, default, unit)` or a tuple with custom items
+    `(items_list, default, unit)`.
+
+    :attr:`columns` is a :class:`~kivy.properties.ListProperty`
+    and defaults to `[(0, 23, 12, "H"), (0, 59, 30, "M"), (0, 59, 0, "S")]`.
+    """
+
+    visible_count = NumericProperty(5)
+    """
+    Number of rows simultaneously visible along the vertical axis.
+
+    :attr:`visible_count` is a :class:`~kivy.properties.NumericProperty`
+    and defaults to `5`.
+    """
+
+    item_height = NumericProperty(dp(36))
+    """
+    Pixel height of each row item.
+
+    :attr:`item_height` is a :class:`~kivy.properties.NumericProperty`
+    and defaults to `dp(36)`.
+    """
+
+    curve_factor = NumericProperty(dp(30))
+    """
+    Intensity factor of the 3D cylindrical curvature transformation.
+
+    :attr:`curve_factor` is a :class:`~kivy.properties.NumericProperty`
+    and defaults to `dp(30)`.
+    """
+
+    picker_width = NumericProperty(dp(340))
+    """
+    Total layout width of the picker component.
+
+    :attr:`picker_width` is a :class:`~kivy.properties.NumericProperty`
+    and defaults to `dp(340)`.
+    """
+
     _label: IOSWheelPickerLabel | None = None
     _unit_label: IOSWheelPickerUnitLabel | None = None
+    _rebuild_ev = None
 
     def __init__(
         self,
         *args,
-        columns=None,
         selected_color=None,
         normal_color=None,
-        visible_count=5,
-        item_height=dp(36),
-        curve_factor=dp(30),
-        picker_width=dp(340),
         selection_bg_color=None,
         **kwargs,
     ):
@@ -1071,23 +1168,14 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
 
         super().__init__(*args, **kwargs)
 
-        self.columns_data = (
-            columns
-            if columns is not None
-            else [(0, 23, 12, "H"), (0, 59, 30, "M"), (0, 59, 0, "S")]
-        )
         self.selected_color = selected_color
         self.normal_color = normal_color
-        self.visible_count = visible_count
-        self.item_height = item_height
-        self.curve_factor = curve_factor
-        self.picker_width = picker_width
 
         self.size_hint = (None, None)
         self.size = (self.picker_width, self.item_height * self.visible_count)
         self.pos_hint = {"center_x": 0.5, "center_y": 0.5}
 
-        with self.canvas.before:
+        with self.canvas:
             self.selection_color_inst = Color(*self.selection_bg_color)
             self.selection_rect = RoundedRectangle(
                 pos=(dp(6), (self.height - self.item_height) / 2.0),
@@ -1098,6 +1186,11 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
         self.bind(
             size=self._update_selection_rect,
             selection_bg_color=self._update_selection_rect,
+            picker_width=self._update_size,
+            item_height=self._on_layout_prop_change,
+            visible_count=self._on_layout_prop_change,
+            columns=self._schedule_rebuild,
+            curve_factor=self._schedule_rebuild,
         )
         Clock.schedule_once(self._update_selection_rect)
 
@@ -1107,6 +1200,7 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
             pos=(0, 0),
             padding=(dp(16), 0, dp(16), 0),
         )
+
         super().add_widget(self.columns_box)
 
         self.cols = []
@@ -1125,10 +1219,10 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
     def add_widget(self, widget, *args, **kwargs):
         if isinstance(widget, IOSWheelPickerLabel):
             self._label = widget
-            self._build_columns()
+            self._schedule_rebuild()
         elif isinstance(widget, IOSWheelPickerUnitLabel):
             self._unit_label = widget
-            self._build_columns()
+            self._schedule_rebuild()
         else:
             super().add_widget(widget, *args, **kwargs)
 
@@ -1141,9 +1235,9 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
         self.columns_box.clear_widgets()
         self.cols.clear()
 
-        total_cols = len(self.columns_data)
+        total_cols = len(self.columns)
 
-        for i, col_data in enumerate(self.columns_data):
+        for i, col_data in enumerate(self.columns):
             if total_cols == 1:
                 side = 0
             elif i == 0:
@@ -1189,3 +1283,17 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
                 max(1, self.width - dp(12)),
                 self.item_height,
             )
+
+    def _update_size(self, *args):
+        self.size = (self.picker_width, self.item_height * self.visible_count)
+
+    def _on_layout_prop_change(self, *args):
+        self._update_size()
+        self._schedule_rebuild()
+
+    def _schedule_rebuild(self, *args):
+        if self._rebuild_ev is not None:
+            self._rebuild_ev.cancel()
+        self._rebuild_ev = Clock.schedule_once(
+            lambda dt: self._build_columns(), 0
+        )

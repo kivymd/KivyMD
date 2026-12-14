@@ -194,8 +194,18 @@ register(
     "IOSLiquidDropdownContainer",
     module="kivymd.uix.behaviors.ios.dropdown_behavior",
 )
-
 register(
     "IOSMetaballContainer",
     module="kivymd.uix.behaviors.ios.metaball_behavior",
 )
+register("IOSTabBarLayout", module="kivymd.uix.tab")
+register("IOSTabBarButton", module="kivymd.uix.tab")
+register("IOSTabBarItem", module="kivymd.uix.tab")
+register("IOSTabBarItemIcon", module="kivymd.uix.tab")
+register("IOSTabBarItemText", module="kivymd.uix.tab")
+register("IOSTabBarIndicator", module="kivymd.uix.tab")
+register("IOSTabBarHorizontal", module="kivymd.uix.tab")
+register("IOSTabBarVertical", module="kivymd.uix.tab")
+register("IOSWheelPicker", module="kivymd.uix.pickers")
+register("IOSWheelPickerLabel", module="kivymd.uix.pickers")
+register("IOSWheelPickerUnitLabel", module="kivymd.uix.pickers")

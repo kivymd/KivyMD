@@ -194,3 +194,8 @@ register(
     "IOSLiquidDropdownContainer",
     module="kivymd.uix.behaviors.ios.dropdown_behavior",
 )
+
+register(
+    "IOSMetaballContainer",
+    module="kivymd.uix.behaviors.ios.metaball_behavior",
+)

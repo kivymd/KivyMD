@@ -1136,35 +1136,12 @@ class IOSWheelPicker(DeclarativeBehavior, RelativeLayout):
         **kwargs,
     ):
         """
-        :param columns: List of column definitions. Each item can be a tuple
-            for numeric bounds `(min, max, default, unit)` or a tuple with
-            custom items `(items_list, default, unit)`.
-        :type columns: list or tuple, optional
-
-        :param label: Template instance or dictionary used to construct pooled
-            labels inside columns.
-        :type label: object or dict, optional
-
         :param selected_color: RGBA color applied to the selected item inside
             the glass zone.
         :type selected_color: list or tuple, defaults to `(0.2, 0.8, 1, 1)`
 
         :param normal_color: RGBA color applied to unselected or idle items.
         :type normal_color: list or tuple, defaults to `(0.7, 0.7, 0.7, 1)`
-
-        :param visible_count: Number of rows simultaneously visible along the
-            vertical axis.
-        :type visible_count: int, defaults to `5`
-
-        :param item_height: Pixel height of each row item.
-        :type item_height: float, defaults to `dp(36)`
-
-        :param curve_factor: Intensity factor of the 3D cylindrical curvature
-            transformation.
-        :type curve_factor: float, defaults to `dp(45)`
-
-        :param picker_width: Total layout width of the picker component.
-        :type picker_width: float, defaults to `dp(330)`
         """
 
         if selection_bg_color:

@@ -760,7 +760,7 @@ Example vertical tab bar
 
             KV = '''
             <TabBarItem@IOSTabBarItem>
-                inactive_color: inactive_color: app.theme_cls.primaryColor
+                inactive_color: app.theme_cls.primaryColor
                 active_color: "#CD853F"
 
 

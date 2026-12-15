@@ -466,7 +466,6 @@ class RippleBehavior:
             or self._ripple_rect is None
             or not self.ripple_effect
         ):
-            print("_update_uniforms return")
             return
 
         w = max(float(self.width), 1.0)
@@ -567,7 +566,6 @@ class RippleBehavior:
         """
 
         if self._ripple_rc is not None or not self.ripple_effect:
-            print("_set_canvas return")
             return
 
         self._ripple_rc = RenderContext(

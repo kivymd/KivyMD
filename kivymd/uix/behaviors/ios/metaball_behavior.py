@@ -996,7 +996,7 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.bind(size=self._on_size)
+        self.bind(size=self._on_size, pos=self._on_pos)
 
     def on_parent(self, instance, parent) -> None:
         """Stops the schedule when the container is deleted."""
@@ -1015,6 +1015,11 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
             and widget not in self._initial_states
         ):
             Clock.schedule_once(lambda dt: self._store_initial_state(widget))
+
+    def _on_pos(self, instance, value) -> None:
+        """Keep merged buttons inside the container when it moves."""
+        if self.is_merged:
+            self._on_size(instance, self.size)
 
     def _on_size(self, instance, value) -> None:
         """Recalculates position hints and centers when container resizes."""

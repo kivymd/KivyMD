@@ -61,7 +61,7 @@ MDGridLayout
             from kivymd.uix.gridlayout import MDGridLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDGridLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSGridLayout
             from kivymd.uix.gridlayout import IOSGridLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSGridLayout(
                         bg_color=self.theme_cls.primaryColor

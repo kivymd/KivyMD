@@ -61,7 +61,7 @@ MDWidget
             from kivymd.uix.widget import MDWidget
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDWidget(
                         md_bg_color=self.theme_cls.primaryColor

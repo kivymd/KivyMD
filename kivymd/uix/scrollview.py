@@ -64,7 +64,7 @@ MDScrollView
             from kivymd.uix.scrollview import MDScrollView
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDScrollView(
                         md_bg_color=self.theme_cls.primaryColor

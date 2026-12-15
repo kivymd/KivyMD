@@ -63,7 +63,7 @@ MDRecycleView
             from kivymd.uix.recycleview import MDRecycleView
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDRecycleView(
                         md_bg_color=self.theme_cls.primaryColor
@@ -90,7 +90,7 @@ IOSRecycleView
             from kivymd.uix.recycleview import IOSRecycleView
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSRecycleView(
                         bg_color=self.theme_cls.primaryColor

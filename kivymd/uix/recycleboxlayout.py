@@ -61,7 +61,7 @@ MDRecycleBoxLayout
             from kivymd.uix.recycleboxlayout import MDRecycleBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDRecycleBoxLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSRecycleBoxLayout
             from kivymd.uix.recycleboxlayout import IOSRecycleBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSRecycleBoxLayout(
                         bg_color=self.theme_cls.primaryColor

@@ -61,7 +61,7 @@ MDScreen
             from kivymd.uix.screen import MDScreen
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDScreen(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSScreen
             from kivymd.uix.screen import IOSScreen
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSScreen(
                         bg_color=self.theme_cls.primaryColor

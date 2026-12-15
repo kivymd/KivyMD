@@ -61,7 +61,7 @@ MDFloatLayout
             from kivymd.uix.floatlayout import MDFloatLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDFloatLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSFloatLayout
             from kivymd.uix.floatlayout import IOSFloatLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSFloatLayout(
                         bg_color=self.theme_cls.primaryColor

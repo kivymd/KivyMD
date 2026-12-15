@@ -61,7 +61,7 @@ MDStackLayout
             from kivymd.uix.stacklayout import MDStackLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDStackLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSStackLayout
             from kivymd.uix.stacklayout import IOSStackLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSStackLayout(
                         bg_color=self.theme_cls.primaryColor

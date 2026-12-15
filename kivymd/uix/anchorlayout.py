@@ -63,7 +63,7 @@ MDAnchorLayout
             from kivymd.uix.anchorlayout import MDAnchorLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDAnchorLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -90,7 +90,7 @@ IOSAnchorLayout
             from kivymd.uix.anchorlayout import IOSAnchorLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSAnchorLayout(
                         bg_color=self.theme_cls.primaryColor

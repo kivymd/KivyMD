@@ -61,7 +61,7 @@ MDRelativeLayout
             from kivymd.uix.relativelayout import MDRelativeLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDRelativeLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSRelativeLayout
             from kivymd.uix.relativelayout import IOSRelativeLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSRelativeLayout(
                         bg_color=self.theme_cls.primaryColor

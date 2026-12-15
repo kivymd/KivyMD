@@ -58,10 +58,10 @@ MDBoxLayout
 
         .. code-block:: python
 
-            from kivymd.uix.boxlayout import BoxLayout
+            from kivymd.uix.boxlayout import MDBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDBoxLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +88,7 @@ IOSBoxLayout
             from kivymd.uix.boxlayout import IOSBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSBoxLayout(
                         bg_color=self.theme_cls.primaryColor

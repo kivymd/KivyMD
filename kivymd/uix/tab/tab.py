@@ -2470,7 +2470,7 @@ class IOSTabBarItem(DeclarativeBehavior, ButtonBehavior, BoxLayout):
             active=self._update_colors,
             active_color=self._update_colors,
             inactive_color=self._update_colors,
-            state=self._on_state_change,
+            pressed=self._on_state_change,
         )
 
     def add_widget(self, widget, index=0, canvas=None):
@@ -2815,7 +2815,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
     def _on_anim_complete(self, anim, instance):
         self._animating = False
 
-    def _on_item_release(self, item):
+    def _on_item_release(self, item, touch):
         if item is self.current_item:
             return
 

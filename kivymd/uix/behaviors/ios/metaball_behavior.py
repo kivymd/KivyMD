@@ -674,21 +674,7 @@ class IOSMetaballBehavior:
             target_w = state.get("width", mb.width)
             target_h = state.get("height", mb.height)
 
-            # Calculation of reverse coordinates:
-            # If pos_hint had center_x, take it relative to the container.
-            # Otherwise, return exactly to the original x_offset in pixels.
-            cx_hint = state.get("center_x_hint")
-            cy_hint = state.get("center_y_hint")
-
-            if cx_hint is not None:
-                target_cx = self.x + self.width * cx_hint
-            else:
-                target_cx = self.x + state.get("x_offset", 0) + target_w * 0.5
-
-            if cy_hint is not None:
-                target_cy = self.y + self.height * cy_hint
-            else:
-                target_cy = self.y + state.get("y_offset", 0) + target_h * 0.5
+            target_cx, target_cy = self._initial_center(mb)
 
             if state.get("border_radius"):
                 mb.border_radius = list(state["border_radius"])
@@ -797,6 +783,23 @@ class IOSMetaballBehavior:
             "pos_hint": pos_hint,
             "border_radius": list(getattr(widget, "border_radius", [0] * 4)),
         }
+
+    def _initial_center(self, widget) -> tuple[float, float]:
+        """Resolve the saved center hints or pixel offsets in this layout."""
+        state = self._initial_states.get(widget, {})
+        cx = state.get("center_x_hint")
+        cy = state.get("center_y_hint")
+        width = state.get("width", widget.width)
+        height = state.get("height", widget.height)
+        if cx is not None:
+            x = self.width * cx
+        else:
+            x = state.get("x_offset", 0) + width * 0.5
+        if cy is not None:
+            y = self.height * cy
+        else:
+            y = state.get("y_offset", 0) + height * 0.5
+        return self.x + x, self.y + y
 
     def _get_metaball_children(self) -> list:
         """Returns a list of valid metaball-enabled glass children."""
@@ -996,7 +999,9 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.bind(size=self._on_size)
+        self.bind(
+            size=self._update_merged_position, pos=self._update_merged_position
+        )
 
     def on_parent(self, instance, parent) -> None:
         """Stops the schedule when the container is deleted."""
@@ -1016,18 +1021,14 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
         ):
             Clock.schedule_once(lambda dt: self._store_initial_state(widget))
 
-    def _on_size(self, instance, value) -> None:
-        """Recalculates position hints and centers when container resizes."""
-
-        if not self.width or not self.height:
+    def _update_merged_position(self, instance, value) -> None:
+        """Keep the merged pair anchored to the selected merge target."""
+        if not self.is_merged or not self.width or not self.height:
             return
 
-        center_x = self.x + self.width * 0.5
-        center_y = self.y + self.height * 0.5
+        if self._active_btn not in self.children:
+            return
 
-        for mb, state in self._initial_states.items():
-            if self.is_merged:
-                mb.center_x = center_x
-                mb.center_y = center_y
-            elif state.get("pos_hint"):
-                mb.pos_hint = dict(state["pos_hint"])
+        center = self._initial_center(self._active_btn)
+        for mb in self._get_metaball_children():
+            mb.center = center

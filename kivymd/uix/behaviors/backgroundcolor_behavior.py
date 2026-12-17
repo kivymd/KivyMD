@@ -469,10 +469,51 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
                 pass
         self.canvas.add(instr)
 
+    def _ensure_rotate_instructions(self) -> None:
+        """
+        Lazily create :class:`~kivy.graphics.PushMatrix`,
+        :class:`~kivy.graphics.Rotate`, and :class:`~kivy.graphics.PopMatrix`
+        in ``self.canvas.before``.
+        """
+
+        if self._rotate_created or self.canvas is None:
+            return
+
+        self._rotate_created = True
+        self.update_background_origin(self, self.pos)
+
+        self._push_matrix = PushMatrix()
+        self._rotate_instr = Rotate(
+            angle=self.angle,
+            origin=[
+                float(self._background_origin[0]),
+                float(self._background_origin[1]),
+            ],
+        )
+        self._pop_matrix = PopMatrix()
+
+        # Вставляем в начало canvas.before, а PopMatrix — в конец canvas.before
+        self.canvas.before.insert(0, self._rotate_instr)
+        self.canvas.before.insert(0, self._push_matrix)
+        self.canvas.before.add(self._pop_matrix)
+
+    def _add_instruction_to_before(self, instr) -> None:
+        """Add instruction to canvas.before before PopMatrix if rotation exists."""
+
+        if self._rotate_created and self._pop_matrix is not None:
+            try:
+                idx = self.canvas.before.children.index(self._pop_matrix)
+                self.canvas.before.insert(idx, instr)
+                return
+            except ValueError:
+                pass
+        self.canvas.before.add(instr)
+
     def _ensure_bg_instructions(self) -> None:
         """
         Lazily create background :class:`~kivy.graphics.Color` and
-        :class:`~kivy.graphics.RoundedRectangle` instructions in ``self.canvas``.
+        :class:`~kivy.graphics.RoundedRectangle` instructions in
+        ``self.canvas.before``.
         """
 
         if self._bg_created or self.canvas is None:
@@ -492,13 +533,13 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             source=self.background,
         )
 
-        self._add_instruction_to_canvas(self._bg_color_instr)
-        self._add_instruction_to_canvas(self._bg_rect_instr)
+        self._add_instruction_to_before(self._bg_color_instr)
+        self._add_instruction_to_before(self._bg_rect_instr)
 
     def _ensure_outline_instructions(self) -> None:
         """
         Lazily create outline :class:`~kivy.graphics.Color` and
-        :class:`~kivy.graphics.SmoothLine` instructions in ``self.canvas``.
+        :class:`~kivy.graphics.SmoothLine` instructions in ``self.canvas.before``.
         """
 
         if self._outline_created or self.canvas is None:
@@ -511,36 +552,8 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             rounded_rectangle=[0, 0, 0, 0, 0],
         )
 
-        self._add_instruction_to_canvas(self._line_color_instr)
-        self._add_instruction_to_canvas(self._line_instr)
-
-    def _ensure_rotate_instructions(self) -> None:
-        """
-        Lazily insert :class:`~kivy.graphics.PushMatrix` and
-        :class:`~kivy.graphics.Rotate` at the start of ``self.canvas`` and append
-        :class:`~kivy.graphics.PopMatrix` at the end.
-        """
-
-        if self._rotate_created or self.canvas is None:
-            return
-
-        self._rotate_created = True
-
-        self.update_background_origin(self, self.pos)
-
-        self._push_matrix = PushMatrix()
-        self._rotate_instr = Rotate(
-            angle=self.angle,
-            origin=[
-                float(self._background_origin[0]),
-                float(self._background_origin[1]),
-            ],
-        )
-        self._pop_matrix = PopMatrix()
-
-        self.canvas.insert(0, self._rotate_instr)
-        self.canvas.insert(0, self._push_matrix)
-        self.canvas.add(self._pop_matrix)
+        self._add_instruction_to_before(self._line_color_instr)
+        self._add_instruction_to_before(self._line_instr)
 
     def on_md_bg_color(self, instance, color: list | str) -> None:
         """

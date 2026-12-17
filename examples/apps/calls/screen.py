@@ -189,7 +189,7 @@ class CallsScreen(MDScreen):
         menu.border_radius = [dp(38)] * 4
 
         trigger_btn.bind(
-            on_release=lambda x: dropdown_container.toggle_dropdown()
+            on_release=lambda x, touch: dropdown_container.toggle_dropdown()
         )
 
         dropdown_container.widgets = [menu]

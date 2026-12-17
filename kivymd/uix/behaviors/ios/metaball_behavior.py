@@ -786,6 +786,7 @@ class IOSMetaballBehavior:
 
     def _initial_center(self, widget) -> tuple[float, float]:
         """Resolve the saved center hints or pixel offsets in this layout."""
+
         state = self._initial_states.get(widget, {})
         cx = state.get("center_x_hint")
         cy = state.get("center_y_hint")

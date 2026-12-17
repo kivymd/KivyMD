@@ -324,48 +324,6 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         return self._is_non_zero_color(self.line_color)
 
-    def _ensure_bg_instructions(self) -> None:
-        """
-        Lazily create background :class:`~kivy.graphics.Color` and
-        :class:`~kivy.graphics.RoundedRectangle` instructions in
-        ``canvas.before``.
-        """
-
-        if self._bg_created or self.canvas is None:
-            return
-
-        self._bg_created = True
-
-        with self.canvas.before:
-            self._bg_color_instr = Color(
-                group="backgroundcolor-behavior-bg-color",
-                rgba=[0, 0, 0, 0],
-            )
-            self._bg_rect_instr = RoundedRectangle(
-                group="Background_instruction",
-                size=[0, 0],
-                pos=[0, 0],
-                radius=self._get_radius(),
-                source=self.background,
-            )
-
-    def _ensure_outline_instructions(self) -> None:
-        """
-        Lazily create outline :class:`~kivy.graphics.Color` and
-        :class:`~kivy.graphics.SmoothLine` instructions in ``canvas.after``.
-        """
-
-        if self._outline_created or self.canvas is None:
-            return
-        self._outline_created = True
-
-        with self.canvas.after:
-            self._line_color_instr = Color(rgba=[0, 0, 0, 0])
-            self._line_instr = SmoothLine(
-                width=self.line_width if self.line_width > 0 else 0.001,
-                rounded_rectangle=[0, 0, 0, 0, 0],
-            )
-
     def _get_radius(self) -> list:
         """Return corner radii as a 4-element list."""
 
@@ -381,34 +339,6 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             return (0, 0)
 
         return (self.x, self.y)
-
-    def _ensure_rotate_instructions(self) -> None:
-        """
-        Lazily insert :class:`~kivy.graphics.PushMatrix` and
-        :class:`~kivy.graphics.Rotate` at the start of ``self.canvas`` and append
-        :class:`~kivy.graphics.PopMatrix` at the end.
-        """
-
-        if self._rotate_created or self.canvas is None:
-            return
-
-        self._rotate_created = True
-
-        self.update_background_origin(self, self.pos)
-
-        self._push_matrix = PushMatrix()
-        self._rotate_instr = Rotate(
-            angle=self.angle,
-            origin=[
-                float(self._background_origin[0]),
-                float(self._background_origin[1]),
-            ],
-        )
-        self._pop_matrix = PopMatrix()
-
-        self.canvas.insert(0, self._rotate_instr)
-        self.canvas.insert(0, self._push_matrix)
-        self.canvas.add(self._pop_matrix)
 
     def _update_rotate_instructions(self) -> None:
         """
@@ -526,6 +456,91 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             self._update_bg_instructions()
         if self._outline_created:
             self._update_outline_instructions()
+
+    def _add_instruction_to_canvas(self, instr) -> None:
+        """Add a canvas instruction before the closing PopMatrix if rotation is active."""
+
+        if self._rotate_created and self._pop_matrix is not None:
+            try:
+                idx = self.canvas.children.index(self._pop_matrix)
+                self.canvas.insert(idx, instr)
+                return
+            except ValueError:
+                pass
+        self.canvas.add(instr)
+
+    def _ensure_bg_instructions(self) -> None:
+        """
+        Lazily create background :class:`~kivy.graphics.Color` and
+        :class:`~kivy.graphics.RoundedRectangle` instructions in ``self.canvas``.
+        """
+
+        if self._bg_created or self.canvas is None:
+            return
+
+        self._bg_created = True
+
+        self._bg_color_instr = Color(
+            group="backgroundcolor-behavior-bg-color",
+            rgba=[0, 0, 0, 0],
+        )
+        self._bg_rect_instr = RoundedRectangle(
+            group="Background_instruction",
+            size=[0, 0],
+            pos=[0, 0],
+            radius=self._get_radius(),
+            source=self.background,
+        )
+
+        self._add_instruction_to_canvas(self._bg_color_instr)
+        self._add_instruction_to_canvas(self._bg_rect_instr)
+
+    def _ensure_outline_instructions(self) -> None:
+        """
+        Lazily create outline :class:`~kivy.graphics.Color` and
+        :class:`~kivy.graphics.SmoothLine` instructions in ``self.canvas``.
+        """
+
+        if self._outline_created or self.canvas is None:
+            return
+        self._outline_created = True
+
+        self._line_color_instr = Color(rgba=[0, 0, 0, 0])
+        self._line_instr = SmoothLine(
+            width=self.line_width if self.line_width > 0 else 0.001,
+            rounded_rectangle=[0, 0, 0, 0, 0],
+        )
+
+        self._add_instruction_to_canvas(self._line_color_instr)
+        self._add_instruction_to_canvas(self._line_instr)
+
+    def _ensure_rotate_instructions(self) -> None:
+        """
+        Lazily insert :class:`~kivy.graphics.PushMatrix` and
+        :class:`~kivy.graphics.Rotate` at the start of ``self.canvas`` and append
+        :class:`~kivy.graphics.PopMatrix` at the end.
+        """
+
+        if self._rotate_created or self.canvas is None:
+            return
+
+        self._rotate_created = True
+
+        self.update_background_origin(self, self.pos)
+
+        self._push_matrix = PushMatrix()
+        self._rotate_instr = Rotate(
+            angle=self.angle,
+            origin=[
+                float(self._background_origin[0]),
+                float(self._background_origin[1]),
+            ],
+        )
+        self._pop_matrix = PopMatrix()
+
+        self.canvas.insert(0, self._rotate_instr)
+        self.canvas.insert(0, self._push_matrix)
+        self.canvas.add(self._pop_matrix)
 
     def on_md_bg_color(self, instance, color: list | str) -> None:
         """

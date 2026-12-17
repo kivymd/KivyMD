@@ -43,7 +43,7 @@ class DropDownLeftMenu(IOSBoxLayout):
 
             if self.dropdown_container:
                 item.bind(
-                    on_release=lambda x: self.dropdown_container.toggle_dropdown()
+                    on_release=lambda x, touch: self.dropdown_container.toggle_dropdown()
                 )
 
             widgets.append(item)

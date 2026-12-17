@@ -93,7 +93,14 @@ __all__ = (
 )
 
 from kivy.animation import Animation
-from kivy.lang import Builder
+from kivy.graphics import (
+    Color,
+    PopMatrix,
+    PushMatrix,
+    Rotate,
+    RoundedRectangle,
+    SmoothLine,
+)
 from kivy.properties import (
     ColorProperty,
     ListProperty,
@@ -102,98 +109,7 @@ from kivy.properties import (
     StringProperty,
     VariableListProperty,
 )
-
-Builder.load_string(
-    """
-#:import RelativeLayout kivy.uix.relativelayout.RelativeLayout
-
-
-<BackgroundColorBehavior>
-    canvas:
-        PushMatrix
-        Rotate:
-            angle: self.angle
-            origin: self._background_origin
-        Color:
-            group: "backgroundcolor-behavior-bg-color"
-            rgba:
-                self._md_bg_color \
-                if ( \
-                    self._md_bg_color \
-                    and (self._md_bg_color[3] > 0 or self.background) \
-                ) \
-                else [0, 0, 0, 0]
-        RoundedRectangle:
-            group: "Background_instruction"
-            size:
-                self.size \
-                if ( \
-                    self._md_bg_color \
-                    and (self._md_bg_color[3] > 0 or self.background) \
-                ) \
-                else [0, 0]
-            pos:
-                ( \
-                    self.pos \
-                    if not isinstance(self, RelativeLayout) \
-                    else (0, 0) \
-                ) \
-                if ( \
-                    self._md_bg_color \
-                    and (self._md_bg_color[3] > 0 or self.background) \
-                ) \
-                else [0, 0]
-            radius: root.radius if root.radius else [0, 0, 0, 0]
-            source: root.background
-        Color:
-            rgba:
-                self.line_color \
-                if ( \
-                    self.line_color \
-                    and len(self.line_color) >= 4 \
-                    and self.line_color[3] > 0 \
-                    and self.line_width > 0 \
-                ) \
-                else (0, 0, 0, 0)
-        SmoothLine:
-            width:
-                root.line_width \
-                if ( \
-                    self.line_color \
-                    and len(self.line_color) >= 4 \
-                    and self.line_color[3] > 0 \
-                    and self.line_width > 0 \
-                ) \
-                else 0.001
-            rounded_rectangle:
-                ( \
-                    [ \
-                        0, \
-                        0, \
-                        self.width, \
-                        self.height, \
-                        *(root.radius if root.radius else [0, 0, 0, 0]), \
-                    ] \
-                    if isinstance(self, RelativeLayout) \
-                    else [ \
-                        self.x, \
-                        self.y, \
-                        self.width, \
-                        self.height, \
-                        *(root.radius if root.radius else [0, 0, 0, 0]), \
-                    ] \
-                ) \
-                if ( \
-                    self.line_color \
-                    and len(self.line_color) >= 4 \
-                    and self.line_color[3] > 0 \
-                    and self.line_width > 0 \
-                ) \
-                else [0, 0, 0, 0, 0]
-        PopMatrix
-""",
-    filename="BackgroundColorBehavior.kv",
-)
+from kivy.uix.relativelayout import RelativeLayout
 
 
 class BaseBackgroundColorBehavior:
@@ -307,7 +223,12 @@ class BaseBackgroundColorBehavior:
     _md_bg_color = ColorProperty([0, 0, 0, 0])
 
     def update_background_origin(self, instance, pos: list) -> None:
-        """Fired when the values of :attr:`pos` change."""
+        """
+        Fired when the values of :attr:`pos` change.
+
+        Updates :attr:`_background_origin` using :attr:`background_origin` if
+        set, or falls back to the widget's :attr:`center`.
+        """
 
         if self.background_origin:
             self._background_origin = self.background_origin
@@ -322,12 +243,300 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
     """
 
     def __init__(self, **kwarg):
+        """
+        Initialize internal state flags and instruction references, bind
+        geometry and style properties, and lazily create active canvas
+        instructions.
+        """
+
+        self._bg_init_done = False
+        self._bg_created = False
+        self._rotate_created = False
+        self._outline_created = False
+
+        self._push_matrix: PushMatrix | None = None
+        self._rotate_instr: Rotate | None = None
+        self._pop_matrix: PopMatrix | None = None
+
+        self._bg_color_instr: Color | None = None
+        self._bg_rect_instr: RoundedRectangle | None = None
+
+        self._line_color_instr: Color | None = None
+        self._line_instr: SmoothLine | None = None
+
         super().__init__(**kwarg)
 
-        self.bind(pos=self.update_background_origin)
+        self._md_bg_color = self.md_bg_color
+        self._bg_init_done = True
+
+        self.bind(
+            pos=self._on_geometry_or_style_change,
+            size=self._on_geometry_or_style_change,
+            center=self._on_geometry_or_style_change,
+            radius=self._on_geometry_or_style_change,
+            background=self._on_bg_trigger,
+            md_bg_color=self.on_md_bg_color,
+            _md_bg_color=self._on_bg_trigger,
+            angle=self._on_rotate_trigger,
+            background_origin=self._on_rotate_trigger,
+            line_color=self._on_outline_trigger,
+            line_width=self._on_outline_trigger,
+        )
+
+        if self._has_bg_value():
+            self._ensure_bg_instructions()
+            self._update_bg_instructions()
+
+        if self._has_rotate_value():
+            self._ensure_rotate_instructions()
+            self._update_rotate_instructions()
+
+        if self._has_outline_value():
+            self._ensure_outline_instructions()
+            self._update_outline_instructions()
+
+    @staticmethod
+    def _is_non_zero_color(color) -> bool:
+        """
+        Return ``True`` if ``color`` has at least 4 components and alpha > 0.
+        """
+
+        return bool(color and len(color) >= 4 and color[3] > 0)
+
+    def _has_bg_value(self) -> bool:
+        """
+        Return ``True`` if a background image or non-transparent color is set.
+        """
+
+        return (
+            bool(self.background)
+            or self._is_non_zero_color(self.md_bg_color)
+            or self._is_non_zero_color(self._md_bg_color)
+        )
+
+    def _has_rotate_value(self) -> bool:
+        """Return ``True`` if a rotation angle or rotation origin is configured."""
+
+        return bool(self.angle) or bool(self.background_origin)
+
+    def _has_outline_value(self) -> bool:
+        """Return ``True`` if a visible outline color is set."""
+
+        return self._is_non_zero_color(self.line_color)
+
+    def _ensure_bg_instructions(self) -> None:
+        """
+        Lazily create background :class:`~kivy.graphics.Color` and
+        :class:`~kivy.graphics.RoundedRectangle` instructions in
+        ``canvas.before``.
+        """
+
+        if self._bg_created or self.canvas is None:
+            return
+
+        self._bg_created = True
+
+        with self.canvas.before:
+            self._bg_color_instr = Color(
+                group="backgroundcolor-behavior-bg-color",
+                rgba=[0, 0, 0, 0],
+            )
+            self._bg_rect_instr = RoundedRectangle(
+                group="Background_instruction",
+                size=[0, 0],
+                pos=[0, 0],
+                radius=self._get_radius(),
+                source=self.background,
+            )
+
+    def _ensure_outline_instructions(self) -> None:
+        """
+        Lazily create outline :class:`~kivy.graphics.Color` and
+        :class:`~kivy.graphics.SmoothLine` instructions in ``canvas.after``.
+        """
+
+        if self._outline_created or self.canvas is None:
+            return
+        self._outline_created = True
+
+        with self.canvas.after:
+            self._line_color_instr = Color(rgba=[0, 0, 0, 0])
+            self._line_instr = SmoothLine(
+                width=self.line_width if self.line_width > 0 else 0.001,
+                rounded_rectangle=[0, 0, 0, 0, 0],
+            )
+
+    def _get_radius(self) -> list:
+        """Return corner radii as a 4-element list."""
+
+        return list(self.radius) if self.radius else [0, 0, 0, 0]
+
+    def _get_local_pos(self) -> tuple[float, float]:
+        """
+        Return ``(0, 0)`` for :class:`~kivy.uix.relativelayout.RelativeLayout`
+        or ``(self.x, self.y)`` for standard widgets.
+        """
+
+        if isinstance(self, RelativeLayout):
+            return (0, 0)
+
+        return (self.x, self.y)
+
+    def _ensure_rotate_instructions(self) -> None:
+        """
+        Lazily insert :class:`~kivy.graphics.PushMatrix` and
+        :class:`~kivy.graphics.Rotate` at the start of ``self.canvas`` and append
+        :class:`~kivy.graphics.PopMatrix` at the end.
+        """
+
+        if self._rotate_created or self.canvas is None:
+            return
+
+        self._rotate_created = True
+
+        self.update_background_origin(self, self.pos)
+
+        self._push_matrix = PushMatrix()
+        self._rotate_instr = Rotate(
+            angle=self.angle,
+            origin=[
+                float(self._background_origin[0]),
+                float(self._background_origin[1]),
+            ],
+        )
+        self._pop_matrix = PopMatrix()
+
+        self.canvas.insert(0, self._rotate_instr)
+        self.canvas.insert(0, self._push_matrix)
+        self.canvas.add(self._pop_matrix)
+
+    def _update_rotate_instructions(self) -> None:
+        """
+        Synchronize rotation angle and origin point with current widget state.
+        """
+
+        self.update_background_origin(self, self.pos)
+
+        if not self._rotate_created:
+            return
+
+        if self._rotate_instr is not None:
+            self._rotate_instr.angle = self.angle
+            self._rotate_instr.origin = [
+                float(self._background_origin[0]),
+                float(self._background_origin[1]),
+            ]
+
+    def _update_bg_instructions(self) -> None:
+        """
+        Synchronize background color, image source, position, size, and radius.
+        """
+
+        if not self._bg_created:
+            return
+
+        has_bg = bool(
+            self._md_bg_color
+            and (self._md_bg_color[3] > 0 or self.background)
+        )
+        radius = self._get_radius()
+
+        if self._bg_color_instr is not None:
+            self._bg_color_instr.rgba = (
+                self._md_bg_color if has_bg else [0, 0, 0, 0]
+            )
+
+        if self._bg_rect_instr is not None:
+            self._bg_rect_instr.size = list(self.size) if has_bg else [0, 0]
+            self._bg_rect_instr.pos = (
+                list(self._get_local_pos()) if has_bg else [0, 0]
+            )
+            self._bg_rect_instr.radius = radius
+            self._bg_rect_instr.source = self.background
+
+    def _update_outline_instructions(self) -> None:
+        """Synchronize outline color, width, and rounded rectangle geometry."""
+
+        if not self._outline_created:
+            return
+
+        has_line = bool(
+            self.line_color
+            and len(self.line_color) >= 4
+            and self.line_color[3] > 0
+            and self.line_width > 0
+        )
+        radius = self._get_radius()
+        lx, ly = self._get_local_pos()
+
+        if self._line_color_instr is not None:
+            self._line_color_instr.rgba = (
+                self.line_color if has_line else (0, 0, 0, 0)
+            )
+
+        if self._line_instr is not None:
+            self._line_instr.width = self.line_width if has_line else 0.001
+            self._line_instr.rounded_rectangle = (
+                [lx, ly, self.width, self.height, *radius]
+                if has_line
+                else [0, 0, 0, 0, 0]
+            )
+
+    def _on_bg_trigger(self, *args) -> None:
+        """
+        Ensure and update background instructions when background properties
+        change.
+        """
+
+        if self._has_bg_value():
+            self._ensure_bg_instructions()
+
+        self._update_bg_instructions()
+
+    def _on_rotate_trigger(self, *args) -> None:
+        """
+        Ensure and update rotation instructions when angle or origin changes.
+        """
+
+        if self._has_rotate_value():
+            self._ensure_rotate_instructions()
+
+        self._update_rotate_instructions()
+
+    def _on_outline_trigger(self, *args) -> None:
+        """
+        Ensure and update outline instructions when line color or width
+        changes.
+        """
+
+        if self._has_outline_value():
+            self._ensure_outline_instructions()
+
+        self._update_outline_instructions()
+
+    def _on_geometry_or_style_change(self, *args) -> None:
+        """
+        Update all already created canvas instructions on geometry or radius
+        changes.
+        """
+
+        if self._rotate_created:
+            self._update_rotate_instructions()
+        if self._bg_created:
+            self._update_bg_instructions()
+        if self._outline_created:
+            self._update_outline_instructions()
 
     def on_md_bg_color(self, instance, color: list | str) -> None:
-        """Fired when the values of :attr:`md_bg_color` change."""
+        """
+        Fired when the values of :attr:`md_bg_color` change.
+
+        Creates background instructions lazily if needed and animates
+        :attr:`_md_bg_color` when theme style switch animation is enabled.
+        """
+
+        if self._bg_init_done and self._is_non_zero_color(color):
+            self._ensure_bg_instructions()
 
         if (
             hasattr(self, "theme_cls")

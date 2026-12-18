@@ -1120,6 +1120,242 @@ Example horizontal tab bar
 .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ios-components-tab-example-horizontal.png
     :align: center
 
+Example of a shared tab bar with multiple screens
+-------------------------------------------------
+
+.. tabs::
+
+    .. tab:: Imperative Python Style
+
+        .. code-block:: python
+
+            from kivy.lang import Builder
+
+            from kivymd.app import MDApp
+
+            KV = '''
+            <TabBarItem@IOSTabBarItem>
+                inactive_color: app.theme_cls.primaryColor
+                active_color: "#CD853F"
+
+
+            <TabBarHorizontal@IOSTabBarHorizontal>
+
+                TabBarItem:
+                    padding: [dp(12), dp(6), 0, dp(8)]
+                    pos_hint: {"center_x": .5}
+
+                    IOSTabBarItemText:
+                        text: "Screen 1"
+
+                TabBarItem:
+                    padding: [dp(12), dp(6), 0, dp(8)]
+
+                    IOSTabBarItemText:
+                        text: "Screen 2"
+
+
+            MDScreen:
+
+                MDScreenManager:
+                    id: manager
+
+                    MDScreen:
+                        name: "screen_2"
+
+                        FitImage:
+                            id: bg_2
+                            source: "https://picsum.photos/800/600?random=2"
+                            opacity: 0.3
+
+                        Label:
+                            text: "SCREEN 2"
+
+                    MDScreen:
+                        name: "screen_1"
+
+                        FitImage:
+                            id: bg_1
+                            source: "https://picsum.photos/800/600?random=1"
+                            opacity: 0.3
+
+                        Label:
+                            text: "SCREEN 1"
+
+                IOSTabBarLayout:
+                    id: tab_layout
+                    orientation: "horizontal"
+                    pos_hint: {"center_x": 0.5, "center_y": 0.1}
+                    size_hint: (None, None)
+
+                    TabBarHorizontal:
+                        id: tab_bar
+                        target_background: bg_2 if manager.current == "screen_2" else bg_1
+                        height: dp(40)
+                        blur_amount: 20
+                        on_tab_switch:
+                            manager.current = ( \
+                                "screen_2" \
+                                if manager.current == "screen_1" \
+                                else "screen_1" \
+                            )
+            '''
+
+
+            class MainApp(MDApp):
+                def build(self):
+                    return Builder.load_string(KV)
+
+
+            if __name__ == "__main__":
+                MainApp().run()
+
+    .. tab:: Declarative Python Style
+
+        .. code-block:: python
+
+            from kivy.metrics import dp
+
+            from kivymd.app import MDApp
+            from kivymd.theming import ThemableBehavior
+            from kivymd.uix.fitimage import FitImage
+            from kivymd.uix.label import MDLabel
+            from kivymd.uix.screen import MDScreen
+            from kivymd.uix.screenmanager import MDScreenManager
+            from kivymd.uix.tab import (
+                IOSTabBarItem,
+                IOSTabBarItemText,
+                IOSTabBarLayout,
+                IOSTabBarHorizontal,
+            )
+
+
+            class TabBarItem(IOSTabBarItem, ThemableBehavior):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, **kwargs)
+                    self.inactive_color = self.theme_cls.primaryColor
+                    self.active_color = "#CD853F"
+
+
+            class TabBarHorizontal(IOSTabBarHorizontal):
+                def __init__(self, **kwargs):
+                    super().__init__(**kwargs)
+
+                    item_1 = TabBarItem(
+                        IOSTabBarItemText(text="Screen 1"),
+                        padding=[dp(12), dp(6), 0, dp(8)],
+                        pos_hint={"center_x": .5},
+                    )
+                    item_1.padding = [dp(12), dp(6), 0, dp(8)]
+
+                    item_2 = TabBarItem(
+                        IOSTabBarItemText(text="Screen 2"),
+                        padding=[dp(12), dp(6), 0, dp(8)],
+                    )
+                    item_2.padding = [dp(12), dp(6), 0, dp(8)]
+
+                    self.widgets = [
+                        item_1, item_2
+                    ]
+
+
+            class Screen2(MDScreen):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, **kwargs)
+
+                    self.bg_image = FitImage(
+                        source="https://picsum.photos/800/600?random=2",
+                        opacity=0.3,
+                    )
+
+                    self.widgets = [
+                        self.bg_image,
+                        MDLabel(text="SCREEN 2", halign="center"),
+                    ]
+
+
+            class Screen1(MDScreen):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, **kwargs)
+
+                    self.bg_image = FitImage(
+                        source="https://picsum.photos/800/600?random=1",
+                        opacity=0.3,
+                    )
+
+                    self.widgets = [
+                        self.bg_image,
+                        MDLabel(text="SCREEN 1", halign="center"),
+                    ]
+
+
+            class MainScreen(MDScreen):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, **kwargs)
+
+                    self.screen_2 = Screen2(name="screen_2")
+                    self.screen_1 = Screen1(name="screen_1")
+
+                    self.manager = MDScreenManager()
+                    self.manager.widgets = [
+                        self.screen_2,
+                        self.screen_1,
+                    ]
+                    self.manager.current = "screen_2"
+
+                    self.tab_bar = TabBarHorizontal(
+                        target_background=self.screen_2.bg_image,
+                        blur_amount=20,
+                        height=dp(40),
+                    )
+
+                    self.tab_bar.bind(
+                        on_tab_switch=self._on_tab_switch,
+                    )
+
+                    self.tab_layout = IOSTabBarLayout(
+                        self.tab_bar,
+                        orientation="horizontal",
+                        pos_hint={
+                            "center_x": 0.5,
+                            "center_y": 0.1,
+                        },
+                        size_hint=(None, None),
+                        size=(dp(260), dp(40)),
+                    )
+
+                    self.manager.bind(
+                        current=self._update_tab_background,
+                    )
+
+                    self.widgets = [
+                        self.manager,
+                        self.tab_layout,
+                    ]
+
+                def _on_tab_switch(self, *args):
+                    self.manager.current = (
+                        "screen_2"
+                        if self.manager.current == "screen_1"
+                        else "screen_1"
+                    )
+
+                def _update_tab_background(self, manager, current):
+                    self.tab_bar.target_background = (
+                        self.screen_2.bg_image
+                        if current == "screen_2"
+                        else self.screen_1.bg_image
+                    )
+
+
+            class MainApp(MDApp):
+                def build(self):
+                    return MainScreen()
+
+
+            if __name__ == "__main__":
+                MainApp().run()
+
 Example tab bar event
 ---------------------
 

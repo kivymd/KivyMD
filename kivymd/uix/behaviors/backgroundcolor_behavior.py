@@ -93,6 +93,7 @@ __all__ = (
 )
 
 from kivy.animation import Animation
+from kivy.clock import Clock
 from kivy.graphics import (
     Color,
     PopMatrix,
@@ -275,7 +276,6 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             center=self._on_geometry_or_style_change,
             radius=self._on_geometry_or_style_change,
             background=self._on_bg_trigger,
-            md_bg_color=self.on_md_bg_color,
             _md_bg_color=self._on_bg_trigger,
             angle=self._on_rotate_trigger,
             background_origin=self._on_rotate_trigger,
@@ -294,6 +294,8 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
         if self._has_outline_value():
             self._ensure_outline_instructions()
             self._update_outline_instructions()
+
+        Clock.schedule_once(self._ensure_matrix_balance, 0)
 
     @staticmethod
     def _is_non_zero_color(color) -> bool:
@@ -340,6 +342,94 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         return (self.x, self.y)
 
+    def _canvas_insert_start(self) -> int:
+        """
+        Return the insertion index in ``self.canvas`` right after
+        ``canvas.before`` if it exists, or ``0`` otherwise.
+        """
+
+        if self.canvas is None:
+            return 0
+
+        if self.canvas.has_before:
+            try:
+                return self.canvas.children.index(self.canvas.before) + 1
+            except ValueError:
+                pass
+
+        return 0
+
+    def _first_own_instruction_index(self) -> int:
+        """
+        Return the index of the first already-created instruction belonging to
+        this behavior, or the base canvas insertion index.
+        """
+
+        children = self.canvas.children
+
+        for instr in (
+            self._push_matrix,
+            self._bg_color_instr,
+            self._line_color_instr,
+        ):
+            if instr is not None:
+                try:
+                    return children.index(instr)
+                except ValueError:
+                    pass
+
+        return self._canvas_insert_start()
+
+    def _last_own_instruction_index(self) -> int:
+        """
+        Return the index immediately after the last already-created instruction
+        belonging to this behavior, or the base canvas insertion index.
+        """
+
+        children = self.canvas.children
+
+        for instr in (
+            self._pop_matrix,
+            self._line_instr,
+            self._bg_rect_instr,
+            self._rotate_instr,
+        ):
+            if instr is not None:
+                try:
+                    return children.index(instr) + 1
+                except ValueError:
+                    pass
+
+        return self._canvas_insert_start()
+
+    def _ensure_matrix_balance(self, *args) -> None:
+        """
+        Ensure unmatched :class:`~kivy.graphics.PushMatrix` instructions in
+        ``canvas.before`` / ``canvas.after`` are closed by appending missing
+        :class:`~kivy.graphics.PopMatrix` instructions to ``canvas.after``.
+        """
+
+        if self.canvas is None or not self.canvas.has_before:
+            return
+
+        before_children = self.canvas.before.children
+        after_children = (
+            self.canvas.after.children if self.canvas.has_after else []
+        )
+
+        pushes = sum(isinstance(i, PushMatrix) for i in before_children) + sum(
+            isinstance(i, PushMatrix) for i in after_children
+        )
+        pops = sum(isinstance(i, PopMatrix) for i in before_children) + sum(
+            isinstance(i, PopMatrix) for i in after_children
+        )
+
+        missing = pushes - pops
+
+        if missing > 0:
+            for _ in range(missing):
+                self.canvas.after.add(PopMatrix())
+
     def _update_rotate_instructions(self) -> None:
         """
         Synchronize rotation angle and origin point with current widget state.
@@ -347,15 +437,14 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         self.update_background_origin(self, self.pos)
 
-        if not self._rotate_created:
+        if not self._rotate_created or self._rotate_instr is None:
             return
 
-        if self._rotate_instr is not None:
-            self._rotate_instr.angle = self.angle
-            self._rotate_instr.origin = [
-                float(self._background_origin[0]),
-                float(self._background_origin[1]),
-            ]
+        self._rotate_instr.angle = self.angle
+        self._rotate_instr.origin = [
+            float(self._background_origin[0]),
+            float(self._background_origin[1]),
+        ]
 
     def _update_bg_instructions(self) -> None:
         """
@@ -366,8 +455,7 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             return
 
         has_bg = bool(
-            self._md_bg_color
-            and (self._md_bg_color[3] > 0 or self.background)
+            self._md_bg_color and (self._md_bg_color[3] > 0 or self.background)
         )
         radius = self._get_radius()
 
@@ -420,7 +508,6 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         if self._has_bg_value():
             self._ensure_bg_instructions()
-
         self._update_bg_instructions()
 
     def _on_rotate_trigger(self, *args) -> None:
@@ -430,7 +517,6 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         if self._has_rotate_value():
             self._ensure_rotate_instructions()
-
         self._update_rotate_instructions()
 
     def _on_outline_trigger(self, *args) -> None:
@@ -441,7 +527,6 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         if self._has_outline_value():
             self._ensure_outline_instructions()
-
         self._update_outline_instructions()
 
     def _on_geometry_or_style_change(self, *args) -> None:
@@ -457,23 +542,11 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
         if self._outline_created:
             self._update_outline_instructions()
 
-    def _add_instruction_to_canvas(self, instr) -> None:
-        """Add a canvas instruction before the closing PopMatrix if rotation is active."""
-
-        if self._rotate_created and self._pop_matrix is not None:
-            try:
-                idx = self.canvas.children.index(self._pop_matrix)
-                self.canvas.insert(idx, instr)
-                return
-            except ValueError:
-                pass
-        self.canvas.add(instr)
-
     def _ensure_rotate_instructions(self) -> None:
         """
         Lazily create :class:`~kivy.graphics.PushMatrix`,
         :class:`~kivy.graphics.Rotate`, and :class:`~kivy.graphics.PopMatrix`
-        in ``self.canvas.before``.
+        in ``self.canvas`` wrapping this behavior's own instructions.
         """
 
         if self._rotate_created or self.canvas is None:
@@ -492,28 +565,18 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
         )
         self._pop_matrix = PopMatrix()
 
-        # Вставляем в начало canvas.before, а PopMatrix — в конец canvas.before
-        self.canvas.before.insert(0, self._rotate_instr)
-        self.canvas.before.insert(0, self._push_matrix)
-        self.canvas.before.add(self._pop_matrix)
+        start_idx = self._first_own_instruction_index()
+        end_idx = self._last_own_instruction_index()
 
-    def _add_instruction_to_before(self, instr) -> None:
-        """Add instruction to canvas.before before PopMatrix if rotation exists."""
-
-        if self._rotate_created and self._pop_matrix is not None:
-            try:
-                idx = self.canvas.before.children.index(self._pop_matrix)
-                self.canvas.before.insert(idx, instr)
-                return
-            except ValueError:
-                pass
-        self.canvas.before.add(instr)
+        self.canvas.insert(end_idx, self._pop_matrix)
+        self.canvas.insert(start_idx, self._rotate_instr)
+        self.canvas.insert(start_idx, self._push_matrix)
 
     def _ensure_bg_instructions(self) -> None:
         """
         Lazily create background :class:`~kivy.graphics.Color` and
         :class:`~kivy.graphics.RoundedRectangle` instructions in
-        ``self.canvas.before``.
+        ``self.canvas``.
         """
 
         if self._bg_created or self.canvas is None:
@@ -533,17 +596,31 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             source=self.background,
         )
 
-        self._add_instruction_to_before(self._bg_color_instr)
-        self._add_instruction_to_before(self._bg_rect_instr)
+        if self._outline_created and self._line_color_instr is not None:
+            try:
+                idx = self.canvas.children.index(self._line_color_instr)
+            except ValueError:
+                idx = self._canvas_insert_start()
+        elif self._rotate_created and self._rotate_instr is not None:
+            try:
+                idx = self.canvas.children.index(self._rotate_instr) + 1
+            except ValueError:
+                idx = self._canvas_insert_start()
+        else:
+            idx = self._canvas_insert_start()
+
+        self.canvas.insert(idx, self._bg_rect_instr)
+        self.canvas.insert(idx, self._bg_color_instr)
 
     def _ensure_outline_instructions(self) -> None:
         """
         Lazily create outline :class:`~kivy.graphics.Color` and
-        :class:`~kivy.graphics.SmoothLine` instructions in ``self.canvas.before``.
+        :class:`~kivy.graphics.SmoothLine` instructions in ``self.canvas``.
         """
 
         if self._outline_created or self.canvas is None:
             return
+
         self._outline_created = True
 
         self._line_color_instr = Color(rgba=[0, 0, 0, 0])
@@ -552,8 +629,21 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             rounded_rectangle=[0, 0, 0, 0, 0],
         )
 
-        self._add_instruction_to_before(self._line_color_instr)
-        self._add_instruction_to_before(self._line_instr)
+        if self._bg_created and self._bg_rect_instr is not None:
+            try:
+                idx = self.canvas.children.index(self._bg_rect_instr) + 1
+            except ValueError:
+                idx = self._canvas_insert_start()
+        elif self._rotate_created and self._rotate_instr is not None:
+            try:
+                idx = self.canvas.children.index(self._rotate_instr) + 1
+            except ValueError:
+                idx = self._canvas_insert_start()
+        else:
+            idx = self._canvas_insert_start()
+
+        self.canvas.insert(idx, self._line_instr)
+        self.canvas.insert(idx, self._line_color_instr)
 
     def on_md_bg_color(self, instance, color: list | str) -> None:
         """

@@ -1,89 +1,3 @@
-"""
-Behaviors/IOS Background Color
-==============================
-
-.. versionadded:: 2.0.1
-
-.. note:: The following classes are intended for in-house use of the library.
-
-.. tabs::
-
-    .. tab:: Declarative KV style
-
-        .. code-block:: python
-
-            from kivy.metrics import dp
-            from kivy.lang import Builder
-
-            from kivymd.app import MDApp
-
-            KV = '''
-            <SquircleBox@IOSBackgroundColorBehavior+BoxLayout>:
-                size_hint: None, None
-                size: dp(180), dp(100)
-                pos_hint: {"center_x": 0.55, "center_y": 0.5}
-                bg_color: 0.2, 0.6, 0.9, 1
-                line_color: 1, 1, 1, 1
-                line_width: dp(2)
-                radius: [dp(20), dp(20), dp(20), dp(20)]
-                angle: 10
-
-            MDScreen:
-                md_bg_color: self.theme_cls.backgroundColor
-
-                SquircleBox:
-            '''
-
-
-            class ExampleApp(MDApp):
-                def build(self):
-                    self.theme_cls.theme_style = "Dark"
-
-                    return Builder.load_string(KV)
-
-
-            ExampleApp().run()
-
-    .. tab:: Declarative Python style
-
-        .. code-block:: python
-
-            from kivy.metrics import dp
-            from kivy.uix.boxlayout import BoxLayout
-
-            from kivymd.app import MDApp
-            from kivymd.uix.behaviors import IOSBackgroundColorBehavior
-            from kivymd.uix.screen import MDScreen
-
-
-            class SquircleBox(IOSBackgroundColorBehavior, BoxLayout):
-                pass
-
-
-            class ExampleApp(MDApp):
-                def build(self):
-                    self.theme_cls.theme_style = "Dark"
-
-                    return (
-                        MDScreen(
-                            SquircleBox(
-                                size_hint=(None, None),
-                                size=(dp(180), dp(100)),
-                                pos_hint={"center_x": 0.55, "center_y": 0.5},
-                                bg_color=(0.2, 0.6, 0.9, 1),
-                                line_color=(1, 1, 1, 1),
-                                line_width=dp(2),
-                                radius=[dp(20), dp(20), dp(20), dp(20)],
-                                angle=10,
-                            ),
-                            md_bg_color=self.theme_cls.backgroundColor,
-                        )
-                    )
-
-
-            ExampleApp().run()
-"""
-
 from __future__ import annotations
 
 __all__ = ("IOSBackgroundColorBehavior",)
@@ -91,101 +5,46 @@ __all__ = ("IOSBackgroundColorBehavior",)
 import math
 
 from kivy.atlas import CoreImage
-from kivy.lang import Builder
+from kivy.graphics import (
+    Color,
+    InstructionGroup,
+    Mesh,
+    PopMatrix,
+    PushMatrix,
+    Rotate,
+    SmoothLine,
+)
+from kivy.graphics.texture import Texture
 from kivy.properties import ColorProperty, ListProperty, ObjectProperty
 from kivy.uix.relativelayout import RelativeLayout
 
 from kivymd.uix.behaviors import BaseBackgroundColorBehavior
 
-Builder.load_string(
+_WHITE_TEXTURE: Texture | None = None
+
+
+def _get_white_texture() -> Texture:
     """
-<IOSBackgroundColorBehavior>
-    canvas.before:
-        PushMatrix
-        Rotate:
-            angle: self.angle
-            origin: self._background_origin
-        Color:
-            rgba:
-                (1, 1, 1, 1) \
-                if root._texture \
-                else ( \
-                    root._bg_color \
-                    if ( \
-                        root._bg_color \
-                        and len(root._bg_color) >= 4 \
-                        and root._bg_color[3] > 0 \
-                    ) \
-                    else [0, 0, 0, 0] \
-                )
-        Mesh:
-            group: "IOS_Background_instruction"
-            vertices:
-                root._squircle_vertices \
-                if ( \
-                    root._texture \
-                    or ( \
-                        root._bg_color \
-                        and len(root._bg_color) >= 4 \
-                        and root._bg_color[3] > 0 \
-                    ) \
-                ) \
-                else []
-            indices:
-                root._squircle_indices \
-                if ( \
-                    root._texture \
-                    or ( \
-                        root._bg_color \
-                        and len(root._bg_color) >= 4 \
-                        and root._bg_color[3] > 0 \
-                    ) \
-                ) \
-                else []
-            mode: "triangle_fan"
-            texture: root._texture
-        Color:
-            group: "ios-backgroundcolor-behavior-line-color"
-            rgba:
-                root._line_color \
-                if ( \
-                    root._line_color \
-                    and len(root._line_color) >= 4 \
-                    and root._line_color[3] > 0 \
-                    and root.line_width > 0 \
-                ) \
-                else (0, 0, 0, 0)
-        SmoothLine:
-            group: "IOS_Background_line_instruction"
-            points:
-                root._squircle_line_points \
-                if ( \
-                    root._line_color \
-                    and len(root._line_color) >= 4 \
-                    and root._line_color[3] > 0 \
-                    and root.line_width > 0 \
-                ) \
-                else []
-            width:
-                root.line_width \
-                if ( \
-                    root._line_color \
-                    and len(root._line_color) >= 4 \
-                    and root._line_color[3] > 0 \
-                    and root.line_width > 0 \
-                ) \
-                else 0.001
-            close: True
-        PopMatrix
-""",
-    filename="IOSBackgroundColorBehavior.kv",
-)
+    Return a lazily created shared 1x1 white RGBA texture so ``Mesh`` never
+    inherits a previously bound texture when ``_texture`` is ``None``.
+    """
+
+    global _WHITE_TEXTURE
+
+    if _WHITE_TEXTURE is None:
+        texture = Texture.create(size=(1, 1), colorfmt="rgba")
+        texture.blit_buffer(
+            b"\xff\xff\xff\xff", colorfmt="rgba", bufferfmt="ubyte"
+        )
+        _WHITE_TEXTURE = texture
+
+    return _WHITE_TEXTURE
 
 
 class IOSBackgroundColorBehavior(BaseBackgroundColorBehavior):
     """
     An abstract base class for managing graphical background properties for
-    iOS-style widgets.
+    iOS-style widgets with lazy canvas instruction creation.
     """
 
     bg_color = ColorProperty([0, 0, 0, 0])
@@ -205,43 +64,367 @@ class IOSBackgroundColorBehavior(BaseBackgroundColorBehavior):
 
     _texture = ObjectProperty(None, allownone=True)
 
-    def __init__(self, **kwarg):
+    def __init__(self, **kwarg) -> None:
+        """
+        Initialize internal state flags and instruction references, bind
+        geometry and style properties, and lazily create active canvas
+        instructions.
+        """
+
+        self._bg_init_done = False
+        self._bg_created = False
+        self._rotate_created = False
+        self._outline_created = False
+
+        self._push_matrix: PushMatrix | None = None
+        self._rotate_instr: Rotate | None = None
+        self._pop_matrix: PopMatrix | None = None
+
+        self._bg_color_instr: Color | None = None
+        self._bg_mesh_instr: Mesh | None = None
+
+        self._line_color_instr: Color | None = None
+        self._line_instr: SmoothLine | None = None
+
+        self._bg_group: InstructionGroup | None = None
+
         super().__init__(**kwarg)
 
+        self._bg_color = self.bg_color
+        self._line_color = self.line_color
+        self._bg_init_done = True
+
         self.bind(
-            pos=self._update_squircle_mesh,
-            size=self._update_squircle_mesh,
-            radius=self._update_squircle_mesh,
+            pos=self._on_geometry_or_style_change,
+            size=self._on_geometry_or_style_change,
+            center=self._on_geometry_or_style_change,
+            radius=self._on_geometry_or_style_change,
+            _bg_color=self._on_bg_trigger,
+            _texture=self._on_bg_trigger,
+            angle=self._on_rotate_trigger,
+            background_origin=self._on_rotate_trigger,
+            _line_color=self._on_outline_trigger,
+            line_width=self._on_outline_trigger,
         )
 
         if self.background:
             self._update_texture(self, self.background)
 
-    def on_background(self, instance, value: str):
+        if self._has_bg_value():
+            self._ensure_bg_instructions()
+        if self._has_outline_value():
+            self._ensure_outline_instructions()
+        if self._has_rotate_value():
+            self._ensure_rotate_instructions()
+            self._update_rotate_instructions()
+
+        if self._bg_created or self._outline_created:
+            self._update_squircle_mesh()
+            self._update_bg_instructions()
+            self._update_outline_instructions()
+
+    @staticmethod
+    def _is_non_zero_color(color) -> bool:
+        """
+        Return ``True`` if ``color`` has at least 4 components and alpha > 0.
+        """
+
+        return bool(color and len(color) >= 4 and color[3] > 0)
+
+    def _has_bg_value(self) -> bool:
+        """
+        Return ``True`` if a background texture/path or non-transparent color
+        is set.
+        """
+
+        return (
+            self._texture is not None
+            or bool(self.background)
+            or self._is_non_zero_color(self.bg_color)
+            or self._is_non_zero_color(self._bg_color)
+        )
+
+    def _has_rotate_value(self) -> bool:
+        """
+        Return ``True`` if a rotation angle or rotation origin is configured.
+        """
+
+        return bool(self.angle) or bool(self.background_origin)
+
+    def _has_outline_value(self) -> bool:
+        """
+        Return ``True`` if a visible outline color and positive width are set.
+        """
+
+        return (
+            self._is_non_zero_color(self._line_color)
+            or self._is_non_zero_color(self.line_color)
+        ) and self.line_width > 0
+
+    def _sync_bg_group(self) -> None:
+        """
+        Keep rotation, background, and outline instructions ordered inside a
+        dedicated ``InstructionGroup`` in ``self.canvas.before``.
+        """
+
+        if self.canvas is None:
+            return
+
+        if self._bg_group is None:
+            self._bg_group = InstructionGroup()
+            self.canvas.before.add(self._bg_group)
+
+        group = self._bg_group
+        group.clear()
+
+        if self._rotate_created:
+            group.add(self._push_matrix)
+            group.add(self._rotate_instr)
+        if self._bg_created:
+            group.add(self._bg_color_instr)
+            group.add(self._bg_mesh_instr)
+        if self._outline_created:
+            group.add(self._line_color_instr)
+            group.add(self._line_instr)
+        if self._rotate_created:
+            group.add(self._pop_matrix)
+
+    def _ensure_rotate_instructions(self) -> None:
+        """
+        Lazily create rotation instructions wrapping this behavior's
+        background and outline instructions in ``self.canvas.before``.
+        """
+
+        if self._rotate_created or self.canvas is None:
+            return
+
+        self._rotate_created = True
+        self.update_background_origin(self, self.pos)
+
+        self._push_matrix = PushMatrix()
+        self._rotate_instr = Rotate(
+            angle=self.angle,
+            origin=[
+                float(self._background_origin[0]),
+                float(self._background_origin[1]),
+            ],
+        )
+        self._pop_matrix = PopMatrix()
+        self._sync_bg_group()
+
+    def _ensure_bg_instructions(self) -> None:
+        """
+        Lazily create background :class:`~kivy.graphics.Color` and
+        :class:`~kivy.graphics.Mesh` instructions in ``self.canvas.before``.
+        """
+
+        if self._bg_created or self.canvas is None:
+            return
+
+        self._bg_created = True
+
+        self._bg_color_instr = Color(rgba=[0, 0, 0, 0])
+        self._bg_mesh_instr = Mesh(
+            group="IOS_Background_instruction",
+            vertices=[],
+            indices=[],
+            mode="triangle_fan",
+            texture=(
+                self._texture
+                if self._texture is not None
+                else _get_white_texture()
+            ),
+        )
+        self._sync_bg_group()
+
+    def _ensure_outline_instructions(self) -> None:
+        """
+        Lazily create outline :class:`~kivy.graphics.Color` and
+        :class:`~kivy.graphics.SmoothLine` instructions in
+        ``self.canvas.before``.
+        """
+
+        if self._outline_created or self.canvas is None:
+            return
+
+        self._outline_created = True
+
+        self._line_color_instr = Color(
+            group="ios-backgroundcolor-behavior-line-color",
+            rgba=(0, 0, 0, 0),
+        )
+        self._line_instr = SmoothLine(
+            group="IOS_Background_line_instruction",
+            points=[],
+            width=self.line_width if self.line_width > 0 else 0.001,
+            close=True,
+        )
+        self._sync_bg_group()
+
+    def _update_rotate_instructions(self) -> None:
+        """
+        Synchronize rotation angle and origin point with current widget state.
+        """
+
+        self.update_background_origin(self, self.pos)
+
+        if not self._rotate_created or self._rotate_instr is None:
+            return
+
+        self._rotate_instr.angle = self.angle
+        self._rotate_instr.origin = [
+            float(self._background_origin[0]),
+            float(self._background_origin[1]),
+        ]
+
+    def _update_bg_instructions(self) -> None:
+        """
+        Synchronize background color, texture, and squircle mesh geometry.
+        """
+
+        if not self._bg_created:
+            return
+
+        has_texture = self._texture is not None
+        has_bg = has_texture or self._is_non_zero_color(self._bg_color)
+
+        if self._bg_color_instr is not None:
+            if has_texture:
+                self._bg_color_instr.rgba = (1, 1, 1, 1)
+            elif has_bg:
+                self._bg_color_instr.rgba = self._bg_color
+            else:
+                self._bg_color_instr.rgba = [0, 0, 0, 0]
+
+        if self._bg_mesh_instr is not None:
+            self._bg_mesh_instr.texture = (
+                self._texture if has_texture else _get_white_texture()
+            )
+            self._bg_mesh_instr.vertices = (
+                self._squircle_vertices if has_bg else []
+            )
+            self._bg_mesh_instr.indices = (
+                self._squircle_indices if has_bg else []
+            )
+
+    def _update_outline_instructions(self) -> None:
+        """
+        Synchronize outline color, width, and squircle border points.
+        """
+
+        if not self._outline_created:
+            return
+
+        has_line = (
+            self._is_non_zero_color(self._line_color) and self.line_width > 0
+        )
+
+        if self._line_color_instr is not None:
+            self._line_color_instr.rgba = (
+                self._line_color if has_line else (0, 0, 0, 0)
+            )
+
+        if self._line_instr is not None:
+            self._line_instr.width = self.line_width if has_line else 0.001
+            self._line_instr.points = (
+                self._squircle_line_points if has_line else []
+            )
+
+    def _on_bg_trigger(self, *args) -> None:
+        """
+        Ensure and update background instructions when background properties
+        change.
+        """
+
+        if self._has_bg_value():
+            was_created = self._bg_created
+            self._ensure_bg_instructions()
+
+            if not was_created:
+                self._update_squircle_mesh()
+
+        self._update_bg_instructions()
+
+    def _on_rotate_trigger(self, *args) -> None:
+        """
+        Ensure and update rotation instructions when angle or origin changes.
+        """
+
+        if self._has_rotate_value():
+            self._ensure_rotate_instructions()
+
+        self._update_rotate_instructions()
+
+    def _on_outline_trigger(self, *args) -> None:
+        """
+        Ensure and update outline instructions when line color or width
+        changes.
+        """
+
+        if self._has_outline_value():
+            was_created = self._outline_created
+            self._ensure_outline_instructions()
+
+            if not was_created:
+                self._update_squircle_mesh()
+
+        self._update_outline_instructions()
+
+    def _on_geometry_or_style_change(self, *args) -> None:
+        """
+        Update active canvas instructions and squircle mesh on geometry or
+        radius changes.
+        """
+
+        if self._rotate_created:
+            self._update_rotate_instructions()
+
+        if self._bg_created or self._outline_created:
+            self._update_squircle_mesh()
+            if self._bg_created:
+                self._update_bg_instructions()
+            if self._outline_created:
+                self._update_outline_instructions()
+
+    def on_background(self, instance, value: str) -> None:
         """Fired when the values of :attr:`background` change."""
 
         self._update_texture(instance, value)
 
-    def on_bg_color(self, instance, color: list | str):
+    def on_bg_color(self, instance, color: list | str) -> None:
         """Fired when the values of :attr:`bg_color` change."""
+
+        if self._bg_init_done and self._is_non_zero_color(color):
+            self._ensure_bg_instructions()
 
         self._bg_color = color
 
-    def on_line_color(self, instance, color: list | str):
+    def on_line_color(self, instance, color: list | str) -> None:
         """Fired when the values of :attr:`line_color` change."""
+
+        if (
+            self._bg_init_done
+            and self._is_non_zero_color(color)
+            and self.line_width > 0
+        ):
+            self._ensure_outline_instructions()
 
         self._line_color = color
 
-    def _update_texture(self, instance, value: str):
+    def _update_texture(self, instance, value: str) -> None:
+        """Load a background texture from ``value`` or clear it."""
+
         if value:
             try:
                 self._texture = CoreImage(value).texture
-            except Exception as e:
+            except Exception:
                 self._texture = None
         else:
             self._texture = None
 
-    def _update_squircle_mesh(self, *args):
+    def _update_squircle_mesh(self, *args) -> None:
+        """Recompute squircle mesh vertices, indices, and outline points."""
+
         w, h = self.width, self.height
 
         if w <= 0 or h <= 0:

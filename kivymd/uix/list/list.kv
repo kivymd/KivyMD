@@ -5,77 +5,12 @@
 
 
 <MDListItem>
-    # Divider.
-    canvas.after:
-        Color:
-            rgba:
-                self.theme_cls.transparentColor \
-                if not self.divider else \
-                ( \
-                self.divider_color \
-                if self.divider_color else \
-                self.theme_cls.outlineVariantColor \
-                )
-        Line:
-            width: 1
-            points: self.x ,self.y, self.x + self.width, self.y
-
     size_hint_y: None
     spacing: "16dp"
-    padding:
-        "16dp", \
-        "12dp" if len(text_container.children) == 3 else "8dp", \
-        "24dp", \
-        "12dp" if len(text_container.children) == 3 else "8dp"
-    # FIXME: The design of the material suggests specifying the
-    #  background color of the disabled widget as the "onSurface"
-    #  color when hovering the mouse cursor. But this color is very
-    #  dark/light. So I chose the color "onSurfaceColor" color with 12
-    #  percent transparency.
     md_bg_color:
         self.theme_cls.surfaceColor \
         if self.theme_bg_color == "Primary" else \
         self.md_bg_color
-    height:
-        { \
-        0: "100dp", \
-        1: "56dp", \
-        2: "72dp", \
-        3: "88dp", \
-        } \
-        [len(text_container.children)]
-    on_disabled:
-        if leading_container.children: \
-        leading_container.children[0].disabled = args[1]
-
-
-    BoxLayout:
-        id: leading_container
-        size_hint_x: None
-        width: 0
-
-    AnchorLayout:
-        anchor_y: "center"
-
-        BoxLayout:
-            id: text_container
-            orientation: "vertical"
-            size_hint_y: None
-            height: self.minimum_height
-            spacing: "2dp"
-            on_children:
-                if leading_container.children: \
-                leading_container.children[0].pos_hint = {"top": 1} \
-                if len(args[1]) == 3 else {"center_y": .5}
-
-    BoxLayout:
-        id: trailing_container
-        size_hint_x: None
-        width: 0
-        on_children:
-            if text_container.children and self.children: \
-            self.children[0].pos_hint = {"top": 1} \
-            if len(text_container.children) == 3 else {"center_y": .5}
 
 
 <BaseListItemIcon>

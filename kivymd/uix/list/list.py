@@ -377,7 +377,9 @@ import os
 
 from kivy import Logger
 from kivy.clock import Clock
+from kivy.graphics import Color, Line
 from kivy.lang import Builder
+from kivy.metrics import dp
 from kivy.properties import (
     BooleanProperty,
     ColorProperty,
@@ -588,6 +590,10 @@ class MDListItemTrailingCheckbox(MDCheckbox):
     """
 
 
+def _set_height(instance, value):
+    instance.height = value
+
+
 class MDListItem(BaseListItem, BoxLayout):
     """
     Implements a list item.
@@ -598,53 +604,268 @@ class MDListItem(BaseListItem, BoxLayout):
     classes documentation.
     """
 
-    def add_widget(self, widget, *args, **kwargs):
-        if isinstance(
-            widget,
-            (
-                MDListItemHeadlineText,
-                MDListItemSupportingText,
-                MDListItemTertiaryText,
-            ),
-        ):
-            if len(self.ids.text_container.children) < 3:
-                self.ids.text_container.add_widget(widget)
-            elif len(self.ids.text_container.children) > 3:
-                self._set_warnings(widget)
-        elif isinstance(
-            widget, (MDListItemLeadingIcon, MDListItemLeadingAvatar)
-        ):
-            if self.ids and not self.ids.leading_container.children:
-                widget._list_item = self
-                self.ids.leading_container.add_widget(widget)
-                Clock.schedule_once(
-                    lambda x: self._set_with_container(
-                        self.ids.leading_container, widget
+    def __init__(self, *args, **kwargs):
+        self._DP_2 = dp(2)
+        self._DP_8 = dp(8)
+        self._DP_12 = dp(12)
+        self._DP_16 = dp(16)
+        self._DP_24 = dp(24)
+
+        self._PAD_DEFAULT = (self._DP_16, self._DP_8, self._DP_24, self._DP_8)
+        self._PAD_3_LINE = (self._DP_16, self._DP_12, self._DP_24, self._DP_12)
+        self._POS_CENTER_Y = {"center_y": 0.5}
+        self._POS_TOP = {"top": 1}
+        self._LIST_ITEM_HEIGHTS = (dp(100), dp(56), dp(72), dp(88))
+
+        self._TEXT_WIDGETS = (
+            MDListItemHeadlineText,
+            MDListItemSupportingText,
+            MDListItemTertiaryText,
+        )
+        self._LEADING_WIDGETS = (
+            MDListItemLeadingIcon,
+            MDListItemLeadingAvatar,
+        )
+        self._TRAILING_WIDGETS = (
+            MDListItemTrailingIcon,
+            MDListItemTrailingCheckbox,
+            MDListItemTrailingSupportingText,
+        )
+
+        self._leading_container = None
+        self._text_container = None
+        self._trailing_container = None
+
+        self._divider_color_instr: Color | None = None
+        self._divider_line_instr: Line | None = None
+        self._divider_bound: bool = False
+
+        super().__init__(*args, **kwargs)
+
+        if self.divider:
+            self.on_divider(self, True)
+
+        if self._text_container is None:
+            self.padding = self._PAD_DEFAULT
+            self.height = self._LIST_ITEM_HEIGHTS[0]
+
+    def on_divider(self, instance: MDListItem, value: bool) -> None:
+        """
+        Lazily create or remove divider canvas instructions when ``divider``
+        changes.
+        """
+
+        if self.canvas is None:
+            return
+
+        if value:
+            if self._divider_color_instr is None:
+                with self.canvas.after:
+                    self._divider_color_instr = Color(
+                        rgba=(
+                            self.divider_color
+                            if self.divider_color
+                            else self.theme_cls.outlineVariantColor
+                        ),
+                        group="md_list_item_divider",
                     )
+                    self._divider_line_instr = Line(
+                        width=1,
+                        points=(self.x, self.y, self.x + self.width, self.y),
+                        group="md_list_item_divider",
+                    )
+            if not self._divider_bound:
+                self.fbind("pos", self._update_divider_points)
+                self.fbind("size", self._update_divider_points)
+                self.theme_cls.fbind(
+                    "outlineVariantColor", self._update_divider_color
+                )
+                self._divider_bound = True
+        else:
+            if self._divider_bound:
+                self.funbind("pos", self._update_divider_points)
+                self.funbind("size", self._update_divider_points)
+                self.theme_cls.funbind(
+                    "outlineVariantColor", self._update_divider_color
+                )
+                self._divider_bound = False
+            if self._divider_color_instr is not None:
+                self.canvas.after.remove_group("md_list_item_divider")
+                self._divider_color_instr = None
+                self._divider_line_instr = None
+
+    def on_divider_color(self, instance: MDListItem, value) -> None:
+        """
+        Update divider color immediately when the instruction exists.
+        """
+
+        if self._divider_color_instr is not None:
+            self._update_divider_color()
+
+
+    def on_disabled(self, instance: MDListItem, value: bool) -> None:
+        """
+        Propagate the disabled state to parent mixins and the leading widget,
+        if present.
+        """
+
+        if hasattr(super(), "on_disabled"):
+            super().on_disabled(instance, value)
+        if (
+            self._leading_container is not None
+            and self._leading_container.children
+        ):
+            self._leading_container.children[0].disabled = value
+
+    def add_widget(self, widget, *args, **kwargs):
+        if isinstance(widget, self._TEXT_WIDGETS):
+            text_container = self._get_or_create_text_container()
+            if len(text_container.children) < 3:
+                text_container.add_widget(widget)
+                self._update_item_layout()
+            else:
+                self._set_warnings(widget)
+        elif isinstance(widget, self._LEADING_WIDGETS):
+            if (
+                self._leading_container is None
+                or not self._leading_container.children
+            ):
+                container = self._get_or_create_leading_container()
+                widget._list_item = self
+                widget.disabled = self.disabled
+                container.add_widget(widget)
+                self._update_item_layout()
+                Clock.schedule_once(
+                    lambda x: self._set_with_container(container, widget)
                 )
             else:
                 self._set_warnings(widget)
-        elif isinstance(
-            widget,
-            (
-                MDListItemTrailingIcon,
-                MDListItemTrailingCheckbox,
-                MDListItemTrailingSupportingText,
-            ),
-        ):
-            if self.ids and not self.ids.trailing_container.children:
-                self.ids.trailing_container.add_widget(widget)
+        elif isinstance(widget, self._TRAILING_WIDGETS):
+            if (
+                self._trailing_container is None
+                or not self._trailing_container.children
+            ):
+                container = self._get_or_create_trailing_container()
+                container.add_widget(widget)
+                self._update_item_layout()
                 Clock.schedule_once(
-                    lambda x: self._set_with_container(
-                        self.ids.trailing_container, widget
-                    )
+                    lambda x: self._set_with_container(container, widget)
                 )
             else:
                 self._set_warnings(widget)
         else:
-            return super().add_widget(widget)
+            return super().add_widget(widget, *args, **kwargs)
 
-    def _set_warnings(self, widget):
+    def _get_or_create_leading_container(self) -> BoxLayout:
+        """
+        Return the leading container, creating and inserting it leftmost if
+        needed.
+        """
+
+        if self._leading_container is None:
+            container = BoxLayout(size_hint_x=None, width=0)
+            self._leading_container = container
+            self.ids["leading_container"] = container
+
+            super().add_widget(container, index=len(self.children))
+
+        return self._leading_container
+
+    def _get_or_create_text_container(self) -> BoxLayout:
+        """
+        Return the vertical text container, creating and placing it between
+        the leading and trailing containers if needed.
+        """
+
+        if self._text_container is None:
+            container = BoxLayout(
+                orientation="vertical",
+                size_hint_y=None,
+                spacing=self._DP_2,
+                pos_hint=self._POS_CENTER_Y,
+            )
+            container.fbind("minimum_height", _set_height)
+            self._text_container = container
+            self.ids["text_container"] = container
+            index = 1 if self._trailing_container is not None else 0
+
+            super().add_widget(container, index=index)
+
+        return self._text_container
+
+    def _get_or_create_trailing_container(self) -> BoxLayout:
+        """
+        Return the trailing container, creating and inserting it rightmost if
+        needed.
+        """
+
+        if self._trailing_container is None:
+            container = BoxLayout(size_hint_x=None, width=0)
+            self._trailing_container = container
+            self.ids["trailing_container"] = container
+
+            super().add_widget(container, index=0)
+
+        return self._trailing_container
+
+    def _update_item_layout(self) -> None:
+        """
+        Update padding, height, and leading/trailing vertical alignment based
+        on the current number of text widgets.
+        """
+
+        text_count = (
+            len(self._text_container.children)
+            if self._text_container is not None
+            else 0
+        )
+        self.padding = (
+            self._PAD_3_LINE if text_count == 3 else self._PAD_DEFAULT
+        )
+        self.height = self._LIST_ITEM_HEIGHTS[text_count]
+
+        pos_hint = self._POS_TOP if text_count == 3 else self._POS_CENTER_Y
+
+        if (
+            self._leading_container is not None
+            and self._leading_container.children
+        ):
+            self._leading_container.children[0].pos_hint = pos_hint
+        if (
+            self._trailing_container is not None
+            and self._trailing_container.children
+        ):
+            self._trailing_container.children[0].pos_hint = pos_hint
+
+    def _update_divider_points(self, *args) -> None:
+        """
+        Update divider line coordinates to match the widget bottom edge.
+        """
+        if self._divider_line_instr is not None:
+            self._divider_line_instr.points = (
+                self.x,
+                self.y,
+                self.x + self.width,
+                self.y,
+            )
+
+    def _update_divider_color(self, *args) -> None:
+        """
+        Update divider RGBA color from ``divider_color`` or the theme.
+        """
+        if self._divider_color_instr is not None:
+            self._divider_color_instr.rgba = (
+                self.divider_color
+                if self.divider_color
+                else self.theme_cls.outlineVariantColor
+            )
+
+    def _set_warnings(self, widget) -> None:
+        """
+        Log a warning when more than the allowed number of widgets is added to
+        a list item slot.
+        """
+
         Logger.warning(
             f"KivyMD: "
             f"Do not use more than one <{widget.__class__.__name__}> "
@@ -652,5 +873,9 @@ class MDListItem(BaseListItem, BoxLayout):
             f"of version 3"
         )
 
-    def _set_with_container(self, container, widget):
+    def _set_with_container(self, container: BoxLayout, widget) -> None:
+        """
+        Sync the width of a leading or trailing container to its child widget.
+        """
+
         container.width = widget.width

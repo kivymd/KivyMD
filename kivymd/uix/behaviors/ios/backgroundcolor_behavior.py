@@ -90,8 +90,12 @@ class IOSBackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         super().__init__(**kwarg)
 
-        self._bg_color = self.bg_color
-        self._line_color = self.line_color
+        self._bg_color = (
+            self.bg_color if self.bg_color is not None else [0, 0, 0, 0]
+        )
+        self._line_color = (
+            self.line_color if self.line_color is not None else [0, 0, 0, 0]
+        )
         self._bg_init_done = True
 
         self.bind(
@@ -394,22 +398,26 @@ class IOSBackgroundColorBehavior(BaseBackgroundColorBehavior):
     def on_bg_color(self, instance, color: list | str) -> None:
         """Fired when the values of :attr:`bg_color` change."""
 
-        if self._bg_init_done and self._is_non_zero_color(color):
+        target_color = color if color is not None else [0, 0, 0, 0]
+
+        if self._bg_init_done and self._is_non_zero_color(target_color):
             self._ensure_bg_instructions()
 
-        self._bg_color = color
+        self._bg_color = target_color
 
     def on_line_color(self, instance, color: list | str) -> None:
         """Fired when the values of :attr:`line_color` change."""
 
+        target_color = color if color is not None else [0, 0, 0, 0]
+
         if (
             self._bg_init_done
-            and self._is_non_zero_color(color)
+            and self._is_non_zero_color(target_color)
             and self.line_width > 0
         ):
             self._ensure_outline_instructions()
 
-        self._line_color = color
+        self._line_color = target_color
 
     def _update_texture(self, instance, value: str) -> None:
         """Load a background texture from ``value`` or clear it."""

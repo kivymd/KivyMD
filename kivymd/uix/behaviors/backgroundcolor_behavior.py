@@ -270,7 +270,9 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
 
         super().__init__(**kwarg)
 
-        self._md_bg_color = self.md_bg_color
+        self._md_bg_color = (
+            self.md_bg_color if self.md_bg_color is not None else [0, 0, 0, 0]
+        )
         self._bg_init_done = True
 
         self.bind(
@@ -654,7 +656,9 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
         :attr:`_md_bg_color` when theme style switch animation is enabled.
         """
 
-        if self._bg_init_done and self._is_non_zero_color(color):
+        target_color = color if color is not None else [0, 0, 0, 0]
+
+        if self._bg_init_done and self._is_non_zero_color(target_color):
             self._ensure_bg_instructions()
 
         if (
@@ -663,9 +667,9 @@ class BackgroundColorBehavior(BaseBackgroundColorBehavior):
             and self.__class__.__name__ != "MDDropdownMenu"
         ):
             Animation(
-                _md_bg_color=color,
+                _md_bg_color=target_color,
                 d=self.theme_cls.theme_style_switch_animation_duration,
                 t="linear",
             ).start(self)
         else:
-            self._md_bg_color = color
+            self._md_bg_color = target_color

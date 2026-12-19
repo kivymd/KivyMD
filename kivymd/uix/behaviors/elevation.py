@@ -971,10 +971,9 @@ class ElevationBehavior:
         self._elev_rc = RenderContext(
             use_parent_projection=True,
             use_parent_modelview=True,
-            clear_color=(0.0, 0.0, 0.0, 0.0),
+            vs=ELEVATION_VS,
+            fs=ELEVATION_FS,
         )
-        self._elev_rc.shader.vs = ELEVATION_VS
-        self._elev_rc.shader.fs = ELEVATION_FS
 
         with self._elev_rc:
             self._elev_scale = Scale(1.0, 1.0, 1.0)

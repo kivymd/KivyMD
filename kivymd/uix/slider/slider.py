@@ -112,6 +112,8 @@ IOS Usage
                     target_background: root
 """
 
+from __future__ import annotations
+
 __all__ = (
     # MD.
     "MDSlider",
@@ -319,10 +321,11 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         Clock.schedule_once(self._update_state_layer_pos, 0.5)
         Clock.schedule_once(self.on_size)
 
-    def add_widget(self, widget, index=0, canvas=None):
+    def add_widget(self, widget, index=0, canvas=None) -> None:
         def set_value_container_y(*args):
             self._value_container_y = self.ids.handle_container.y
 
@@ -367,12 +370,15 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
 
             for i in range(0, slider_max_value + 1, step_int):
                 x = i * multiplier
+
                 if x < active_track_width:
                     points = self._inactive_points
                 else:
                     points = self._active_points
+
                 if self.orientation == "vertical":
                     points.append(y)
+
                 points.append(
                     (self.x if self.orientation == "horizontal" else self.y)
                     + x
@@ -383,6 +389,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
                         else 0
                     )
                 )
+
                 if self.orientation == "horizontal":
                     points.append(y)
 
@@ -393,7 +400,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
 
         self._update_points()
 
-    def on_touch_down(self, touch):
+    def on_touch_down(self, touch) -> bool | None:
         if self.disabled or not self.collide_point(*touch.pos):
             return
 
@@ -442,14 +449,14 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
             label_value_rect.texture = self._value_label.texture
             label_value_rect.size = self._value_label.texture_size
 
-    def on_touch_up(self, touch):
+    def on_touch_up(self, touch) -> bool | None:
         if touch.grab_current == self:
             if self._handle:
                 self._handle.on_leave()
 
             return True
 
-    def on_touch_move(self, touch):
+    def on_touch_move(self, touch) -> None:
         if self.collide_point(touch.x, touch.y):
             if self._handle:
                 self._update_state_layer_pos()
@@ -468,6 +475,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
                 t=self.value_container_show_anim_transition,
                 d=self.value_container_show_anim_duration,
             ).start(self._value_container)
+
             Animation(
                 _value_container_y=self.ids.handle_container.y + dp(32),
                 t=self.value_container_show_anim_transition,
@@ -496,7 +504,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
             self._inactive_points = []
             self.update_points(self, self.step)
 
-    def _update_state_layer_pos(self, *args):
+    def _update_state_layer_pos(self, *args) -> None:
         if self._handle:
             self._handle.ids.state_layer.scale_value_center = (
                 self.ids.handle_container.center
@@ -700,7 +708,7 @@ class IOSSliderThumb(IOSGlassBehavior, ThemableBehavior, FloatLayout):
         self.border_radius = [self.height / 2.0] * 4
         self._sync_glass()
 
-    def _sync_glass(self):
+    def _sync_glass(self) -> None:
         """Forces an update of the FBO blur shader matrix and texture."""
 
         if hasattr(self, "_on_bg_update"):
@@ -922,6 +930,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
 
     def __init__(self, **kwargs):
         self._touch_dragging = False
+
         super().__init__(**kwargs)
 
         self.bind(
@@ -944,7 +953,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
         Clock.schedule_once(lambda dt: self._apply_thumb_properties())
         Clock.schedule_once(lambda dt: self._sync_thumb())
 
-    def on_touch_down(self, touch):
+    def on_touch_down(self, touch) -> bool | None:
         if self.disabled or not self.collide_point(*touch.pos):
             return super().on_touch_down(touch)
 
@@ -959,7 +968,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
 
         return True
 
-    def on_touch_move(self, touch):
+    def on_touch_move(self, touch) -> bool | None:
         if touch.grab_current is self:
             self._update_touch_value(touch)
 
@@ -967,7 +976,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
 
         return super().on_touch_move(touch)
 
-    def on_touch_up(self, touch):
+    def on_touch_up(self, touch) -> bool | None:
         if touch.grab_current is self:
             touch.ungrab(self)
             self._touch_dragging = False
@@ -981,7 +990,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
 
         return super().on_touch_up(touch)
 
-    def _update_touch_value(self, touch):
+    def _update_touch_value(self, touch) -> None:
         """
         Calculates normalized and discrete slider values based on touch
         coordinates.
@@ -1010,7 +1019,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
 
         self.value = max(self.min, min(self.max, val))
 
-    def _update_value_normalized(self, *args):
+    def _update_value_normalized(self, *args) -> None:
         """
         Recalculates normalized value on `value`, `min`, or `max` changes.
         """
@@ -1021,7 +1030,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
             val = max(self.min, min(self.max, self.value))
             self.value_normalized = (val - self.min) / (self.max - self.min)
 
-    def _update_value_pos(self, *args):
+    def _update_value_pos(self, *args) -> None:
         """
         Updates central coordinates (`value_pos`) based on normalized value.
         """
@@ -1043,7 +1052,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
 
         self.value_pos = (x, y)
 
-    def _update_thumb_layout(self, *args):
+    def _update_thumb_layout(self, *args) -> None:
         """
         Updates bottom-left corner offset of thumb and triggers glass
         re-render.
@@ -1057,21 +1066,22 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
         if thumb:
             thumb._sync_glass()
 
-    def _get_normal_size(self):
+    def _get_normal_size(self) -> tuple[float, float]:
         """Returns `(width, height)` tuple for idle state."""
 
         return self.thumb_width, self.thumb_height
 
-    def _get_expanded_size(self):
+    def _get_expanded_size(self) -> tuple[float, float]:
         """Returns `(width, height)` tuple for pressed state."""
 
         norm_w, norm_h = self._get_normal_size()
+
         return (
             norm_w + self.pressed_expansion_width,
             norm_h + self.pressed_expansion_height,
         )
 
-    def _animate_press(self):
+    def _animate_press(self) -> None:
         """
         Triggers parallel animations for thumb dimension expansion and glass
         refraction factor.
@@ -1097,7 +1107,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
         anim_slider.start(self)
         anim_glass.start(thumb)
 
-    def _animate_release(self):
+    def _animate_release(self) -> None:
         """
         Triggers smooth restoration of thumb dimensions back to idle state.
         """
@@ -1122,12 +1132,12 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
         anim_slider.start(self)
         anim_glass.start(thumb)
 
-    def _sync_thumb(self):
+    def _sync_thumb(self) -> None:
         """Synchronizes initial thumb dimensions without animation."""
 
         self._sync_thumb_dimensions(pressed=False)
 
-    def _sync_thumb_dimensions(self, pressed=False):
+    def _sync_thumb_dimensions(self, pressed=False) -> None:
         """
         Instantly updates thumb dimensions and `_press_factor` without
         animating.
@@ -1148,7 +1158,7 @@ class IOSSlider(DeclarativeBehavior, ThemableBehavior, FloatLayout):
         thumb._press_factor = 1.0 if pressed else 0.0
         thumb._sync_glass()
 
-    def _apply_thumb_properties(self, *args):
+    def _apply_thumb_properties(self, *args) -> None:
         """
         Passes custom lens and glass refraction kwargs to the
         :class:`~IOSSliderThumb` instance."""

@@ -96,11 +96,12 @@ from kivy.animation import Animation
 from kivy.clock import Clock
 from kivy.graphics import (
     Color,
+    InstructionGroup,
     PopMatrix,
     PushMatrix,
     Rotate,
     RoundedRectangle,
-    SmoothLine, InstructionGroup,
+    SmoothLine,
 )
 from kivy.properties import (
     ColorProperty,

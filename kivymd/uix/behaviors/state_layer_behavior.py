@@ -423,8 +423,8 @@ class StateLayerBehavior(StateFocusBehavior):
         super().__init__(*args, **kwargs)
 
         if (
-                "_state_layer" not in kwargs
-                and self._match_widget_name(self) is not None
+            "_state_layer" not in kwargs
+            and self._match_widget_name(self) is not None
         ):
             self._state_layer = True
 

@@ -702,7 +702,6 @@ class MDListItem(BaseListItem, BoxLayout):
         if self._divider_color_instr is not None:
             self._update_divider_color()
 
-
     def on_disabled(self, instance: MDListItem, value: bool) -> None:
         """
         Propagate the disabled state to parent mixins and the leading widget,

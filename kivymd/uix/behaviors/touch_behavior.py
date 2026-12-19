@@ -70,6 +70,15 @@ _TRIPLE_TAP_DELAY = Config.getint("postproc", "triple_tap_time") / 1000.0
 
 
 class TouchBehavior:
+    """
+    Mixin behavior that dispatches :meth:`on_long_touch`,
+    :meth:`on_double_tap`, and :meth:`on_triple_tap` events for touches
+    starting within the widget bounds while it is enabled.
+
+    Double-tap dispatch is delayed by Kivy's ``triple_tap_time`` window so
+    that a triple tap suppresses the preceding double-tap event.
+    """
+
     duration_long_touch = NumericProperty(0.4)
     """
     Time for a long touch.

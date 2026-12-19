@@ -571,10 +571,9 @@ class RippleBehavior:
         self._ripple_rc = RenderContext(
             use_parent_projection=True,
             use_parent_modelview=True,
-            clear_color=(0.0, 0.0, 0.0, 0.0),
+            vs=RIPPLE_VS,
+            fs=RIPPLE_FS,
         )
-        self._ripple_rc.shader.vs = RIPPLE_VS
-        self._ripple_rc.shader.fs = RIPPLE_FS
 
         with self._ripple_rc:
             self._ripple_translate = Translate(0.0, 0.0, 0.0)

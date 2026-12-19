@@ -62,10 +62,11 @@ Usage
 
 __all__ = ("TouchBehavior",)
 
-from functools import partial
-
 from kivy.clock import Clock
+from kivy.config import Config
 from kivy.properties import NumericProperty
+
+_TRIPLE_TAP_DELAY = Config.getint("postproc", "triple_tap_time") / 1000.0
 
 
 class TouchBehavior:
@@ -78,36 +79,73 @@ class TouchBehavior:
     """
 
     def __init__(self, **kwargs):
+        self._touch_events = None
+        self._double_tap_event = None
+
         super().__init__(**kwargs)
+
         self.bind(
             on_touch_down=self.create_clock, on_touch_up=self.delete_clock
         )
 
-    def create_clock(self, widget, touch, *args):
-        if self.collide_point(touch.x, touch.y):
-            if "event" not in touch.ud:
-                callback = partial(self.on_long_touch, touch)
-                Clock.schedule_once(callback, self.duration_long_touch)
-                touch.ud["event"] = callback
+    def create_clock(self, widget, touch, *args) -> None:
+        """
+        Schedules a long-touch event and dispatches double/triple tap events
+        when the touch starts inside the widget and the widget is enabled.
+        """
 
-        if touch.is_double_tap:
+        if not self.disabled and self.collide_point(touch.x, touch.y):
+            if self._touch_events is None:
+                self._touch_events = {}
+
+            if touch.uid not in self._touch_events:
+                self._touch_events[touch.uid] = Clock.schedule_once(
+                    lambda _dt: self._dispatch_long_touch(touch),
+                    self.duration_long_touch,
+                )
+
+            if touch.is_triple_tap:
+                if self._double_tap_event is not None:
+                    self._double_tap_event.cancel()
+                    self._double_tap_event = None
+
+                self.on_triple_tap(touch, *args)
+            elif touch.is_double_tap:
+                if self._double_tap_event is not None:
+                    self._double_tap_event.cancel()
+
+                self._double_tap_event = Clock.schedule_once(
+                    lambda _dt: self._dispatch_double_tap(touch, *args),
+                    _TRIPLE_TAP_DELAY,
+                )
+
+    def delete_clock(self, widget, touch, *args) -> None:
+        """Cancels a scheduled long-touch event for the given touch."""
+
+        if self._touch_events:
+            event = self._touch_events.pop(touch.uid, None)
+
+            if event is not None:
+                event.cancel()
+
+    def _dispatch_long_touch(self, touch) -> None:
+        if self._touch_events:
+            self._touch_events.pop(touch.uid, None)
+
+        if not self.disabled:
+            self.on_long_touch(touch)
+
+    def _dispatch_double_tap(self, touch, *args):
+        self._double_tap_event = None
+
+        if not self.disabled:
             self.on_double_tap(touch, *args)
-        if touch.is_triple_tap:
-            self.on_triple_tap(touch, *args)
 
-    def delete_clock(self, widget, touch, *args):
-        """Removes a key event from `touch.ud`."""
-
-        if self.collide_point(touch.x, touch.y):
-            if "event" in touch.ud:
-                Clock.unschedule(touch.ud["event"])
-                del touch.ud["event"]
-
-    def on_long_touch(self, touch, *args):
+    def on_long_touch(self, touch, *args) -> None:
         """Fired when the widget is pressed for a long time."""
 
-    def on_double_tap(self, touch, *args):
+    def on_double_tap(self, touch, *args) -> None:
         """Fired by double-clicking on the widget."""
 
-    def on_triple_tap(self, touch, *args):
+    def on_triple_tap(self, touch, *args) -> None:
         """Fired by triple clicking on the widget."""

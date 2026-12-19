@@ -621,7 +621,6 @@ class RippleBehavior:
             or self._ripple_rc is None
             or not self.ripple_effect
         ):
-            print("_ensure_on_top return")
             return
 
         if self.canvas.children and self.canvas.children[-1] is self._ripple_rc:

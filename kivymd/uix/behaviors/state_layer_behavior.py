@@ -196,38 +196,17 @@ Example
 """
 
 from kivy import platform
-from kivy.lang import Builder
-from kivy.properties import ColorProperty, NumericProperty
+from kivy.graphics import (
+    Color,
+    InstructionGroup,
+    PopMatrix,
+    PushMatrix,
+    Rotate,
+    RoundedRectangle,
+)
+from kivy.properties import BooleanProperty, ColorProperty, NumericProperty
 
 from kivymd.uix.behaviors.focus_behavior import StateFocusBehavior
-
-Builder.load_string(
-    """
-
-<StateLayerBehavior>
-    canvas.after:
-        PushMatrix
-        Rotate:
-            angle:
-                self.rotate_value_angle \
-                if hasattr(self, "rotate_value_angle") \
-                else 0
-            axis:
-                tuple(self.rotate_value_axis) \
-                if hasattr(self, "rotate_value_axis") \
-                else (0, 0, 1)
-            origin: self.center
-        Color:
-            rgba: self.state_layer_color
-        RoundedRectangle:
-            group: "State_layer_instruction"
-            size: self.size
-            pos: self.pos
-            radius: self.radius if hasattr(self, "radius") else [0, ]
-        PopMatrix
-""",
-    filename="StateLayerBehavior.kv",
-)
 
 # TODO: Add methods `set_text_color` and `set_icon_color`
 #  (methods that set the color of text and icons in the state
@@ -283,6 +262,15 @@ class StateLayerBehavior(StateFocusBehavior):
 
     :attr:`state_drag` is an :class:`~kivy.properties.NumericProperty`
     and defaults to `0.16`.
+    """
+
+    _state_layer = BooleanProperty(False)
+    """
+    Lazy flag that enables state layer canvas instructions for widgets
+    in :data:`_STATE_LAYER_WIDGET_NAMES`.
+
+    :attr:`_state_layer` is a :class:`~kivy.properties.BooleanProperty`
+    and defaults to `False`.
     """
 
     # The transparency value of the disabled state.
@@ -424,6 +412,158 @@ class StateLayerBehavior(StateFocusBehavior):
     _is_already_disabled = False
     _shadow_softness = [0, 0]
     _elevation_level = 0
+
+    _state_layer_group: InstructionGroup | None = None
+    _state_layer_rotate: Rotate | None = None
+    _state_layer_color_inst: Color | None = None
+    _state_layer_rect: RoundedRectangle | None = None
+    _state_layer_bound_props: tuple[str, ...] = ()
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if (
+                "_state_layer" not in kwargs
+                and self._match_widget_name(self) is not None
+        ):
+            self._state_layer = True
+
+    def _is_state_layer_active(self) -> bool:
+        """
+        Returns ``True`` only for instances matching
+        :data:`_STATE_LAYER_WIDGET_NAMES` with ``_state_layer`` enabled.
+        """
+
+        return bool(
+            getattr(self, "_state_layer", False)
+            and self._match_widget_name(self) is not None
+        )
+
+    def _get_state_layer_bindings(self) -> tuple[str, ...]:
+        """Returns widget property names bound to update the state layer."""
+
+        props = ["pos", "size"]
+
+        for name in ("radius", "rotate_value_angle", "rotate_value_axis"):
+            if self.property(name, quiet=True) is not None:
+                props.append(name)
+
+        return tuple(props)
+
+    def _ensure_state_layer_instructions(self) -> None:
+        """
+        Lazily creates and attaches state layer instructions to canvas.after.
+        """
+
+        if not self._is_state_layer_active():
+            self._remove_state_layer_instructions()
+
+            return
+
+        if self._state_layer_group is None:
+            group = InstructionGroup()
+            rotate = Rotate(
+                angle=(
+                    self.rotate_value_angle
+                    if hasattr(self, "rotate_value_angle")
+                    else 0
+                ),
+                axis=(
+                    tuple(self.rotate_value_axis)
+                    if hasattr(self, "rotate_value_axis")
+                    else (0, 0, 1)
+                ),
+                origin=self.center,
+            )
+            color = Color(rgba=self.state_layer_color)
+            rect = RoundedRectangle(
+                group="State_layer_instruction",
+                size=self.size,
+                pos=self.pos,
+                radius=self.radius if hasattr(self, "radius") else [0],
+            )
+            group.add(PushMatrix())
+            group.add(rotate)
+            group.add(color)
+            group.add(rect)
+            group.add(PopMatrix())
+
+            self._state_layer_group = group
+            self._state_layer_rotate = rotate
+            self._state_layer_color_inst = color
+            self._state_layer_rect = rect
+
+        if self._state_layer_group not in self.canvas.after.children:
+            self.canvas.after.add(self._state_layer_group)
+
+        if not self._state_layer_bound_props:
+            props = self._get_state_layer_bindings()
+
+            for name in props:
+                self.fbind(name, self._update_state_layer_canvas)
+
+            self._state_layer_bound_props = props
+
+        self._update_state_layer_canvas()
+
+    def _remove_state_layer_instructions(self) -> None:
+        """Detaches state layer instructions and unbinds tracked properties."""
+
+        if self._state_layer_bound_props:
+            for name in self._state_layer_bound_props:
+                self.funbind(name, self._update_state_layer_canvas)
+            self._state_layer_bound_props = ()
+
+        if (
+            self._state_layer_group is not None
+            and self._state_layer_group in self.canvas.after.children
+        ):
+            self.canvas.after.remove(self._state_layer_group)
+
+    def _update_state_layer_canvas(self, *args) -> None:
+        """Synchronizes state layer canvas instructions with widget state."""
+
+        if self._state_layer_group is None:
+            return
+
+        if self._state_layer_rotate is not None:
+            self._state_layer_rotate.angle = (
+                self.rotate_value_angle
+                if hasattr(self, "rotate_value_angle")
+                else 0
+            )
+            self._state_layer_rotate.axis = (
+                tuple(self.rotate_value_axis)
+                if hasattr(self, "rotate_value_axis")
+                else (0, 0, 1)
+            )
+            self._state_layer_rotate.origin = self.center
+
+        if self._state_layer_color_inst is not None:
+            self._state_layer_color_inst.rgba = self.state_layer_color
+
+        if self._state_layer_rect is not None:
+            self._state_layer_rect.size = self.size
+            self._state_layer_rect.pos = self.pos
+            self._state_layer_rect.radius = (
+                self.radius if hasattr(self, "radius") else [0]
+            )
+
+    def on__state_layer(self, instance, value) -> None:
+        """Fired when the `_state_layer` value changes."""
+
+        if value:
+            self._ensure_state_layer_instructions()
+        else:
+            self._remove_state_layer_instructions()
+
+    def on_state_layer_color(self, instance, value) -> None:
+        """Fired when the `state_layer_color` value changes."""
+
+        if self._is_state_layer_active():
+            self._ensure_state_layer_instructions()
+        elif self._state_layer_group is not None:
+            self._remove_state_layer_instructions()
 
     def set_properties_widget(self) -> None:
         """Fired `on_release/on_press/on_enter/on_leave` events."""

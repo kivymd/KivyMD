@@ -418,7 +418,7 @@ You can copy the label text by double clicking on it:
                     )
 
                 def on_start(self):
-                    self.root.ids.label.bind(on_copy=self.on_copy)
+                    self.root.get_ids.label.bind(on_copy=self.on_copy)
 
                 def on_copy(self, instance_label: MDLabel):
                     print("The text is copied to the clipboard")

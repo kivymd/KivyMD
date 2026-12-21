@@ -148,6 +148,7 @@ class MDApp(App, FpsMonitoring):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
         self.theme_cls = ThemeManager()
 
     def _run_prepare(self):
@@ -156,6 +157,7 @@ class MDApp(App, FpsMonitoring):
             primary_palette=self.theme_cls.set_colors,
         )
         self.theme_cls.set_colors()
+
         super()._run_prepare()
 
     def load_all_kv_files(self, path_to_directory: str) -> None:
@@ -181,6 +183,7 @@ class MDApp(App, FpsMonitoring):
                 or os.path.join("kivymd") in path_to_dir
             ):
                 continue
+
             for name_file in files:
                 if (
                     os.path.splitext(name_file)[1] == ".kv"

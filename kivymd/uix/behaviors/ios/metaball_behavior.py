@@ -536,10 +536,13 @@ class IOSMetaballBehavior:
         self.is_merged = False
         self._initial_states = {}
         self._active_btn = None
+        self._shader_update_event = Clock.create_trigger(
+            self._update_shader_uniforms, 1.0 / 60.0, interval=True
+        )
 
         super().__init__(*args, **kwargs)
 
-        Clock.schedule_interval(self._update_shader_uniforms, 1.0 / 60.0)
+        self._shader_update_event()
         Clock.schedule_once(self._setup_metaball_shader_owner)
 
     def on_merge(self, *args) -> None:
@@ -1005,10 +1008,12 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
         )
 
     def on_parent(self, instance, parent) -> None:
-        """Stops the schedule when the container is deleted."""
+        """Pause shader updates while detached and resume on reattachment."""
 
         if parent is None:
-            Clock.unschedule(self._update_shader_uniforms)
+            self._shader_update_event.cancel()
+        else:
+            self._shader_update_event()
 
     def add_widget(self, widget, *args, **kwargs) -> None:
         super().add_widget(widget, *args, **kwargs)

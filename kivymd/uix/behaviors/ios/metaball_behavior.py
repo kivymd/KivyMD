@@ -536,6 +536,7 @@ class IOSMetaballBehavior:
         self.is_merged = False
         self._initial_states = {}
         self._active_btn = None
+
         self._shader_update_event = Clock.create_trigger(
             self._update_shader_uniforms, 1.0 / 60.0, interval=True
         )
@@ -574,6 +575,7 @@ class IOSMetaballBehavior:
             self.dispatch("on_merge")
 
         metaballs = self._get_metaball_children()
+
         if len(metaballs) < 2:
             return
 
@@ -631,6 +633,7 @@ class IOSMetaballBehavior:
         anim_passive.start(passive_btn)
 
         self.is_merged = True
+
         Animation(
             _current_k=self.viscosity,
             d=self.viscosity_merge_duration,
@@ -658,6 +661,7 @@ class IOSMetaballBehavior:
             return
 
         self.is_merged = False
+
         Animation(
             _current_k=0.0,
             d=self.viscosity_separate_duration,
@@ -795,6 +799,7 @@ class IOSMetaballBehavior:
         cy = state.get("center_y_hint")
         width = state.get("width", widget.width)
         height = state.get("height", widget.height)
+
         if cx is not None:
             x = self.width * cx
         else:
@@ -803,6 +808,7 @@ class IOSMetaballBehavior:
             y = self.height * cy
         else:
             y = state.get("y_offset", 0) + height * 0.5
+
         return self.x + x, self.y + y
 
     def _get_metaball_children(self) -> list:
@@ -835,6 +841,7 @@ class IOSMetaballBehavior:
 
         if self.was_connected is None:
             self.was_connected = is_connected
+
             return
 
         if is_connected != self.was_connected:
@@ -1029,6 +1036,7 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
 
     def _update_merged_position(self, instance, value) -> None:
         """Keep the merged pair anchored to the selected merge target."""
+
         if not self.is_merged or not self.width or not self.height:
             return
 
@@ -1036,5 +1044,6 @@ class IOSMetaballContainer(IOSMetaballBehavior, MDFloatLayout):
             return
 
         center = self._initial_center(self._active_btn)
+
         for mb in self._get_metaball_children():
             mb.center = center

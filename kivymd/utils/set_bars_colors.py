@@ -108,6 +108,7 @@ def set_bars_colors(
                 status_color = get_hex_from_color(status_bar_color)[:7]
             if navigation_bar_color:
                 navigation_color = get_hex_from_color(navigation_bar_color)[:7]
+
             window = activity.getWindow()
 
             if icons_color == "Dark":

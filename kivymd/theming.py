@@ -620,12 +620,14 @@ class ThemeManager(EventDispatcher, DynamicColor):
 
     def _get_disabled_hint_text_color(self, opposite: bool = False) -> list:
         theme_style = self._get_theme_style(opposite)
+
         if theme_style == "Light":
             color = get_color_from_hex("000000")
             color[3] = 0.38
         elif theme_style == "Dark":
             color = get_color_from_hex("FFFFFF")
             color[3] = 0.50
+
         return color
 
     disabled_hint_text_color = AliasProperty(
@@ -862,6 +864,7 @@ class ThemeManager(EventDispatcher, DynamicColor):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
         self._determine_device_orientation(None, Window.size)
         Window.bind(size=self._determine_device_orientation)
 
@@ -887,6 +890,7 @@ class ThemeManager(EventDispatcher, DynamicColor):
                 spec_version="2025",
                 logger=Logger,
             )
+
             if system_scheme:
                 self._set_color_names(system_scheme)
             else:
@@ -941,19 +945,22 @@ class ThemeManager(EventDispatcher, DynamicColor):
         for num, style in enumerate(theme_font_styles):
             if style not in self.font_styles:
                 theme_font_styles.pop(num)
+
         for style in self.font_styles.keys():
             theme_font_styles.append(style)
 
     def color_to_rgba(self, color):
-        # convert any supported color form to normalized RGBA [r, g, b, a].
+        # Convert any supported color form to normalized RGBA [r, g, b, a].
         if isinstance(color, str):
             c = color.strip().lower()
-            # check if in map
+
+            # Check if in map.
             if c in hex_colormap:
                 color = hex_colormap[c]
-            # use Kivy’s parser for hex
+            # Use Kivy’s parser for hex.
             if color.startswith("#"):
                 return list(get_color_from_hex(color))
+
         return color
 
     def _set_application_scheme(
@@ -981,13 +988,16 @@ class ThemeManager(EventDispatcher, DynamicColor):
         for color_name in COLOR_NAMES:
             attr = getattr(MaterialDynamicColors, color_name)
             setattr(self, f"{color_name}Color", rgba(attr.get_rgba(scheme)))
+
         self.disabledTextColor = self._get_disabled_hint_text_color()
+
         if self.on_colors:
             self.on_colors()
 
     def _set_palette_color(self) -> None:
         if not self.primary_palette:
             self.primary_palette = "Blue"
+
         self._set_application_scheme(self.primary_palette)
 
 
@@ -1229,6 +1239,7 @@ class ThemableBehavior(EventDispatcher):
                     "root widget. See "
                     "https://github.com/kivymd/KivyMD/wiki/Modules-Material-App#exceptions"
                 )
+
             self.theme_cls = App.get_running_app().theme_cls
 
         super().__init__(**kwargs)

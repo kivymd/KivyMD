@@ -300,11 +300,13 @@ class MDAnimationTransition(kivy.animation.AnimationTransition):
         if t < 0.4:
             # Normalize t: maps [0, 0.4] to [0, 1].
             t_norm = t / 0.4
+
             # First segment: (0.05, 0) to (0.1333, 0.06).
             return CubicBezier(0.05, 0, 0.133333, 0.06).t(t_norm) * 0.4
         else:
             # Normalize t: maps [0.4, 1.0] to [0, 1].
             t_norm = (t - 0.4) / 0.6
+
             # Second segment: (0.2083, 0.82) to (0.25, 1).
             # We start at 0.4 (the end of the last segment) and move toward 1.0.
             return 0.4 + CubicBezier(0.208333, 0.82, 0.25, 1).t(t_norm) * 0.6

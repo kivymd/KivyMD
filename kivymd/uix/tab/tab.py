@@ -2980,7 +2980,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
         """Event handler fired when a tab is selected."""
 
     def on_touch_down(self, touch):
-        if not self.collide_point(*touch.pos):
+        if self.disabled or not self.collide_point(*touch.pos):
             return super().on_touch_down(touch)
 
         touch.grab(self)
@@ -2992,6 +2992,9 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
         return super().on_touch_down(touch)
 
     def on_touch_move(self, touch):
+        if self.disabled:
+            return super().on_touch_move(touch)
+
         if touch.grab_current == self:
             self._update_drag_position(
                 touch.x if isinstance(self, IOSTabBarHorizontal) else touch.y
@@ -3005,6 +3008,10 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
         if touch.grab_current == self:
             touch.ungrab(self)
             self._is_dragging = False
+
+            if self.disabled:
+                self._animate_indicator(animated=True, expanded=False)
+                return True
 
             items = self.get_tab_items()
 
@@ -3052,7 +3059,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
         self._animating = False
 
     def _on_item_release(self, item, touch):
-        if item is self.current_item:
+        if self.disabled or item is self.current_item:
             return
 
         self.select_tab(item)

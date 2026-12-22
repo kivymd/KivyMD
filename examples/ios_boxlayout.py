@@ -13,6 +13,7 @@ MDScreen:
         padding: dp(48)
 
         MDBoxLayout:
+            id: md_layout
             md_bg_color: self.theme_cls.primaryContainerColor
             radius: dp(56)
             size_hint_y: None
@@ -27,6 +28,7 @@ MDScreen:
                 text_color: self.theme_cls.onPrimaryContainerColor
 
         IOSBoxLayout:
+            id: ios_layout
             bg_color: self.theme_cls.primaryContainerColor
             radius: [dp(56)] * 4
             size_hint_y: None
@@ -51,6 +53,13 @@ MDScreen:
 
 
 class IOSBoxLayoutExampleApp(MDApp, CommonApp):
+    def disabled_widgets(self):
+        md_layout = self.root.ids.md_layout
+        ios_layout = self.root.ids.ios_layout
+
+        md_layout.disabled = not md_layout.disabled
+        ios_layout.disabled = not ios_layout.disabled
+
     def build(self):
         return Builder.load_string(KV)
 

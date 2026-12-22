@@ -376,7 +376,7 @@ class RippleBehavior:
         Start the ripple and sparkle animation when the widget is touched.
         """
 
-        if not self.ripple_effect:
+        if self.disabled or not self.ripple_effect:
             return super().on_touch_down(touch)
 
         if not self.collide_point(*touch.pos):

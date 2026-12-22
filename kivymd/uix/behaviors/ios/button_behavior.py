@@ -237,7 +237,16 @@ class IOSButtonBehavior(ButtonBehavior):
         self._scale_instr.x = value
         self._scale_instr.y = value
 
+    def on_disabled(self, instance, value):
+        if value:
+            Animation.cancel_all(self, "_press_factor", "_scale_factor")
+            self._press_factor = 0.0
+            self._scale_factor = 1.0
+
     def on_touch_down(self, touch):
+        if self.disabled:
+            return super().on_touch_down(touch)
+
         if self.collide_point(*touch.pos):
             self._touch_pos = list(touch.pos)
             self._do_animation_down()
@@ -245,12 +254,18 @@ class IOSButtonBehavior(ButtonBehavior):
         return super().on_touch_down(touch)
 
     def on_touch_move(self, touch):
+        if self.disabled:
+            return super().on_touch_move(touch)
+
         if self.collide_point(*touch.pos):
             self._touch_pos = list(touch.pos)
 
         return super().on_touch_move(touch)
 
     def on_touch_up(self, touch):
+        if self.disabled:
+            return super().on_touch_up(touch)
+
         self._do_animation_up()
 
         return super().on_touch_up(touch)

@@ -2706,7 +2706,7 @@ class IOSTabBarItem(DeclarativeBehavior, ButtonBehavior, BoxLayout):
             active=self._update_colors,
             active_color=self._update_colors,
             inactive_color=self._update_colors,
-            pressed=self._on_state_change,
+            state=self._on_state_change,
         )
 
     def add_widget(self, widget, index=0, canvas=None):

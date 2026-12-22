@@ -2919,8 +2919,14 @@ class IOSTextField(
 
         self._update_all()
 
+    def on_disabled(self, instance, value):
+        if value:
+            self._is_pressed = False
+
+        super().on_disabled(instance, value)
+
     def on_touch_down(self, touch):
-        if not self.collide_point(*touch.pos):
+        if self.disabled or not self.collide_point(*touch.pos):
             return TextInput.on_touch_down(self, touch)
 
         self._is_pressed = True
@@ -2934,6 +2940,11 @@ class IOSTextField(
         return TextInput.on_touch_down(self, touch)
 
     def on_touch_up(self, touch):
+        if self.disabled:
+            self._is_pressed = False
+
+            return TextInput.on_touch_up(self, touch)
+
         if self._is_pressed:
             self._is_pressed = False
             self._do_animation_up()

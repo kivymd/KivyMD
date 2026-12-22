@@ -935,7 +935,7 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
             self.minute = instance.selected_minute
             self.dispatch("on_selector_minute", self.minute)
         else:
-            raise Exception("invalid mode for MDTimePicker: " % mode)
+            raise Exception(f"invalid mode for MDTimePicker: {mode}")
 
         self._set_time_input(self.hour, self.minute)
 

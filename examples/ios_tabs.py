@@ -181,10 +181,14 @@ class HomeScreen(MDScreen):
 
 class Example(MDApp, CommonApp):
     def disabled_widgets(self):
-        self.root.tab_bar_icon_text.disabled = not self.root.tab_bar_icon_text.disabled
+        self.root.tab_bar_icon_text.disabled = (
+            not self.root.tab_bar_icon_text.disabled
+        )
         self.root.tab_bar_icon.disabled = not self.root.tab_bar_icon.disabled
         self.root.tab_bar_text.disabled = not self.root.tab_bar_text.disabled
-        self.root.tab_bar_vertical.disabled = not self.root.tab_bar_vertical.disabled
+        self.root.tab_bar_vertical.disabled = (
+            not self.root.tab_bar_vertical.disabled
+        )
 
     def build(self):
         self.theme_cls.theme_style = "Dark"

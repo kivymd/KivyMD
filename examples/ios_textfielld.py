@@ -13,6 +13,10 @@ from kivymd.uix.textfield import (
 
 
 class TestApp(MDApp, CommonApp):
+    def disabled_widgets(self):
+        field = self.root.get_ids().field
+        field.disabled = not field.disabled
+
     def build(self):
         bg_image = FitImage(source="https://picsum.photos/800/600?random=6")
 
@@ -27,6 +31,7 @@ class TestApp(MDApp, CommonApp):
                     icon="account",
                     on_release=lambda x: print("Tap account"),
                 ),
+                id="field",
                 target_background=bg_image,
                 hint_text="Message",
                 size_hint_x=0.6,

@@ -70,6 +70,8 @@ class MainScreen(MDScreen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 
+        self.content_box = ContentBox()
+
         menu = MDIconButton(
             pos_hint={"top": 0.98},
             x="12dp",
@@ -78,12 +80,16 @@ class MainScreen(MDScreen):
         menu.bind(on_release=lambda x: MDApp.get_running_app().open_menu(menu))
 
         self.widgets = [
-            ContentBox(),
+            self.content_box,
             menu,
         ]
 
 
 class TimePickerApp(MDApp, CommonApp):
+    def disabled_widgets(self):
+        for picker in self.root.content_box.widgets:
+            picker.disabled = not picker.disabled
+
     def build(self):
         return MainScreen(
             md_bg_color=self.theme_cls.backgroundColor,

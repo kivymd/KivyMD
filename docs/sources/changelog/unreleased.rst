@@ -7,7 +7,7 @@ Unreleased
 
        pip install https://github.com/kivymd/KivyMD/archive/master.zip
 
-### Issues closed
+**Issues closed**
 
 - [`#1891`](https://github.com/kivymd/KivyMD/issues/1891) — `fix(behaviors): resolve magic behavior effects on touch and MDIconButton`
 - [`#1917`](https://github.com/kivymd/KivyMD/issues/1917) — `factory_registers.py` misses several iOS widgets (`IOSMetaballContainer`, `IOSTabBar*`, `IOSWheelPicker*`)
@@ -27,7 +27,7 @@ Unreleased
 - [`#1852`](https://github.com/kivymd/KivyMD/issues/1852) — `MDTextField` breaks `MDTextFieldHintText` and `MDTextFieldHelperText` if `on_focus` is added to its class
 - [`#1848`](https://github.com/kivymd/KivyMD/issues/1848) — `MDFabBottomAppBarButton` does not appear correctly in Declarative Python Style
 
-### New features
+**New features**
 
 - [`PR #1893`](https://github.com/kivymd/KivyMD/pull/1893) — Integrate `MaterialShape` support to `FitImage` widget
 - [`#1871`](https://github.com/kivymd/KivyMD/issues/1871) — Autodetect dark/light mode in Android and switch theme accordingly

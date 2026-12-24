@@ -82,6 +82,7 @@ Example
 __all__ = ("FitImage",)
 
 from kivy.properties import OptionProperty
+from kivy.resources import resource_find
 from kivy.uix.image import AsyncImage
 from materialshapes.kivy_widget import MaterialShape
 
@@ -114,6 +115,7 @@ class FitImage(DeclarativeBehavior, StencilBehavior, MaterialShape, AsyncImage):
 
     shape = OptionProperty(
         None,
+        allownone=True,
         options=[
             "circle",
             "square",
@@ -379,7 +381,19 @@ class FitImage(DeclarativeBehavior, StencilBehavior, MaterialShape, AsyncImage):
         """Fired when the :attr:`source` value changes."""
 
         # Redirecting the path from `source` directly to `MaterialShape.image`.
-        self.image = value
+        # Unlike AsyncImage, it doesn't search the Kivy resource paths.
+        self.image = resource_find(value) or value
+
+    def on_shape(self, instance, value):
+        """Fired when the :attr:`shape` value changes."""
+
+        if not value:
+            self._load_source()
+        elif self._coreimage:
+            # `source` was set before `shape`, so AsyncImage has started to
+            # load the image in the background. When it is loaded, it would
+            # replace the texture with the shape.
+            self._clear_core_image()
 
     def update_texture(self, *args):
         """

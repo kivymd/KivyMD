@@ -238,28 +238,34 @@ class CellHeader(BoxLayout, HoverBehavior):
     and defaults to `None`.
     """
 
+    table_header = ObjectProperty()
+    """
+    :class:`~TableHeader` class.
+
+    .. versionadded:: 2.0.0
+
+    :attr:`table_header` is an :class:`~kivy.properties.ObjectProperty`
+    and defaults to `None`.
+    """
+
     is_sorted = BooleanProperty(False)
     sorted_order = StringProperty()
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(**kwargs)
+    def add_sort_button(self) -> None:
+        """Adds the button that sorts the table by this column."""
 
-        if self.sort_action:
-            box = self.ids.box
-            ib = SortButton()
-            ib.bind(on_release=self._sort_release)
+        ib = SortButton()
+        ib.bind(on_release=self._sort_release)
 
-            if self.is_sorted:
-                ib.icon = (
-                    "arrow-down" if self.sorted_order == "ASC" else "arrow-up"
-                )
-                ib.size = [dp(24), dp(24)]
-                ib.opacity = 1
-            else:
-                self.bind(on_enter=self.set_sort_btn)
-                self.bind(on_leave=self.set_sort_btn)
+        if self.is_sorted:
+            ib.icon = "arrow-down" if self.sorted_order == "ASC" else "arrow-up"
+            ib.size = [dp(24), dp(24)]
+            ib.opacity = 1
+        else:
+            self.bind(on_enter=self.set_sort_btn)
+            self.bind(on_leave=self.set_sort_btn)
 
-            box.add_widget(ib, index=1)
+        self.ids.box.add_widget(ib, index=1)
 
     def restore_checks(self, indices: dict) -> None:
         curr_checks = self.table_data.current_selection_check
@@ -290,18 +296,7 @@ class CellHeader(BoxLayout, HoverBehavior):
     def _sort_release(self, inst):
         inst.icon = "arrow-down" if inst.icon == "arrow-up" else "arrow-up"
 
-        if not self.parent.parent._col_with_sort:
-            c = self.parent.children
-            col_with_sort = [
-                each
-                for each in c
-                if each.ids.get("box", None) and len(each.ids.box.children) == 2
-            ]
-            self.parent.parent._col_with_sort = col_with_sort
-        else:
-            col_with_sort = self.parent.parent._col_with_sort
-
-        for each in col_with_sort:
+        for each in self.table_header._col_with_sort:
             if each == self:
                 self.unbind(on_enter=self.set_sort_btn)
                 self.unbind(on_leave=self.set_sort_btn)
@@ -314,8 +309,7 @@ class CellHeader(BoxLayout, HoverBehavior):
 
         if self.sort_action:
             if not self.table_data:
-                th = self.parent.parent
-                self.table_data = th.table_data
+                self.table_data = self.table_header.table_data
 
             indices, sorted_data = self.sort_action(self.table_data.row_data)
 
@@ -400,7 +394,7 @@ class TableHeader(ThemableBehavior, ScrollView):
     and defaults to `None`.
     """
 
-    _col_with_sort = []  # store cols which contain sort functions
+    _col_with_sort = ListProperty()  # store cols which contain sort functions
     _col_headings = ListProperty()  # column names list
 
     def __init__(self, **kwargs):
@@ -409,44 +403,35 @@ class TableHeader(ThemableBehavior, ScrollView):
         for i, col_heading in enumerate(self.column_data):
             self.cols_minimum[i] = col_heading[1] * 5
             self._col_headings.append(col_heading[0])
+            cell_params = {
+                "text": col_heading[0],
+                "sort_action": col_heading[2] if len(col_heading) > 2 else None,
+                "tooltip": col_heading[3] if len(col_heading) == 4 else "",
+                "width": self.cols_minimum[i],
+                "table_data": self.table_data,
+                "table_header": self,
+                "is_sorted": col_heading[0] == self.sorted_on,
+                "sorted_order": self.sorted_order,
+            }
+
             if i:
-                self.ids.header.add_widget(
-                    (
-                        CellHeaderTooltip(
-                            text=col_heading[0],
-                            sort_action=col_heading[2],
-                            tooltip=col_heading[3],
-                            width=self.cols_minimum[i],
-                            table_data=self.table_data,
-                            is_sorted=(col_heading[0] == self.sorted_on),
-                            sorted_order=self.sorted_order,
-                        )
-                        if len(col_heading) == 4
-                        else (
-                            CellHeader(
-                                text=col_heading[0],
-                                sort_action=col_heading[2],
-                                width=self.cols_minimum[i],
-                                table_data=self.table_data,
-                            )
-                            if len(col_heading) == 3
-                            else CellHeader(
-                                text=col_heading[0],
-                                sort_action=None,
-                                width=self.cols_minimum[i],
-                                table_data=self.table_data,
-                            )
-                        )
-                    )
+                cell = (
+                    CellHeaderTooltip(**cell_params)
+                    if len(col_heading) == 4
+                    else CellHeader(**cell_params)
                 )
+                self.ids.header.add_widget(cell)
             else:
-                # Sets the text in the first cell.
-                self.ids.first_cell.text = col_heading[0]
-                self.ids.first_cell.tooltip = (
-                    col_heading[3] if len(col_heading) == 4 else ""
-                )
-                self.ids.first_cell.ids.separator.height = 0
-                self.ids.first_cell.width = self.cols_minimum[i]
+                # The first cell is next to the checkbox of the header.
+                cell = self.ids.first_cell
+                cell.ids.separator.height = 0
+
+                for name, value in cell_params.items():
+                    setattr(cell, name, value)
+
+            if cell.sort_action:
+                cell.add_sort_button()
+                self._col_with_sort.append(cell)
 
     def on_table_data(self, instance_table_header, instance_table_data) -> None:
         """Sets the checkbox in the first cell."""

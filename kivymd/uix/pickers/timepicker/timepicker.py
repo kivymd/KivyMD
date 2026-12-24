@@ -679,7 +679,6 @@ __all__ = (
 import datetime
 import os
 import re
-import time
 from typing import List
 
 from kivy.animation import Animation
@@ -896,8 +895,6 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
         hour = time_obj.hour
         minute = time_obj.minute
 
-        self._set_time_input(hour, minute)
-
         if hour < 12:
             mode = "am"
         else:
@@ -910,6 +907,7 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
 
         hour = str(hour)
         minute = str(minute)
+        self._set_time_input(hour, minute)
         self._set_dial_time(hour, minute)
         self._set_am_pm(mode)
         self._set_current_time()
@@ -1023,19 +1021,18 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
 
     def _get_data(self):
         try:
-            if time.strftime("%p"):
-                result = datetime.datetime.strptime(
-                    f"{int(self.hour):02d}:{int(self.minute):02d} {self.am_pm}",
-                    "%I:%M %p",
-                ).time()
-            else:
-                result = datetime.datetime.strptime(
-                    f"{int(self.hour):02d}:{int(self.minute):02d}",
-                    "%I:%M",
-                ).time()
-            return result
+            # `%p` is not used because the names for AM/PM depend on the locale.
+            result = datetime.datetime.strptime(
+                f"{int(self.hour):02d}:{int(self.minute):02d}",
+                "%I:%M",
+            ).time()
         except ValueError:
             return None  # hour is zero
+
+        if self.am_pm == "pm":
+            result = result.replace(hour=result.hour + 12)
+
+        return result
 
     def _set_current_time(self, *args):
         self.time = self._get_data()

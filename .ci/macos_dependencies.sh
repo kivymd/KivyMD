@@ -2,6 +2,7 @@
 
 # Environment variables
 echo "KIVY_GL_BACKEND=mock" >> $GITHUB_ENV
+echo "SDL_AUDIODRIVER=dummy" >> $GITHUB_ENV
 echo "CC=clang" >> $GITHUB_ENV
 echo "CXX=clang" >> $GITHUB_ENV
 echo "FFLAGS=-ff2c" >> $GITHUB_ENV
@@ -75,6 +76,6 @@ python -m pip install --upgrade pip setuptools wheel
 python -m pip install --upgrade \
   cython \
   pytest pytest-cov pytest_asyncio pytest-timeout coveralls \
-  pillow docutils pygments pyinstaller[hook_testing] \
+  pillow ffpyplayer docutils pygments pyinstaller[hook_testing] \
   sphinx sphinxcontrib-blockdiag sphinxcontrib-seqdiag sphinxcontrib-actdiag sphinxcontrib-nwdiag
 python -m pip install --upgrade kivy==$KIVY_VERSION

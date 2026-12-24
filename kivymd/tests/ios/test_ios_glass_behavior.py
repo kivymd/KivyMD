@@ -6,6 +6,7 @@ from FitImage and applies a translucent glass color.
 import math
 
 from kivy.clock import Clock
+from kivy.graphics.cgl import cgl_get_backend_name
 from kivy.lang import Builder
 from kivy.uix.boxlayout import BoxLayout
 
@@ -72,10 +73,13 @@ class TestIOSGlassBehaviorTexture(MDApp):
             assert glass_color[3] < 1.0, "Glass color is not translucent"
 
             # Verify the FBO actually captured non-empty pixels from FitImage.
-            pixels = bytes(glass._fbo.texture.pixels)
-            assert any(
-                pixels
-            ), "FBO texture is empty; background from FitImage was not captured"
+            # The mock backend (used in CI on macOS) does not draw anything.
+            if cgl_get_backend_name() != "mock":
+                pixels = bytes(glass._fbo.texture.pixels)
+                assert any(pixels), (
+                    "FBO texture is empty; "
+                    "background from FitImage was not captured"
+                )
 
             # Verify target_background points to FitImage.
             assert (

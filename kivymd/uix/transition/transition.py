@@ -38,7 +38,18 @@ __all__ = (
 
 from kivy import Logger
 from kivy.animation import Animation, AnimationTransition
-from kivy.graphics import PopMatrix, PushMatrix, Scale
+from kivy.clock import Clock
+from kivy.graphics import (
+    ClearBuffers,
+    ClearColor,
+    Color,
+    Fbo,
+    PopMatrix,
+    PushMatrix,
+    Rectangle,
+    Scale,
+    Translate,
+)
 from kivy.metrics import dp
 from kivy.properties import (
     BooleanProperty,
@@ -387,8 +398,118 @@ class MDSharedAxisTransition(MDTransitionBase):
     defaults to `False`.
     """
 
-    _s_map = {}  # scale instruction map
+    _scale_in = None
+    _scale_out = None
+    _color_in = None
+    _color_out = None
+    _z_instructions = ()
+    _z_fbos = ()
+    _z_snapshot_event = None
+    _last_progress = 0
     _slide_diff = 0
+
+    def _force_layout(self, widget) -> None:
+        if hasattr(widget, "do_layout"):
+            widget.do_layout()
+        for child in widget.children:
+            self._force_layout(child)
+
+    def _snapshot_screen(self, screen):
+        width, height = int(screen.width), int(screen.height)
+        if width <= 0 or height <= 0:
+            return None, None
+
+        canvas_parent_index = -1
+        if screen.parent is not None:
+            canvas_parent_index = screen.parent.canvas.indexof(screen.canvas)
+            if canvas_parent_index > -1:
+                screen.parent.canvas.remove(screen.canvas)
+
+        fbo = Fbo(size=(width, height), with_stencilbuffer=True)
+        with fbo:
+            ClearColor(0, 0, 0, 0)
+            ClearBuffers(clear_color=True, clear_stencil=True, clear_depth=True)
+        with fbo.before:
+            PushMatrix()
+            Translate(-screen.x, -screen.y, 0)
+        fbo.add(screen.canvas)
+        with fbo.after:
+            PopMatrix()
+        fbo.draw()
+        texture = fbo.texture
+        fbo.remove(screen.canvas)
+
+        if screen.parent is not None and canvas_parent_index > -1:
+            screen.parent.canvas.insert(canvas_parent_index, screen.canvas)
+
+        return fbo, texture
+
+    def _cleanup_z_transition(self) -> None:
+        if self._z_snapshot_event is not None:
+            self._z_snapshot_event.cancel()
+            self._z_snapshot_event = None
+        if self.manager is not None:
+            for instruction in self._z_instructions:
+                if instruction in self.manager.canvas.after.children:
+                    self.manager.canvas.after.remove(instruction)
+        self._z_instructions = ()
+        self._z_fbos = ()
+        self._scale_in = None
+        self._scale_out = None
+        self._color_in = None
+        self._color_out = None
+
+    def _begin_z_snapshots(self, dt=0) -> None:
+        self._z_snapshot_event = None
+        if not self.is_active or self.manager is None:
+            return
+
+        manager = self.manager
+        self.screen_out.opacity = 1
+        self.screen_in.opacity = 1
+        self._force_layout(self.screen_out)
+        self._force_layout(self.screen_in)
+
+        fbo_out, tex_out = self._snapshot_screen(self.screen_out)
+        fbo_in, tex_in = self._snapshot_screen(self.screen_in)
+        if tex_out is not None and tex_in is not None:
+            self.screen_out.opacity = 0
+            self.screen_in.opacity = 0
+
+            origin = [manager.center_x, manager.center_y]
+            push_out = PushMatrix()
+            self._scale_out = Scale(origin=origin)
+            self._color_out = Color(1, 1, 1, 1)
+            rect_out = Rectangle(
+                texture=tex_out, pos=manager.pos, size=manager.size
+            )
+            pop_out = PopMatrix()
+
+            push_in = PushMatrix()
+            self._scale_in = Scale(origin=origin)
+            self._color_in = Color(1, 1, 1, 0)
+            rect_in = Rectangle(
+                texture=tex_in, pos=manager.pos, size=manager.size
+            )
+            pop_in = PopMatrix()
+
+            instructions = (
+                push_out,
+                self._scale_out,
+                self._color_out,
+                rect_out,
+                pop_out,
+                push_in,
+                self._scale_in,
+                self._color_in,
+                rect_in,
+                pop_in,
+            )
+            for instruction in instructions:
+                manager.canvas.after.add(instruction)
+            self._z_instructions = instructions
+            self._z_fbos = (fbo_out, fbo_in)
+            self.on_progress(self._last_progress)
 
     def start(self, manager):
         # Transition internal working (for developer only):
@@ -399,48 +520,44 @@ class MDSharedAxisTransition(MDTransitionBase):
         #    First half: screen_out opacity 1 ->  0, pos_y: 0 -> - slide distance
         #    Second half: screen_in opacity 0 -> 1, pos_y: slide distance -> 0
         # z:
-        #   First half: screen_out opacity 1 -> 0, scale: 1 -> relative subtracted area
-        #   Second half: screen_in opacity 0 -> 1, scale: relative subtracted area -> 1
+        #   First half: screen_out snapshot opacity 1 -> 0, scale: 1 -> relative subtracted area
+        #   Second half: screen_in snapshot opacity 0 -> 1, scale: relative subtracted area -> 1
 
-        # Save hash of the objects
-        self.ih = hash(self.screen_in)
-        self.oh = hash(self.screen_out)
+        self._cleanup_z_transition()
+        self._last_progress = 0
 
         # Init pos
         self.screen_in.pos = manager.pos
         self.screen_out.pos = manager.pos
 
         if self.transition_axis == "z":
-            if self.ih not in self._s_map.keys():
-                # Save scale instructions.
-                with self.screen_in.canvas.before:
-                    PushMatrix()
-                    self._s_map[self.ih] = Scale()
-                with self.screen_in.canvas.after:
-                    PopMatrix()
-                with self.screen_out.canvas.before:
-                    PushMatrix()
-                    self._s_map[self.oh] = Scale()
-                with self.screen_out.canvas.after:
-                    PopMatrix()
+            self.screen_in.size = manager.size
+            self.screen_out.size = manager.size
+            super().start(manager)
 
-            self._s_map[self.oh].origin = [
-                (manager.pos[0] + manager.width) / 2,
-                (manager.pos[1] + manager.height) / 2,
-            ]
-            self._s_map[self.ih].origin = self._s_map[self.oh].origin
             # Relative subtracted area.
-            self._slide_diff = (manager.width - self.slide_distance) * (
-                manager.height - self.slide_distance
-            ) / (manager.width * manager.height) - 1
+            if manager.width and manager.height:
+                self._slide_diff = (manager.width - self.slide_distance) * (
+                    manager.height - self.slide_distance
+                ) / (manager.width * manager.height) - 1
+            else:
+                self._slide_diff = 0
+
+            # Hide screen_in until its scheduled layout/sizing settles on the
+            # next Clock tick, then capture both snapshots.
+            self.screen_in.opacity = 0
+            self._z_snapshot_event = Clock.schedule_once(
+                self._begin_z_snapshots, 0
+            )
         elif self.transition_axis in ["x", "y"]:
             # Slide distance with opposite logic.
             self._slide_diff = (
                 (1 if self.opposite else -1) * self.slide_distance * 2
             )
-        super().start(manager)
+            super().start(manager)
 
     def on_progress(self, progress):
+        self._last_progress = progress
         # This code could be simplyfied with setattr, but it's slow
         progress = getattr(MDAnimationTransition, self.switch_animation)(
             progress
@@ -451,49 +568,56 @@ class MDSharedAxisTransition(MDTransitionBase):
         if progress <= 0.5:
             # Screen out animation.
             if self.transition_axis == "z":
-                self._s_map[self.oh].xyz = (
-                    *[1 + self._slide_diff * progress_d] * 2,
-                    1,
-                )
+                if self._scale_out is not None:
+                    self._scale_out.xyz = (
+                        *[1 + self._slide_diff * progress_d] * 2,
+                        1,
+                    )
+                    self._color_out.a = 1 - progress_d
+                    self._color_in.a = 0
             elif self.transition_axis == "x":
                 self.screen_out.pos = [
                     self.manager.pos[0] + self._slide_diff * progress,
                     self.manager.pos[1],
                 ]
+                self.screen_out.opacity = 1 - progress_d
+                self.screen_in.opacity = 0
             else:
                 self.screen_out.pos = [
                     self.manager.pos[0],
                     self.manager.pos[1] - self._slide_diff * progress,
                 ]
-            self.screen_out.opacity = 1 - progress_d
-            self.screen_in.opacity = 0
+                self.screen_out.opacity = 1 - progress_d
+                self.screen_in.opacity = 0
         # Second half.
         else:
             if self.transition_axis == "z":
-                self._s_map[self.ih].xyz = (
-                    *[1 - self._slide_diff * progress_i * 2] * 2,
-                    1,
-                )
+                if self._scale_in is not None:
+                    self._scale_in.xyz = (
+                        *[1 - self._slide_diff * progress_i * 2] * 2,
+                        1,
+                    )
+                    self._color_in.a = progress_d - 1
+                    self._color_out.a = 0
             elif self.transition_axis == "x":
                 self.screen_in.pos = [
                     self.manager.pos[0] + self._slide_diff * progress_i,
                     self.manager.pos[1],
                 ]
+                self.screen_in.opacity = progress_d - 1
+                self.screen_out.opacity = 0
             else:
                 self.screen_in.pos = [
                     self.manager.pos[0],
                     self.manager.pos[1] - self._slide_diff * progress_i,
                 ]
-            self.screen_in.opacity = progress_d - 1
-            self.screen_out.opacity = 0
+                self.screen_in.opacity = progress_d - 1
+                self.screen_out.opacity = 0
 
     def on_complete(self):
         self.screen_in.pos = self.manager.pos
         self.screen_out.pos = self.manager.pos
         self.screen_out.opacity = 1
         self.screen_in.opacity = 1
-        if self.oh in self._s_map.keys():
-            self._s_map[self.oh].xyz = (1, 1, 1)
-        if self.ih in self._s_map.keys():
-            self._s_map[self.ih].xyz = (1, 1, 1)
+        self._cleanup_z_transition()
         super().on_complete()

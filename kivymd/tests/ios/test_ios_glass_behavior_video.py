@@ -5,7 +5,11 @@ updates its FBO texture, and toggles video playback state and icon on release.
 
 from pathlib import Path
 
+import pytest
 from kivy.clock import Clock
+from kivy.core.video import Video as VideoProvider
+from kivy.core.video.video_null import VideoNull
+from kivy.graphics.cgl import cgl_get_backend_name
 from kivy.metrics import dp, sp
 from kivy.uix.video import Video
 
@@ -99,10 +103,12 @@ class TestIOSButtonVideoBackground(MDApp):
             ), "_glass_rect texture does not match FBO texture"
 
             # Verify the FBO actually captured non-empty video frame pixels.
-            pixels = bytes(button._fbo.texture.pixels)
-            assert any(
-                pixels
-            ), "FBO texture is empty; frame from Video was not captured"
+            # The mock backend (used in CI on macOS) does not draw anything.
+            if cgl_get_backend_name() != "mock":
+                pixels = bytes(button._fbo.texture.pixels)
+                assert any(
+                    pixels
+                ), "FBO texture is empty; frame from Video was not captured"
 
             # Verify initial state before release.
             assert (
@@ -135,4 +141,7 @@ class TestIOSButtonVideoBackground(MDApp):
 
 
 if __name__ == "__main__":
+    if VideoProvider is VideoNull:
+        pytest.skip("Kivy found no video provider, for example `ffpyplayer`")
+
     TestIOSButtonVideoBackground().run()

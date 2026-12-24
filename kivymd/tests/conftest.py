@@ -49,12 +49,24 @@ class KivyMDTestItem(pytest.Item):
 
         Runs the test file with `__main__` as the execution context,
         allowing Kivy applications to initialize and run normally.
+
+        If the script fails or times out while its application is still
+        running, the application is stopped here. Otherwise, `app` in the KV
+        rules of the next tests would keep pointing to it.
         """
 
-        runpy.run_path(
-            str(self.path),
-            run_name="__main__",
-        )
+        try:
+            runpy.run_path(
+                str(self.path),
+                run_name="__main__",
+            )
+        finally:
+            from kivy.app import App
+
+            app = App.get_running_app()
+
+            if app is not None:
+                app.stop()
 
 
 def pytest_collect_file(parent, file_path):

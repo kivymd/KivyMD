@@ -2,6 +2,7 @@
 
 # Environment variables
 echo "DISPLAY=:99.0" >> $GITHUB_ENV
+echo "SDL_AUDIODRIVER=dummy" >> $GITHUB_ENV
 
 # System dependencies
 sudo apt-get update
@@ -20,7 +21,7 @@ python -m pip install --upgrade pip setuptools wheel
 python -m pip install --upgrade \
   cython \
   pytest pytest-cov pytest_asyncio pytest-timeout coveralls \
-  pillow docutils pygments pyinstaller[hook_testing] \
+  pillow ffpyplayer docutils pygments pyinstaller[hook_testing] \
   sphinx sphinxcontrib-blockdiag sphinxcontrib-seqdiag sphinxcontrib-actdiag sphinxcontrib-nwdiag
 python -m pip install --upgrade kivy==$KIVY_VERSION
 

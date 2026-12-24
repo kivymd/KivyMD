@@ -38,8 +38,8 @@
         source: root.path
         on_release:
             root.events_callback( \
-            os.path.join(root.path if root.type != "folder" \
-            else root.realpath, root.name), root)
+            root.path if root.type != "folder" \
+            else os.path.join(root.realpath, root.name), root)
 
     MDLabel:
         text: root.name

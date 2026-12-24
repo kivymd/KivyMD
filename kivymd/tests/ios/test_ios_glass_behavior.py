@@ -66,16 +66,16 @@ class TestIOSGlassBehaviorTexture(MDApp):
 
             # Verify the glass tint color is translucent.
             glass_color = glass._glass_rc["u_glass_color"]
-            assert math.isclose(glass_color[3], 0.18, abs_tol=1e-4), (
-                f"Expected glass alpha to be 0.18, got {glass_color[3]}"
-            )
+            assert math.isclose(
+                glass_color[3], 0.18, abs_tol=1e-4
+            ), f"Expected glass alpha to be 0.18, got {glass_color[3]}"
             assert glass_color[3] < 1.0, "Glass color is not translucent"
 
             # Verify the FBO actually captured non-empty pixels from FitImage.
             pixels = bytes(glass._fbo.texture.pixels)
-            assert any(pixels), (
-                "FBO texture is empty; background from FitImage was not captured"
-            )
+            assert any(
+                pixels
+            ), "FBO texture is empty; background from FitImage was not captured"
 
             # Verify target_background points to FitImage.
             assert (

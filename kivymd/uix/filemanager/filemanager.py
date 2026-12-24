@@ -652,7 +652,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                         {
                             "viewclass": "MDFileManagerItemPreview",
                             "path": os.path.join(path, name_file),
-                            "name": name_file,
+                            "name": os.path.split(name_file)[1],
                             "type": "files",
                             "events_callback": self.select_dir_or_file,
                             "height": dp(150),
@@ -737,21 +737,16 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
 
                 else:
                     if self.search == "all" or self.search == "files":
-                        if len(self.ext) != 0:
-                            try:
-                                files.append(
-                                    os.path.join(self.current_path, content)
-                                )
-                            except IndexError:
-                                pass
+                        if (not self.show_hidden_files) and (
+                            content.startswith(".")
+                        ):
+                            continue
+                        elif len(self.ext) != 0:
+                            files.append(
+                                os.path.join(self.current_path, content)
+                            )
                         else:
-                            if (
-                                not self.show_hidden_files
-                                and content.startswith(".")
-                            ):
-                                continue
-                            else:
-                                files.append(content)
+                            files.append(content)
 
             return dirs, files
 
@@ -901,18 +896,21 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
             files.sort(key=str.casefold)
             return files
 
+        def sort_by_value(files, get_value):
+            def key(name):
+                try:
+                    return get_value(os.path.join(self.current_path, name))
+                except OSError:
+                    return 0  # broken link or no access
+
+            return sorted(sort_by_name(files), key=key, reverse=True)
+
         if self.sort_by == "name":
             sorted_files = sort_by_name(files)
         elif self.sort_by == "date":
-            _files = sort_by_name(files)
-            _sorted_files = [os.path.join(self.current_path, f) for f in _files]
-            _sorted_files.sort(key=os.path.getmtime, reverse=True)
-            sorted_files = [os.path.basename(f) for f in _sorted_files]
+            sorted_files = sort_by_value(files, os.path.getmtime)
         elif self.sort_by == "size":
-            _files = sort_by_name(files)
-            _sorted_files = [os.path.join(self.current_path, f) for f in _files]
-            _sorted_files.sort(key=os.path.getsize, reverse=True)
-            sorted_files = [os.path.basename(f) for f in _sorted_files]
+            sorted_files = sort_by_value(files, os.path.getsize)
         elif self.sort_by == "type":
             _files = sort_by_name(files)
             sorted_files = sorted(

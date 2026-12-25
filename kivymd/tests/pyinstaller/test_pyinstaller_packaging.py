@@ -6,18 +6,47 @@ PyInstaller must package KivyMD apps correctly.
 """
 
 import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
-from PyInstaller import __main__ as pyi_main
+
+def package_and_run(path, source) -> None:
+    """
+    Package the app and run it.
+
+    PyInstaller runs in a new process, as it does for users. KivyMD may be
+    imported in this one already, and that hides missing modules.
+    """
+
+    app_name = "userapp"
+    distpath = path / "dist"
+    app = path / (app_name + ".py")
+    app.write_text(source)
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "PyInstaller",
+            "--workpath",
+            str(path / "build"),
+            "--distpath",
+            str(distpath),
+            "--specpath",
+            str(path),
+            str(app),
+        ],
+        check=True,
+    )
+    subprocess.run([str(distpath / app_name / app_name)], check=True)
 
 
 def test_datas(tmp_path) -> None:
-    """Test fonts and images."""
+    """Test fonts, images and shaders."""
 
-    app_name = "userapp"
-    workpath = tmp_path / "build"
-    distpath = tmp_path / "dist"
-    app = tmp_path / (app_name + ".py")
-    app.write_text("""
+    package_and_run(
+        tmp_path,
+        """
 import os
 
 from kivy.core.text import LabelBase
@@ -37,48 +66,33 @@ print(images)
 assert "logo" in images
 assert "folder.png" in images
 assert "transparent.png" in images
-""")
-    pyi_main.run(
-        [
-            "--workpath",
-            str(workpath),
-            "--distpath",
-            str(distpath),
-            "--specpath",
-            str(tmp_path),
-            str(app),
-        ]
+
+shaders = os.listdir(os.path.join(kivymd.glsl_path, "ripple"))
+print(shaders)
+assert "ripple.glsl" in shaders
+""",
     )
-    subprocess.run([str(distpath / app_name / app_name)], check=True)
 
 
 def test_widgets(tmp_path) -> None:
     """Test that all widgets are accesible."""
 
-    app_name = "userapp"
-    workpath = tmp_path / "build"
-    distpath = tmp_path / "dist"
-    app = tmp_path / (app_name + ".py")
-    app.write_text("""
-import os
+    package_and_run(
+        tmp_path,
+        """
+from kivy.factory import Factory
 
 import kivymd  # NOQA
-__import__("kivymd.uix.label")
-__import__("kivymd.uix.button")
-__import__("kivymd.uix.list")
-__import__("kivymd.uix.navigationdrawer")
 
-print(os.listdir(os.path.dirname(kivymd.uix.__path__[0])))
-""")
-    pyi_main.run(
-        [
-            "--workpath",
-            str(workpath),
-            "--distpath",
-            str(distpath),
-            "--specpath",
-            str(tmp_path),
-            str(app),
-        ]
+for name, widget in list(Factory.classes.items()):
+    if widget["module"] and widget["module"].startswith("kivymd."):
+        print(name)
+        getattr(Factory, name)
+""",
     )
-    subprocess.run([str(distpath / app_name / app_name)], check=True)
+
+
+if __name__ == "__main__":
+    for test in (test_datas, test_widgets):
+        with tempfile.TemporaryDirectory() as directory:
+            test(Path(directory))

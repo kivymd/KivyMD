@@ -2,17 +2,33 @@
 PyInstaller hook for KivyMD
 ===========================
 
-Adds fonts, images and KV files to package.
+Adds fonts, images, shaders and KV files to package.
 
-All modules from uix directory are added by Kivy hook.
+Also adds the modules that are only named in KV files, because PyInstaller
+does not find them: the modules of all registered widgets and the icons.
 """
 
 import os
 from pathlib import Path
 
+from kivy.tools.packaging.pyinstaller_hooks import get_factory_modules
+
 import kivymd
 
+hiddenimports = sorted(
+    {"kivymd.icon_definitions"}.union(
+        module
+        for module in get_factory_modules()
+        if module.startswith("kivymd.")
+    )
+)
+
 datas = [
+    # Add `.glsl` files from the `kivymd/data/glsl` directory.
+    (
+        kivymd.glsl_path,
+        str(Path("kivymd").joinpath("data", "glsl")),
+    ),
     # Add `.ttf` files from the `kivymd/fonts` directory.
     (
         kivymd.fonts_path,

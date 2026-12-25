@@ -701,14 +701,22 @@ class M3CommonRipple(CommonRipple):
 
     _progress = NumericProperty(0.0)
     _anim_state = "off"  # off, hold, start, stop
+    _phase = 0.0
+
+    ripple_pos = (0, 0)
+    fbo = None
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
-        self.init_fbos()
+
+        # Each FBO has its own shader program, and most widgets are never
+        # touched, so they get their FBO when the ripple starts. Only the first
+        # widget creates it here. This compiles the shader, and the first
+        # touch doesn't have to wait for it.
+        if RIPPLE_FS_STRING is None:
+            self.init_fbos()
 
     def init_fbos(self):
-        self._phase = 0.0
-        self.ripple_pos = (0, 0)
         # TODO: Remove group also deallocates it from mem?
         # Give the shader to Fbo() at creation. Assigning fbo.shader.fs after
         # the Fbo exists crashes on Adreno 620/619 (#1900); same fix as
@@ -762,6 +770,9 @@ class M3CommonRipple(CommonRipple):
     def _call_ripple_animation_methods(self, dt):
         if not self.ripple_effect:
             return
+
+        if self.fbo is None:
+            self.init_fbos()
 
         self._set_ripple_color()
 

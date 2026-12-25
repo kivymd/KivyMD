@@ -53,7 +53,7 @@ pip install kivymd==2.0.0
 - [Python 3.7+](https://www.python.org/)
 - [Pillow](https://github.com/python-pillow/Pillow/)
 - [MaterialColor](https://github.com/T-Dynamos/materialyoucolor-python) >= 3.0.3
-- [MaterialShapes](https://github.com/T-Dynamos/materialshapes-python) >= 1.0 (draws faster with `pycairo`)
+- [MaterialShapes](https://github.com/T-Dynamos/materialshapes-python) >= 1.1 (draws faster with `pycairo`)
 - [asynckivy](https://github.com/asyncgui/asynckivy)
 
 ### How to install

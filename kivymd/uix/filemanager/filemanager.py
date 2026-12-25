@@ -556,10 +556,12 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         Clock.schedule_once(self._create_selection_button)
 
         if self.preview:
             self.ext = [".png", ".jpg", ".jpeg"]
+
         self.disks = []
 
     def show_disks(self) -> None:
@@ -593,6 +595,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
 
         for disk in self.disks:
             access_string = self.get_access_string(disk)
+
             if "r" not in access_string:
                 icon = "harddisk-remove"
             else:
@@ -608,6 +611,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                     "_selected": False,
                 }
             )
+
         self.ids.rv.data = manager_list
         self._show()
 
@@ -643,6 +647,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                         "_selected": False,
                     }
                 )
+
             for name_file in self.__sort_files(files):
                 if (
                     os.path.splitext(os.path.join(path, name_file))[1]
@@ -663,6 +668,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
             for name in self.__sort_files(dirs):
                 _path = os.path.join(path, name)
                 access_string = self.get_access_string(_path)
+
                 if "r" not in access_string:
                     icon = "folder-lock"
                 else:
@@ -683,6 +689,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                         "_selected": False,
                     }
                 )
+
             for name in self.__sort_files(files):
                 if self.ext and os.path.splitext(name)[1] not in self.ext:
                     continue
@@ -708,12 +715,15 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
 
     def get_access_string(self, path: str) -> str:
         access_string = ""
+
         if self.use_access:
             access_data = {"r": os.R_OK, "w": os.W_OK, "x": os.X_OK}
+
             for access in access_data.keys():
                 access_string += (
                     access if os.access(path, access_data[access]) else "-"
                 )
+
         return access_string
 
     def get_content(
@@ -734,7 +744,6 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                             continue
                         else:
                             dirs.append(content)
-
                 else:
                     if self.search == "all" or self.search == "files":
                         if (not self.show_hidden_files) and (
@@ -749,7 +758,6 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                             files.append(content)
 
             return dirs, files
-
         except OSError:
             return None, None
 
@@ -781,7 +789,6 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
                 return
             else:
                 self.select_path(os.path.join(self.current_path, path))
-
         else:
             self.current_path = path
             self.show(path)
@@ -894,6 +901,7 @@ class MDFileManager(ThemableBehavior, RelativeLayout):
         def sort_by_name(files):
             files.sort(key=locale.strxfrm)
             files.sort(key=str.casefold)
+
             return files
 
         def sort_by_value(files, get_value):

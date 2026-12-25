@@ -401,9 +401,9 @@ class FitImage(DeclarativeBehavior, StencilBehavior, MaterialShape, AsyncImage):
 
         If a custom Material :attr:`shape` is set, delegates texture generation
         to :meth:`materialshapes.kivy_widget.MaterialShape.update_texture`.
-        This builds a Cairo surface based on the target shape dimensions,
-        applies the image pattern (or fill color), and renders the resulting
-        vector mask directly to the Kivy :attr:`texture`.
+        This draws the shape as a smooth mask of the size of the widget,
+        applies it to the image (or fill color), and renders the result
+        directly to the Kivy :attr:`texture`.
 
         If :attr:`shape` is ``None``, execution falls back to standard GPU
         texture rendering via :class:`~kivy.uix.image.AsyncImage`.

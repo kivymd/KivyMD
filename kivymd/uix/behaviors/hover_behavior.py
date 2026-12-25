@@ -169,12 +169,15 @@ class _MousePositions(dict):
     def __missing__(self, widget):
         pos = self[widget.parent]
         to_local = type(widget).to_local
+
         if pos and to_local is not Widget.to_local:
             if to_local in (RelativeLayout.to_local, ScrollView.to_local):
                 pos = widget.to_local(*pos)
             else:
                 pos = ()
+
         self[widget] = pos
+
         return pos
 
 
@@ -193,25 +196,32 @@ def _update_hover_widgets(window, pos):
 
     for reference in _hover_widgets.keyrefs():
         widget = reference()
+
         if widget is None:
             continue
 
         hovering = widget.hovering
         cls = type(widget)
+
         if (
             not hovering
             and cls.on_mouse_update is on_mouse_update
             and cls.is_mouse_inside_widget is is_mouse_inside_widget
         ):
             mouse = positions[widget.parent]
+
             if mouse is None:
                 continue
+
             if mouse:
                 # One pixel around the widget is left to the method.
                 y = widget.y
+
                 if not y - 1 <= mouse[1] <= y + widget.height + 1:
                     continue
+
                 x = widget.x
+
                 if not x - 1 <= mouse[0] <= x + widget.width + 1:
                     continue
 
@@ -287,6 +297,7 @@ class HoverBehavior:
         # Bind mouse position updates globally. Only the first widget does it,
         # `bind` skips a function that is already bound.
         Window.bind(mouse_pos=_update_hover_widgets)
+
         super().__init__(*args, **kwargs)
 
     def is_mouse_inside_widget(self, pos):
@@ -296,6 +307,7 @@ class HoverBehavior:
         """
 
         x, y = self.to_window(*self.pos)
+
         return x <= pos[0] <= x + self.width and y <= pos[1] <= y + self.height
 
     def on_detect_visible(self, instance, value):
@@ -323,9 +335,11 @@ class HoverBehavior:
             if self.hovering:
                 self.hovering = False
                 self.enter_point = None
+
                 if self.hover_visible:
                     self.hover_visible = False
                     self.dispatch("on_leave")
+
             return
 
         # Already hovering — nothing new to do.
@@ -339,38 +353,48 @@ class HoverBehavior:
         # Optional: check if the widget is actually visible in hierarchy.
         if self.allow_hover:
             widget = self
+
             while True:
                 parent = widget.parent
+
                 if not parent:
                     break
+
                 try:
                     # Convert parent position to window coordinates and check
                     # overlap.
                     parent_x, parent_y = parent.to_window(*parent.pos)
+
                     if not (
                         parent_x <= pos[0] <= parent_x + parent.width
                         and parent_y <= pos[1] <= parent_y + parent.height
                     ):
                         self.hover_visible = False
+
                         break
                 except Exception:
                     break
+
                 widget = parent
 
             # Additionally, check if widget is covered by a sibling
             # (e.g., modal).
             parent = widget.parent
+
             if parent:
                 for child in parent.children:
                     if child == widget:
                         break
+
                     if isinstance(child, Widget):
                         cx, cy = child.to_window(*child.pos)
+
                         if (
                             cx <= pos[0] <= cx + child.width
                             and cy <= pos[1] <= cy + child.height
                         ):
                             self.hover_visible = False
+
                             break
 
         # Fire enter event if visible.

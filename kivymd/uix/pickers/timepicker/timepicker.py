@@ -1509,6 +1509,7 @@ class MDTimePickerInputTextField(MDTextField):
     def on_touch_down(self, touch):
         if self.collide_point(*touch.pos):
             self.dispatch("on_select")
+
             return super().on_touch_down(touch)
 
     def _override_properties(self, *args):

@@ -867,11 +867,13 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
         self.bind(
             hour=self._set_current_time,
             minute=self._set_current_time,
             am_pm=self._set_current_time,
         )
+
         Clock.schedule_once(lambda x: self._set_time_init())  # default time
 
     def _set_time_init(self):
@@ -907,6 +909,7 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
 
         hour = str(hour)
         minute = str(minute)
+
         self._set_time_input(hour, minute)
         self._set_dial_time(hour, minute)
         self._set_am_pm(mode)
@@ -921,11 +924,14 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
 
             Window.add_widget(self._scrim)
             Window.add_widget(self)
+
             super().on_open()
+
             self.is_open = True
 
     def _get_dial_time(self, instance):
         mode = instance.mode
+
         if mode == "hour":
             self.hour = instance.selected_hour
             self.dispatch("on_selector_hour", self.hour)
@@ -975,14 +981,18 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
     def on_touch_down(self, touch):
         if not self.collide_point(*touch.pos):
             self.dismiss()
+
             return True
+
         super().on_touch_down(touch)
+
         return True
 
     def dismiss(self, *args) -> None:
         """Dismiss the dialog time picker."""
 
         super().on_dismiss()
+
         self.is_open = False
 
     def on_dismiss(self, *args) -> None:
@@ -1138,30 +1148,38 @@ class MDTimePickerCircularSelector(ThemableBehavior, MDCircularLayout):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
         self.bind(
             mode=self._update_labels,
             selected_hour=self.update_time,
             selected_minute=self.update_time,
         )
+
         Clock.schedule_once(lambda x: self._update_labels(animate=False))
 
     def do_layout(self, *largs, **kwargs):
         self.update_time()
+
         return super().do_layout(*largs, **kwargs)
 
     def set_selector(self, selected) -> bool:
         """Sets the selector's position towards the given text."""
 
         widget = None
+
         for wid in self.children:
             wid.text_color = self.theme_cls.onSurfaceColor
+
             if wid.text == selected:
                 widget = wid
+
         if not widget:
             return False
+
         self.selector_pos = widget.center
         widget.text_color = self.theme_cls.onPrimaryColor
         self.dispatch("on_selector_change")
+
         return True
 
     def set_time(self, selected) -> None:
@@ -1225,6 +1243,7 @@ class MDTimePickerCircularSelector(ThemableBehavior, MDCircularLayout):
             param = (1, 24)
             self.degree_spacing = 30
             self.start_from = 90
+
         if animate:
             anim = Animation(content_scale=0, t=self.t, d=self.d)
             anim.bind(on_complete=lambda *args: self._add_items(*param))
@@ -1248,8 +1267,10 @@ class MDTimePickerCircularSelector(ThemableBehavior, MDCircularLayout):
             label = MDTimePickerCircularSelectorLabel(
                 text=f"{x}",
             )
+
             if i % step != 0:
                 label.opacity = 0
+
             self.add_widget(label)
             i += 1
 
@@ -1440,6 +1461,7 @@ class MDTimePickerInputTextField(MDTextField):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         Clock.schedule_once(self._override_properties, 0)
 
     def validate_time(self, text) -> None | re.Match:
@@ -1454,6 +1476,7 @@ class MDTimePickerInputTextField(MDTextField):
 
         strip_text = self.text.strip()
         current_string = "".join([strip_text, text])
+
         if not self.validate_time(current_string):
             text = ""
         return super().insert_text(text, from_undo=from_undo)
@@ -1467,6 +1490,7 @@ class MDTimePickerInputTextField(MDTextField):
         """Fired when the `focus` value changes."""
 
         super().on_focus(*args)
+
         Clock.schedule_once(self._override_properties, -1)
 
         if self.text.strip():

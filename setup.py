@@ -69,20 +69,13 @@ def update_version_info():
 
 
 def glob_paths(pattern):
-    out_files = []
-    src_path = os.path.join(os.path.dirname(__file__), "kivymd")
+    """Return the paths of the files with this ending, relative to `kivymd`."""
 
-    for root, dirs, files in os.walk(src_path):
-        for file in files:
-            if file.endswith(pattern):
-                filepath = os.path.join(str(Path(*Path(root).parts[1:])), file)
-
-                try:
-                    out_files.append(filepath.split(f"kivymd{os.sep}")[1])
-                except IndexError:
-                    out_files.append(filepath)
-
-    return out_files
+    src_path = Path(__file__).parent / "kivymd"
+    return [
+        path.relative_to(src_path).as_posix()
+        for path in src_path.rglob(f"*{pattern}")
+    ]
 
 
 if __name__ == "__main__":

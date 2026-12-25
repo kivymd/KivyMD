@@ -107,7 +107,7 @@ from kivy.uix.anchorlayout import AnchorLayout
 from materialshapes.kivy_widget import MaterialShape  # NOQA
 
 from kivymd import uix_path
-from kivymd.uix.behaviors import DeclarativeBehavior, RotateBehavior
+from kivymd.uix.behaviors import DeclarativeBehavior
 
 with open(
     os.path.join(uix_path, "loadingindicator", "loadingindicator.kv"),
@@ -116,13 +116,13 @@ with open(
     Builder.load_string(kv_file.read())
 
 
-class MDLoadingIndicator(DeclarativeBehavior, AnchorLayout, RotateBehavior):
+class MDLoadingIndicator(DeclarativeBehavior, AnchorLayout):
     """
     Implementation of a morphing and rotating loading indicator.
 
     For more information, see the
-    :class:`~kivy.uix.anchorlayout.AnchorLayout` and
-    :class:`~kivymd.uix.behaviors.RotateBehavior`
+    :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
+    :class:`~kivy.uix.anchorlayout.AnchorLayout`
     classes documentation.
     """
 
@@ -247,21 +247,22 @@ class MDLoadingIndicator(DeclarativeBehavior, AnchorLayout, RotateBehavior):
         Each cycle performs two actions:
 
         1. Morphs the current shape into the next in :attr:`shape_sequence`.
-        2. Rotates the entire indicator by 90 degrees using an 'out_cubic'
-           easing function.
+        2. Rotates the shape by 90 degrees using an 'out_cubic' easing
+           function.
 
         This method is called automatically at regular intervals
         determined by :attr:`duration`.
         """
 
         shape = self.shape_sequence[self.shape_index % len(self.shape_sequence)]
-        self.ids.material_shape.morph_to(shape, d=self.duration * 0.9)
+        material_shape = self.ids.material_shape
+        material_shape.morph_to(shape, d=self.duration * 0.9)
 
         Animation(
-            rotate_value_angle=(self.shape_index + 1) * 90,
+            angle=(self.shape_index + 1) * 90,
             duration=self.duration * 0.8,
             t="out_cubic",
-        ).start(self)
+        ).start(material_shape)
 
         self.shape_index += 1
 

@@ -303,9 +303,7 @@ __all__ = (
 import os
 
 from kivy.animation import Animation
-from kivy.clock import Clock
 from kivy.lang import Builder
-from kivy.metrics import dp
 from kivy.properties import (
     BooleanProperty,
     NumericProperty,
@@ -342,12 +340,29 @@ class MDExpansionPanelContent(
     """
 
     _panel = ObjectProperty()  # MDExpansionPanel object
+    # The height of the open content.
+    _full_height = NumericProperty(0)
+    # The visible part of this height: 0 if the panel is closed, 1 if it's open.
+    _open_progress = NumericProperty(0)
 
-    def add_widget(self, widget, index=0, canvas=None):
-        Clock.schedule_once(
-            lambda x: self._panel._update_original_content_height(widget)
-        )
-        return super().add_widget(widget)
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._update_full_height()
+        self.fbind("height", self._update_full_height)
+
+    def on_touch_down(self, touch):
+        # The widgets are transparent and over the header while they slide.
+        if self._open_progress < 1:
+            return False
+        return super().on_touch_down(touch)
+
+    def _update_full_height(self, *args):
+        height = self._full_height * self._open_progress
+
+        # The application or one of its rules has set the height.
+        if self.height != height:
+            self._full_height = self.height
+            self.height = self._full_height * self._open_progress
 
 
 class MDExpansionPanelHeader(DeclarativeBehavior, BoxLayout):
@@ -428,10 +443,8 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
 
     _header = ObjectProperty()  # MDExpansionPanelHeader object
     _content = ObjectProperty()  # MDExpansionPanelContent object
-    # Height of the MDExpansionPanelContent widget.
-    _original_content_height = NumericProperty()
-    _allow_add_content = False
-    _panel_is_process_opening = False
+    # `is_open` changes later, when the animation is over.
+    _is_open_or_opening = False
 
     __events__ = ("on_open", "on_close")
 
@@ -463,11 +476,17 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
             Rename from `close_panel` to `close` method.
         """
 
+        if not self._is_open_or_opening:
+            # It's closed or closing. The application can have set `is_open`.
+            if not self._content.parent:
+                self.is_open = False
+            return
+
         def set_content_height(*args):
             anim_height = Animation(
-                height=0,
-                t=self.opening_transition,
-                d=self.opening_time,
+                _open_progress=0,
+                t=self.closing_transition,
+                d=self.closing_time,
             )
             anim_height.bind(
                 on_complete=lambda *args: self.remove_widget(self._content)
@@ -476,10 +495,12 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
             self.is_open = False
             self.dispatch("on_close")
 
+        self._is_open_or_opening = False
+        Animation.cancel_all(self._content, "opacity", "_open_progress")
         anim_opacity = Animation(
             opacity=0,
-            t=self.opening_transition,
-            d=self.opening_time,
+            t=self.closing_transition,
+            d=self.closing_time,
         )
         anim_opacity.bind(on_complete=set_content_height)
         anim_opacity.start(self._content)
@@ -493,6 +514,10 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
             Rename from `open_panel` to `open` method.
         """
 
+        # The application can have removed or replaced the content.
+        if self._is_open_or_opening and self._content.parent:
+            return
+
         def set_content_opacity(*args):
             Animation(
                 opacity=1,
@@ -500,46 +525,28 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
                 d=self.opening_time,
             ).start(self._content)
             self.is_open = True
-            self._panel_is_process_opening = False
             self.dispatch("on_open")
 
-        if not self._panel_is_process_opening:
-            self._allow_add_content = True
-            self._panel_is_process_opening = True
-            self.add_widget(self._content)
+        self._is_open_or_opening = True
+        Animation.cancel_all(self._content, "opacity", "_open_progress")
 
-            def start_anim(*args):
-                anim_height = Animation(
-                    height=self._content.minimum_height,
-                    t=self.opening_transition,
-                    d=self.opening_time,
-                )
-                anim_height.bind(on_complete=set_content_opacity)
-                anim_height.start(self._content)
+        # The content is still in the panel if it was closing.
+        if not self._content.parent:
+            super().add_widget(self._content)
 
-            Clock.schedule_once(start_anim, 0)
+        anim_height = Animation(
+            _open_progress=1,
+            t=self.opening_transition,
+            d=self.opening_time,
+        )
+        anim_height.bind(on_complete=set_content_opacity)
+        anim_height.start(self._content)
 
     def add_widget(self, widget, index=0, canvas=None):
         if isinstance(widget, MDExpansionPanelHeader):
             self._header = widget
             return super().add_widget(widget)
-        elif (
-            isinstance(widget, MDExpansionPanelContent)
-            and not self._allow_add_content
-        ):
+        elif isinstance(widget, MDExpansionPanelContent):
+            # The `open` method puts it into the panel.
             self._content = widget
             widget._panel = self
-            Clock.schedule_once(self._set_content_height, 0.8)
-        elif (
-            isinstance(widget, MDExpansionPanelContent)
-            and self._allow_add_content
-        ):
-            widget._panel = self
-            return super().add_widget(widget)
-
-    def _set_content_height(self, *args):
-        self._original_content_height = self._content.height - dp(88)
-        self._content.height = 0
-
-    def _update_original_content_height(self, widget):
-        self._original_content_height = self._content.height

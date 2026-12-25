@@ -145,10 +145,81 @@ the widget.
 
 __all__ = ("HoverBehavior",)
 
+from weakref import WeakKeyDictionary
+
 from kivy.core.window import Window
 from kivy.logger import Logger
 from kivy.properties import BooleanProperty, ObjectProperty
+from kivy.uix.relativelayout import RelativeLayout
+from kivy.uix.scrollview import ScrollView
 from kivy.uix.widget import Widget
+
+# All widgets with the hover behavior, in the order they were created.
+_hover_widgets = WeakKeyDictionary()
+
+
+class _MousePositions(dict):
+    """
+    The mouse position in the coordinates of the children of a widget.
+
+    `None` means that the widget isn't in the window. An empty tuple means that
+    the position isn't known, for example, in a `Scatter`.
+    """
+
+    def __missing__(self, widget):
+        pos = self[widget.parent]
+        to_local = type(widget).to_local
+        if pos and to_local is not Widget.to_local:
+            if to_local in (RelativeLayout.to_local, ScrollView.to_local):
+                pos = widget.to_local(*pos)
+            else:
+                pos = ()
+        self[widget] = pos
+        return pos
+
+
+def _update_hover_widgets(window, pos):
+    """
+    Calls :meth:`HoverBehavior.on_mouse_update` when the mouse moves.
+
+    An application can have thousands of widgets with the hover behavior, but
+    the mouse is only inside a few of them. Calling the method of each widget
+    takes too long, so those for which it does nothing are left out.
+    """
+
+    on_mouse_update = HoverBehavior.on_mouse_update
+    is_mouse_inside_widget = HoverBehavior.is_mouse_inside_widget
+    positions = _MousePositions({window: pos, None: None})
+
+    for reference in _hover_widgets.keyrefs():
+        widget = reference()
+        if widget is None:
+            continue
+
+        hovering = widget.hovering
+        cls = type(widget)
+        if (
+            not hovering
+            and cls.on_mouse_update is on_mouse_update
+            and cls.is_mouse_inside_widget is is_mouse_inside_widget
+        ):
+            mouse = positions[widget.parent]
+            if mouse is None:
+                continue
+            if mouse:
+                # One pixel around the widget is left to the method.
+                y = widget.y
+                if not y - 1 <= mouse[1] <= y + widget.height + 1:
+                    continue
+                x = widget.x
+                if not x - 1 <= mouse[0] <= x + widget.width + 1:
+                    continue
+
+        widget.on_mouse_update(window, pos)
+
+        if not (hovering and widget.hovering):
+            # `on_enter` and `on_leave` can move the widgets.
+            positions = _MousePositions({window: pos, None: None})
 
 
 class HoverBehavior:
@@ -212,8 +283,10 @@ class HoverBehavior:
     __events__ = ("on_enter", "on_leave")
 
     def __init__(self, *args, **kwargs):
-        # Bind mouse position updates globally.
-        Window.bind(mouse_pos=self.on_mouse_update)
+        _hover_widgets[self] = None
+        # Bind mouse position updates globally. Only the first widget does it,
+        # `bind` skips a function that is already bound.
+        Window.bind(mouse_pos=_update_hover_widgets)
         super().__init__(*args, **kwargs)
 
     def is_mouse_inside_widget(self, pos):

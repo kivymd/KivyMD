@@ -403,6 +403,7 @@ class TableHeader(ThemableBehavior, ScrollView):
         for i, col_heading in enumerate(self.column_data):
             self.cols_minimum[i] = col_heading[1] * 5
             self._col_headings.append(col_heading[0])
+
             cell_params = {
                 "text": col_heading[0],
                 "sort_action": col_heading[2] if len(col_heading) > 2 else None,
@@ -569,6 +570,7 @@ class TableData(RecycleView):
 
     def __init__(self, table_header, **kwargs):
         super().__init__(**kwargs)
+
         self.table_header = table_header
         self.total_col_headings = len(table_header._col_headings)
         self.cols_minimum = table_header.cols_minimum
@@ -2284,6 +2286,7 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
         self.table_data.row_data = data
         self.row_data = data
         self.table_data.on_rows_num(self, self.table_data.rows_num)
+
         # Set cursors to 0.
         self.table_data._rows_number = 0
         self.table_data._current_value = 1
@@ -2495,6 +2498,7 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
         # If a direct comparison didn't work, we try to find a partial match.
         for i, row in enumerate(self.row_data):
             match = True
+
             for j, val in enumerate(data):
                 if j >= len(row):
                     match = False
@@ -2593,6 +2597,7 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
             if data == old_data:
                 index_data = self.row_data.index(data)
                 self.row_data[index_data] = new_data
+
                 break
 
     def on_row_press(self, instance_cell_row) -> None:
@@ -2706,6 +2711,7 @@ class CellRow(
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
         self.ids.check.bind(active=self.select_check)
         self.ids.check.bind(active=self.notify_checkbox_click)
 
@@ -2744,6 +2750,7 @@ class CellRow(
             container.opacity = 0
 
         self.cell_widget = data.get("cell_widget", {})
+
         if self.cell_widget:
             Clock.schedule_once(self._create_widget)
 
@@ -2910,6 +2917,7 @@ class CellRow(
             child_widget = self._create_widget_from_dict(
                 child_dict, row_index, row_data
             )
+
             if child_widget:
                 widget.add_widget(child_widget)
 

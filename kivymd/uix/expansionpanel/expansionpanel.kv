@@ -11,5 +11,6 @@
 
 <MDExpansionPanelContent>
     size_hint_y: None
-    height: self.minimum_height
+    height: self._full_height * self._open_progress
     opacity: 0
+    _full_height: self.minimum_height

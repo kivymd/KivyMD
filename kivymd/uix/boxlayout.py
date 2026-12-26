@@ -28,17 +28,23 @@ BoxLayout
 
             from kivy.uix.boxlayout import BoxLayout
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     layout = BoxLayout()
 
                     with layout.canvas:
-                        Color(*self.theme_cls.primary_color)
+                        Color(*self.theme_cls.primaryColor)
                         self.rect = Rectangle(pos=layout.pos, size=layout.size)
 
+                    layout.bind(pos=self.update_rect, size=self.update_rect)
+
                     return layout
+
+                def update_rect(self, layout, value):
+                    self.rect.pos = layout.pos
+                    self.rect.size = layout.size
 
             MyApp().run()
 
@@ -58,10 +64,10 @@ MDBoxLayout
 
         .. code-block:: python
 
-            from kivymd.uix.boxlayout import BoxLayout
+            from kivymd.uix.boxlayout import MDBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDBoxLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +94,7 @@ IOSBoxLayout
             from kivymd.uix.boxlayout import IOSBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSBoxLayout(
                         bg_color=self.theme_cls.primaryColor

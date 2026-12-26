@@ -74,10 +74,10 @@ Base example
 
                         MDLabel:
                             text:
-                                "• Body: Mahogany/Poplar\\n" \
-                                "• Neck: 3-pc Maple\\n" \
-                                "• Fretboard: Rosewood\\n" \
-                                "• Pickups: H-S-H Configuration\\n" \
+                                "• Body: Mahogany/Poplar\\\\n" \\
+                                "• Neck: 3-pc Maple\\\\n" \\
+                                "• Fretboard: Rosewood\\\\n" \\
+                                "• Pickups: H-S-H Configuration\\\\n" \\
                                 "• Frets: 24 Jumbo"
                             bold: True
                             font_style: "Label"
@@ -109,7 +109,12 @@ Base example
             from kivymd.app import MDApp
             from kivymd.uix.label import MDLabel
             from kivymd.uix.screen import MDScreen
-            from kivymd.uix.tilt import TiltParallaxCard, TiltTextContainer
+            from kivymd.uix.tilt import (
+                TiltBackgroundImage,
+                TiltForegroundImage,
+                TiltParallaxCard,
+                TiltTextContainer,
+            )
 
 
             class MyScreen(MDScreen):
@@ -139,10 +144,10 @@ Base example
                                 ),
                                 MDLabel(
                                     text=(
-                                        "• Body: Mahogany/Poplar\n"
-                                        "• Neck: 3-pc Maple\n"
-                                        "• Fretboard: Rosewood\n"
-                                        "• Pickups: H-S-H Configuration\n"
+                                        "• Body: Mahogany/Poplar\\n"
+                                        "• Neck: 3-pc Maple\\n"
+                                        "• Fretboard: Rosewood\\n"
+                                        "• Pickups: H-S-H Configuration\\n"
                                         "• Frets: 24 Jumbo"
                                     ),
                                     font_style="Label",

@@ -194,10 +194,8 @@ Several columns
 
     months = list(calendar.month_name)[1:]
     custom_cols = [
-        (
-            (1900, 2026, 2026),
-            (months, "August"),
-        ),
+        (1900, 2026, 2026),
+        (months, "August"),
     ]
     IOSWheelPicker(
         columns=custom_cols,
@@ -212,11 +210,11 @@ Combining different types of columns
 .. code-block:: python
 
     months = list(calendar.month_name)[1:]
-        custom_cols = [
-            (2020, 2030, 2026),
-            (months, "August"),
-            (1, 31, 15),
-        ]
+    custom_cols = [
+        (2020, 2030, 2026),
+        (months, "August"),
+        (1, 31, 15),
+    ]
     IOSWheelPicker(
         columns=custom_cols,
     )
@@ -231,10 +229,8 @@ Unit label
 
     months = list(calendar.month_name)[1:]
     custom_cols = [
-        (
-            (1, 31, 20, "DAY"),
-            (months, "August", "Month"),
-        ),
+        (1, 31, 20, "DAY"),
+        (months, "August", "Month"),
     ]
     IOSWheelPicker(
         IOSWheelPickerUnitLabel(

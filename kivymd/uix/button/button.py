@@ -545,15 +545,15 @@ With icon
             btn.fab_state = "expand" \\
             if btn.fab_state == "collapse" else "collapse"
 
-            MDExtendedFabButton:
-                id: btn
-                pos_hint: {"center_x": .5, "center_y": .5}
+        MDExtendedFabButton:
+            id: btn
+            pos_hint: {"center_x": .5, "center_y": .5}
 
-                MDExtendedFabButtonIcon:
-                    icon: "pencil-outline"
+            MDExtendedFabButtonIcon:
+                icon: "pencil-outline"
 
-                MDExtendedFabButtonText:
-                    text: "Compose"
+            MDExtendedFabButtonText:
+                text: "Compose"
     '''
 
 

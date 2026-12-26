@@ -49,17 +49,23 @@ ScreenManager
 
             from kivy.uix.screenmanager import ScreenManager
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     layout = ScreenManager()
 
                     with layout.canvas:
-                        Color(*self.theme_cls.primary_color)
+                        Color(*self.theme_cls.primaryColor)
                         self.rect = Rectangle(pos=layout.pos, size=layout.size)
 
+                    layout.bind(pos=self.update_rect, size=self.update_rect)
+
                     return layout
+
+                def update_rect(self, layout, value):
+                    self.rect.pos = layout.pos
+                    self.rect.size = layout.size
 
             MyApp().run()
 
@@ -79,10 +85,10 @@ MDScreenManager
 
         .. code-block:: python
 
-            from kivymd.uix.sreenmanager import MDScreenManager
+            from kivymd.uix.screenmanager import MDScreenManager
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDScreenManager(
                         md_bg_color=self.theme_cls.primaryColor
@@ -106,10 +112,10 @@ IOSScreenManager
 
         .. code-block:: python
 
-            from kivymd.uix.sreenmanager import IOSScreenManager
+            from kivymd.uix.screenmanager import IOSScreenManager
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSScreenManager(
                         bg_color=self.theme_cls.primaryColor

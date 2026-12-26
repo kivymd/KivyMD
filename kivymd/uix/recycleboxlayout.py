@@ -28,17 +28,23 @@ RecycleBoxLayout
 
             from kivy.uix.recycleboxlayout import RecycleBoxLayout
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     layout = RecycleBoxLayout()
 
                     with layout.canvas:
-                        Color(*self.theme_cls.primary_color)
+                        Color(*self.theme_cls.primaryColor)
                         self.rect = Rectangle(pos=layout.pos, size=layout.size)
 
+                    layout.bind(pos=self.update_rect, size=self.update_rect)
+
                     return layout
+
+                def update_rect(self, layout, value):
+                    self.rect.pos = layout.pos
+                    self.rect.size = layout.size
 
             MyApp().run()
 
@@ -61,7 +67,7 @@ MDRecycleBoxLayout
             from kivymd.uix.recycleboxlayout import MDRecycleBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDRecycleBoxLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +94,7 @@ IOSRecycleBoxLayout
             from kivymd.uix.recycleboxlayout import IOSRecycleBoxLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSRecycleBoxLayout(
                         bg_color=self.theme_cls.primaryColor

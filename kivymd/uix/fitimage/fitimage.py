@@ -48,7 +48,7 @@ Example
             from kivy.metrics import dp
 
             from kivymd.app import MDApp
-            from kivymd.uix.card import MDCard
+            from kivymd.uix.boxlayout import MDBoxLayout
             from kivymd.uix.fitimage import FitImage
             from kivymd.uix.screen import MDScreen
 

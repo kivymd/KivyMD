@@ -28,17 +28,23 @@ StackLayout
 
             from kivy.uix.stacklayout import StackLayout
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     layout = StackLayout()
 
                     with layout.canvas:
-                        Color(*self.theme_cls.primary_color)
+                        Color(*self.theme_cls.primaryColor)
                         self.rect = Rectangle(pos=layout.pos, size=layout.size)
 
+                    layout.bind(pos=self.update_rect, size=self.update_rect)
+
                     return layout
+
+                def update_rect(self, layout, value):
+                    self.rect.pos = layout.pos
+                    self.rect.size = layout.size
 
             MyApp().run()
 
@@ -61,7 +67,7 @@ MDStackLayout
             from kivymd.uix.stacklayout import MDStackLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDStackLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +94,7 @@ IOSStackLayout
             from kivymd.uix.stacklayout import IOSStackLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSStackLayout(
                         bg_color=self.theme_cls.primaryColor

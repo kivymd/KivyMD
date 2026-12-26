@@ -590,7 +590,12 @@ API break
     from kivymd.uix.widget import MDWidget
     from kivymd.app import MDApp
     from kivymd.uix.button import MDButton, MDButtonText
-    from kivymd.uix.dialog import MDDialog, MDDialogHeadlineText, MDDialogButtonContainer
+    from kivymd.uix.dialog import (
+        MDDialog,
+        MDDialogHeadlineText,
+        MDDialogSupportingText,
+        MDDialogButtonContainer,
+    )
 
 
     class Example(MDApp):

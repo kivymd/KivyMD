@@ -170,7 +170,7 @@ class CommonRipple:
     .. code-block:: kv
 
         CircularRippleButton:
-            ripple_color: app.theme_cls.primary_color
+            ripple_color: app.theme_cls.primaryColor
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ripple-color.gif
        :align: center
@@ -187,7 +187,7 @@ class CommonRipple:
 
         CircularRippleButton:
             ripple_alpha: .9
-            ripple_color: app.theme_cls.primary_color
+            ripple_color: app.theme_cls.primaryColor
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ripple-alpha.gif
        :align: center
@@ -286,7 +286,7 @@ class CommonRipple:
             ripple_canvas_after: True
             icon: "android"
             ripple_alpha: .8
-            ripple_color: app.theme_cls.primary_color
+            ripple_color: app.theme_cls.primaryColor
             icon_size: "100sp"
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ripple-canvas-after-true.gif
@@ -298,7 +298,7 @@ class CommonRipple:
             ripple_canvas_after: False
             icon: "android"
             ripple_alpha: .8
-            ripple_color: app.theme_cls.primary_color
+            ripple_color: app.theme_cls.primaryColor
             icon_size: "100sp"
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ripple-canvas-after-false.gif
@@ -661,7 +661,7 @@ class M3CommonRipple(CommonRipple):
 
         CircularRippleButton:
             ripple_alpha: .9
-            ripple_color: app.theme_cls.primary_color
+            ripple_color: app.theme_cls.primaryColor
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/ripple-alpha.gif
        :align: center

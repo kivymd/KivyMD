@@ -50,7 +50,7 @@ Base example
                         spacing: dp(4)
 
                         MDLabel:
-                            text: "Grey-winged\\nBlackbird"
+                            text: "Grey-winged\\\\nBlackbird"
                             font_style: "Title"
                             role: "small"
                             bold: True

@@ -28,17 +28,23 @@ Widget
 
             from kivy.uix.widget import Widget
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     widget = Widget()
 
                     with widget.canvas:
-                        Color(*self.theme_cls.primary_color)
-                        self.rect = Rectangle(pos=layout.pos, size=layout.size)
+                        Color(*self.theme_cls.primaryColor)
+                        self.rect = Rectangle(pos=widget.pos, size=widget.size)
+
+                    widget.bind(pos=self.update_rect, size=self.update_rect)
 
                     return widget
+
+                def update_rect(self, widget, value):
+                    self.rect.pos = widget.pos
+                    self.rect.size = widget.size
 
             MyApp().run()
 
@@ -61,7 +67,7 @@ MDWidget
             from kivymd.uix.widget import MDWidget
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDWidget(
                         md_bg_color=self.theme_cls.primaryColor

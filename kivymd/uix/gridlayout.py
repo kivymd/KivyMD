@@ -28,17 +28,23 @@ GridLayout
 
             from kivy.uix.gridlayout import GridLayout
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     layout = GridLayout()
 
                     with layout.canvas:
-                        Color(*self.theme_cls.primary_color)
+                        Color(*self.theme_cls.primaryColor)
                         self.rect = Rectangle(pos=layout.pos, size=layout.size)
 
+                    layout.bind(pos=self.update_rect, size=self.update_rect)
+
                     return layout
+
+                def update_rect(self, layout, value):
+                    self.rect.pos = layout.pos
+                    self.rect.size = layout.size
 
             MyApp().run()
 
@@ -61,7 +67,7 @@ MDGridLayout
             from kivymd.uix.gridlayout import MDGridLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDGridLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -88,7 +94,7 @@ IOSGridLayout
             from kivymd.uix.gridlayout import IOSGridLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSGridLayout(
                         bg_color=self.theme_cls.primaryColor

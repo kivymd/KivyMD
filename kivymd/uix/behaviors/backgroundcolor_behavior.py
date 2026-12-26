@@ -94,11 +94,11 @@ class BaseBackgroundColorBehavior:
     """
     Canvas radius.
 
-    .. code-block:: python
+    .. code-block:: kv
 
         # Top left corner slice.
         MDBoxLayout:
-            md_bg_color: app.theme_cls.primary_color
+            md_bg_color: app.theme_cls.primaryColor
             radius: [25, 0, 0, 0]
 
     :attr:`radius` is an :class:`~kivy.properties.VariableListProperty`

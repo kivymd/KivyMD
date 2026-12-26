@@ -61,7 +61,7 @@ class TestTouch(MDApp):
         self.watcher.cancel()
         assert self.values == [10]
         assert self.positions == sorted(self.positions)
-        assert self.handle.x == self.slider.value_pos[0]
+        assert self.handle.center_x == self.slider.value_pos[0]
         assert any(
             self.handle_start < x < self.handle.x for x in self.positions
         )
@@ -74,7 +74,7 @@ class TestTouch(MDApp):
 
     def check_swipe(self, *args):
         assert self.values == [10, 1]
-        assert self.handle.x == self.slider.value_pos[0]
+        assert self.handle.center_x == self.slider.value_pos[0]
         self.stop()
 
 

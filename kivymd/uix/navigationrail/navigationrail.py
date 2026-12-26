@@ -705,9 +705,19 @@ class MDNavigationRail(
             self.ids.box_items.add_widget(widget)
             widget._navigation_rail = self
             widget._navigation_item = widget
-            widget.bind(on_release=self.set_active_item)
+            widget.bind(on_release=self._on_item_release)
         else:
             return super().add_widget(widget)
+
+    def _on_item_release(self, item: MDNavigationRailItem, *args) -> None:
+        """Fired when a menu item is tapped."""
+
+        if item.active:
+            # The item stays active, but every tap still sends `on_active`:
+            # applications use this event to open their screens.
+            item.property("active").dispatch(item)
+        else:
+            self.set_active_item(item)
 
     def _set_pos_menu_fab_buttons(self, *args):
         def set_pos_menu_fab_buttons(*args):

@@ -51,6 +51,7 @@ class TestNavigationRailActiveItem(MDApp):
                 "tap": Builder.load_string(KV.format(rail_type, False)),
                 "active in kv": Builder.load_string(KV.format(rail_type, True)),
                 "tap (Python)": self.get_rail(rail_type),
+                "second tap": self.get_rail(rail_type),
                 "active in Python": self.get_rail(rail_type, active=True),
                 "active later": self.get_rail(rail_type),
                 "set_active_item": self.get_rail(rail_type),
@@ -85,10 +86,16 @@ class TestNavigationRailActiveItem(MDApp):
         )
 
     def on_start(self):
+        self.events = []
+
         for rails in self.rails.values():
             rail = rails["set_active_item"]
             rail.set_active_item(rail.get_items()[1])
             rails["tap"].get_items()[0].dispatch("on_release")
+
+            item = rails["second tap"].get_items()[1]
+            item.bind(active=lambda _, value: self.events.append(value))
+            item.dispatch("on_release")
 
         # The animations take 0.2 seconds.
         self.steps = 0
@@ -106,7 +113,7 @@ class TestNavigationRailActiveItem(MDApp):
 
     def activate_items(self):
         for rail_type, rails in self.rails.items():
-            for name in ("tap", "tap (Python)"):
+            for name in ("tap", "tap (Python)", "second tap"):
                 rails[name].get_items()[1].dispatch("on_release")
 
             rails["active later"].get_items()[1].active = True
@@ -117,6 +124,9 @@ class TestNavigationRailActiveItem(MDApp):
                 item.add_widget(MDNavigationRailItemLabel(text="Files"))
 
     def check_items(self):
+        # Both taps on the same item were reported.
+        assert self.events == [True, True] * len(self.rails), self.events
+
         # Update the canvas rules.
         Builder.sync()
 

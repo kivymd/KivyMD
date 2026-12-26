@@ -411,7 +411,10 @@ Builder.load_string("""
             spread_radius: -(root.shadow_softness), -(root.shadow_softness)
             blur_radius: root.elevation_levels[root.elevation_level]
             border_radius:
-                (root.radius if hasattr(self, "radius") and root.radius else [0, 0, 0, 0]) \
+                ( \
+                [max(value - root.shadow_softness, 0) for value in root.radius] \
+                if hasattr(self, "radius") and root.radius else [0, 0, 0, 0] \
+                ) \
                 if root.shadow_radius == [0.0, 0.0, 0.0, 0.0] else \
                 root.shadow_radius
     canvas.after:
@@ -482,19 +485,20 @@ class CommonElevationBehavior(Widget):
         from kivymd.app import MDApp
 
         KV = '''
-            MDScreen:
-                md_bg_color: self.theme_cls.backgroundColor
+        MDScreen:
+            md_bg_color: self.theme_cls.backgroundColor
 
-                MDCard:
-                    radius: dp(12), dp(46), dp(12), dp(46)
-                    size_hint: .5, .3
-                    pos_hint: {"center_x": .5, "center_y": .5}
-                    theme_elevation_level: "Custom"
-                    elevation_level: 2
-                    theme_shadow_softness: "Custom"
-                    shadow_softness: 4
-                    theme_shadow_offset: "Custom"
-                    shadow_offset: (2, -2)
+            MDCard:
+                style: "elevated"
+                radius: dp(12), dp(46), dp(12), dp(46)
+                size_hint: .5, .3
+                pos_hint: {"center_x": .5, "center_y": .5}
+                theme_elevation_level: "Custom"
+                elevation_level: 2
+                theme_shadow_softness: "Custom"
+                shadow_softness: 4
+                theme_shadow_offset: "Custom"
+                shadow_offset: (2, -2)
         '''
 
 

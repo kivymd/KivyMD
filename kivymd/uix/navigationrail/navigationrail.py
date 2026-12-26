@@ -670,18 +670,13 @@ class MDNavigationRail(
     and defaults to `'labeled'`.
     """
 
-    fab_button: MDNavigationRailFabButton = ObjectProperty()
-    menu_button: MDNavigationRailFabButton = ObjectProperty()
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        Clock.schedule_once(self._check_anchor)
+    fab_button: MDNavigationRailFabButton = ObjectProperty(rebind=True)
+    menu_button: MDNavigationRailFabButton = ObjectProperty(rebind=True)
 
     def on_size(self, *args) -> None:
         """Fired when the application screen size changes."""
 
         Clock.schedule_once(self._set_pos_menu_fab_buttons)
-        Clock.schedule_once(self._check_anchor)
 
     def get_items(self) -> list:
         """Returns a list of :class:`~MDNavigationRailItem` objects."""
@@ -701,9 +696,11 @@ class MDNavigationRail(
         if isinstance(widget, MDNavigationRailFabButton):
             self.fab_button = widget
             super().add_widget(widget)
+            Clock.schedule_once(self._set_pos_menu_fab_buttons)
         elif isinstance(widget, MDNavigationRailMenuButton):
             self.menu_button = widget
             super().add_widget(widget)
+            Clock.schedule_once(self._set_pos_menu_fab_buttons)
         elif isinstance(widget, MDNavigationRailItem):
             self.ids.box_items.add_widget(widget)
             widget._navigation_rail = self
@@ -731,34 +728,3 @@ class MDNavigationRail(
                 )
 
         Clock.schedule_once(set_pos_menu_fab_buttons)
-
-    def _check_anchor(self, *args):
-        def set_top_pos(*args):
-            anchor_button = None
-            if (
-                self.fab_button
-                and not self.menu_button
-                or self.fab_button
-                and self.menu_button
-            ):
-                anchor_button = self.fab_button
-            elif self.menu_button and not self.fab_button:
-                anchor_button = self.menu_button
-
-            if anchor_button:
-                self.ids.box_items.y = (
-                    anchor_button.y
-                    - (len(self.ids.box_items.children) * dp(56))
-                    - dp(56)
-                )
-            else:
-                self.ids.box_items.y = self.height - (
-                    len(self.ids.box_items.children) * dp(48)
-                )
-
-        if self.anchor == "center":
-            self.ids.box_items.pos_hint = {"center_y": 0.5}
-        elif self.anchor == "top":
-            Clock.schedule_once(set_top_pos)
-        elif self.anchor == "bottom":
-            self.ids.box_items.y = dp(56)

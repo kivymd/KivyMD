@@ -205,6 +205,7 @@ class StateLayerBehavior(StateFocusBehavior):
     _state = 0.0
     _bg_color = (0, 0, 0, 0)
     _is_already_disabled = False
+    _is_disabled_layer_bound = False
     _shadow_softness = [0, 0]
     _elevation_level = 0
 
@@ -221,23 +222,62 @@ class StateLayerBehavior(StateFocusBehavior):
     def on_disabled(self, instance, value) -> None:
         """Fired when the `disabled` value changes."""
 
-        from kivymd.uix.button import (
-            MDButton,
-            MDExtendedFabButton,
-            MDFabButton,
-            MDIconButton,
-        )
-        from kivymd.uix.card import MDCard
-        from kivymd.uix.list import BaseListItem
-        from kivymd.uix.segmentedbutton import MDSegmentedButtonItem
-        from kivymd.uix.segmentedbutton.segmentedbutton import (
-            MDSegmentButtonSelectedIcon,
-        )
-        from kivymd.uix.selectioncontrol import MDSwitch
-        from kivymd.uix.textfield import MDTextField
-
         if value and not self._is_already_disabled:
             self._is_already_disabled = True
+
+            if not self._is_disabled_layer_bound:
+                self._is_disabled_layer_bound = True
+                self._bind_disabled_layer()
+
+            self._set_disabled_layer_color()
+        elif not value and self._is_already_disabled:
+            self.state_layer_color = self.theme_cls.transparentColor
+            self._is_already_disabled = False
+
+    def _bind_disabled_layer(self) -> None:
+        """
+        Updates the color of the state layer if the theme or one of the
+        properties below changes while the widget is disabled.
+        """
+
+        # `fbind` returns 0 if the widget has no property with this name.
+        # Labels and icons have none of them and no color for this state.
+        if any(
+            [
+                self.fbind(name, self._set_disabled_layer_color, ref=True)
+                for name in ("active", "md_bg_color_disabled", "mode", "style")
+            ]
+        ):
+            for name in (
+                "onSurfaceColor",
+                "outlineColor",
+                "surfaceColor",
+                "surfaceContainerHighestColor",
+                "surfaceVariantColor",
+            ):
+                self.theme_cls.fbind(
+                    name, self._set_disabled_layer_color, ref=True
+                )
+
+    def _set_disabled_layer_color(self, *args) -> None:
+        """Sets the color of the state layer if the widget is disabled."""
+
+        if self._is_already_disabled:
+            from kivymd.uix.button import (
+                MDButton,
+                MDExtendedFabButton,
+                MDFabButton,
+                MDIconButton,
+            )
+            from kivymd.uix.card import MDCard
+            from kivymd.uix.list import BaseListItem
+            from kivymd.uix.segmentedbutton import MDSegmentedButtonItem
+            from kivymd.uix.segmentedbutton.segmentedbutton import (
+                MDSegmentButtonSelectedIcon,
+            )
+            from kivymd.uix.selectioncontrol import MDSwitch
+            from kivymd.uix.textfield import MDTextField
+
             if isinstance(self, MDCard):
                 self.state_layer_color = (
                     {
@@ -338,9 +378,6 @@ class StateLayerBehavior(StateFocusBehavior):
                     if not self.md_bg_color_disabled
                     else self.md_bg_color_disabled
                 )
-        elif not value and self._is_already_disabled:
-            self.state_layer_color = self.theme_cls.transparentColor
-            self._is_already_disabled = False
 
     def on_enter(self) -> None:
         """Fired when mouse enter the bbox of the widget."""

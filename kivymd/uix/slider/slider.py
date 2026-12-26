@@ -134,6 +134,7 @@ from kivy.properties import (
     NumericProperty,
     ObjectProperty,
     OptionProperty,
+    ReferenceListProperty,
     StringProperty,
     VariableListProperty,
 )
@@ -541,11 +542,13 @@ class MDSliderHandle(
     and defaults to `[dp(10), dp(10), dp(10), dp(10)]`.
     """
 
-    size = ListProperty([dp(20), dp(20)])
+    width = NumericProperty(dp(20))
+    height = NumericProperty(dp(20))
+    size = ReferenceListProperty(width, height)
     """
     Handle size.
 
-    :attr:`size` is an :class:`~kivy.properties.ListProperty`
+    :attr:`size` is an :class:`~kivy.properties.ReferenceListProperty`
     and defaults to `[dp(20), dp(20)]`.
     """
 
@@ -639,11 +642,13 @@ class MDSliderValueLabel(MDLabel):
     .. versionadded:: 2.0.0
     """
 
-    size = ListProperty([dp(36), dp(36)])
+    width = NumericProperty(dp(36))
+    height = NumericProperty(dp(36))
+    size = ReferenceListProperty(width, height)
     """
     Container size for the label value.
 
-    :attr:`handle_anim_transition` is an :class:`~kivy.properties.ListProperty`
+    :attr:`size` is an :class:`~kivy.properties.ReferenceListProperty`
     and defaults to `[dp(36), dp(36)]`.
     """
 

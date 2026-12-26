@@ -1182,6 +1182,12 @@ class MDLabel(
         if self._canvas_bg:
             self._canvas_bg.size = size
 
+    def on_radius(self, instance_label, radius: list) -> None:
+        """Fired when the :attr:`radius` value changes."""
+
+        if self._canvas_bg:
+            self._canvas_bg.radius = radius
+
     def update_canvas_bg_pos(self, instance_label, pos: list) -> None:
         if self._canvas_bg:
             self._canvas_bg.pos = pos

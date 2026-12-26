@@ -687,7 +687,8 @@ class MDTooltipRich(
 
         super().on_leave()
 
-        if self._tooltip:
+        # A closed tooltip is also left with the next mouse move.
+        if self._tooltip and self.parent:
             Clock.schedule_once(self._tooltip.animation_tooltip_dismiss)
 
     def dismiss(self) -> None:

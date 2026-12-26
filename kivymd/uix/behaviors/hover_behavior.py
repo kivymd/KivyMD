@@ -152,6 +152,7 @@ from kivy.logger import Logger
 from kivy.properties import BooleanProperty, ObjectProperty
 from kivy.uix.relativelayout import RelativeLayout
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.stencilview import StencilView
 from kivy.uix.widget import Widget
 
 # All widgets with the hover behavior, in the order they were created.
@@ -225,11 +226,22 @@ def _update_hover_widgets(window, pos):
                 if not x - 1 <= mouse[0] <= x + widget.width + 1:
                     continue
 
+        hover_visible = widget.hover_visible
         widget.on_mouse_update(window, pos)
 
-        if not (hovering and widget.hovering):
+        if not (
+            hovering
+            and widget.hovering
+            and hover_visible == widget.hover_visible
+        ):
             # `on_enter` and `on_leave` can move the widgets.
             positions = _MousePositions({window: pos, None: None})
+
+
+def _leave_hover_widgets(window):
+    """Calls the widgets when the mouse leaves the window."""
+
+    _update_hover_widgets(window, (float("-inf"), float("-inf")))
 
 
 class HoverBehavior:
@@ -296,7 +308,10 @@ class HoverBehavior:
         _hover_widgets[self] = None
         # Bind mouse position updates globally. Only the first widget does it,
         # `bind` skips a function that is already bound.
-        Window.bind(mouse_pos=_update_hover_widgets)
+        Window.bind(
+            mouse_pos=_update_hover_widgets,
+            on_cursor_leave=_leave_hover_widgets,
+        )
 
         super().__init__(*args, **kwargs)
 
@@ -324,83 +339,60 @@ class HoverBehavior:
         or exited.
         """
 
-        if not self.allow_hover or not self.get_root_window():
-            return
-
         pos = args[1]
+        self.hovering = bool(
+            self.allow_hover
+            and self.get_root_window()
+            and self.is_mouse_inside_widget(pos)
+        )
+        visible = self.hovering and self._is_visible_at(pos)
 
-        # Check if mouse is within widget.
-        if not self.is_mouse_inside_widget(pos):
-            # If previously hovering — fire leave event.
-            if self.hovering:
-                self.hovering = False
-                self.enter_point = None
-
-                if self.hover_visible:
-                    self.hover_visible = False
-                    self.dispatch("on_leave")
-
+        if visible == self.hover_visible:
             return
 
-        # Already hovering — nothing new to do.
-        if self.hovering:
-            return
+        self.hover_visible = visible
+        self.enter_point = pos if visible else None
+        self.dispatch("on_enter" if visible else "on_leave")
 
-        # Mouse just entered the widget area.
-        self.hovering = True
-        self.hover_visible = True
+    def _is_visible_at(self, pos):
+        """
+        Check if the part of the widget under the mouse is visible: it isn't
+        outside a parent and there is no other widget of the window on it.
+        """
 
-        # Optional: check if the widget is actually visible in hierarchy.
-        if self.allow_hover:
-            widget = self
+        widget, parent = self, self.parent
 
-            while True:
-                parent = widget.parent
+        while isinstance(parent, Widget):
+            # A widget that is already active can go beyond the borders of its
+            # parents, except those that cut it off, like a `ScrollView`.
+            if not self.hover_visible or isinstance(parent, StencilView):
+                x, y = parent.to_window(*parent.pos)
 
-                if not parent:
-                    break
+                if not (
+                    x <= pos[0] <= x + parent.width
+                    and y <= pos[1] <= y + parent.height
+                ):
+                    return False
 
-                try:
-                    # Convert parent position to window coordinates and check
-                    # overlap.
-                    parent_x, parent_y = parent.to_window(*parent.pos)
+            widget, parent = parent, parent.parent
 
-                    if not (
-                        parent_x <= pos[0] <= parent_x + parent.width
-                        and parent_y <= pos[1] <= parent_y + parent.height
-                    ):
-                        self.hover_visible = False
-
-                        break
-                except Exception:
-                    break
-
-                widget = parent
-
-            # Additionally, check if widget is covered by a sibling
-            # (e.g., modal).
-            parent = widget.parent
-
-            if parent:
-                for child in parent.children:
-                    if child == widget:
-                        break
-
-                    if isinstance(child, Widget):
-                        cx, cy = child.to_window(*child.pos)
-
-                        if (
-                            cx <= pos[0] <= cx + child.width
-                            and cy <= pos[1] <= cy + child.height
-                        ):
-                            self.hover_visible = False
-
-                            break
-
-        # Fire enter event if visible.
+        # Its own tooltip can be on an active widget.
         if self.hover_visible:
-            self.enter_point = pos
-            self.dispatch("on_enter")
+            return True
+
+        for child in parent.children:
+            if child is widget:
+                break
+
+            x, y = child.to_window(*child.pos)
+
+            if (
+                x <= pos[0] <= x + child.width
+                and y <= pos[1] <= y + child.height
+            ):
+                return False
+
+        return True
 
     def on_enter(self):
         """Fired when mouse enter the bbox of the widget."""

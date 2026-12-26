@@ -172,7 +172,9 @@ class TestHoverBehavior(MDApp):
         self.stop()
 
     def on_start(self):
-        Clock.schedule_once(self.check, 1.2)
+        # Timers also count the time the application took to start, so this one
+        # is created in the first frame.
+        Clock.schedule_once(lambda dt: Clock.schedule_once(self.check, 1.2))
 
 
 if __name__ == "__main__":

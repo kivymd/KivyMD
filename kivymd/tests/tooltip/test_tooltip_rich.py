@@ -1,6 +1,6 @@
 """
-Test that a rich tooltip opens and closes, and that a plain tooltip without a
-text doesn't open.
+Test that a rich tooltip opens and closes once, and that a plain tooltip
+without a text doesn't open.
 
 The application is stopped automatically after successful verification.
 """
@@ -45,6 +45,8 @@ class TooltipTestButton(MDTooltip, MDIconButton):
 
 
 class TestTooltipRich(MDApp):
+    times_closed = 0
+
     def build(self):
         return Builder.load_string(KV)
 
@@ -54,15 +56,24 @@ class TestTooltipRich(MDApp):
         button.dispatch("on_enter")
 
     def close_rich(self, button):
-        assert self.root.ids.rich.parent is Window
+        rich = self.root.ids.rich
+        assert rich.parent is Window
 
-        self.root.ids.rich.dismiss()
+        # The mouse is on the tooltip, like after a click on its button.
+        Window.mouse_pos = rich.center
+        rich.dismiss()
 
     def open_empty(self, button):
+        self.times_closed += 1
         self.root.ids.empty_button.dispatch("on_enter")
+        Clock.schedule_once(self.move_mouse)
         Clock.schedule_once(self.check_closed, 1)
 
+    def move_mouse(self, dt):
+        Window.mouse_pos = (1, 1)
+
     def check_closed(self, dt):
+        assert self.times_closed == 1
         assert self.root.ids.rich.parent is None
         assert self.root.ids.empty.parent is None
 

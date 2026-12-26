@@ -1493,6 +1493,7 @@ API break
         .. code-block:: python
 
             from kivymd.app import MDApp
+            from kivymd.icon_definitions import md_icons
             from kivymd.uix.divider import MDDivider
             from kivymd.uix.label import MDIcon
             from kivymd.uix.screen import MDScreen

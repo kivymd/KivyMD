@@ -135,7 +135,7 @@ Example
 
                 def on_start(self):
                     for style in ("elevated", "filled", "outlined"):
-                        self.root..get_ids().box.add_widget(
+                        self.root.get_ids().box.add_widget(
                             MyCard(
                                 MDRelativeLayout(
                                     MDIconButton(
@@ -333,10 +333,12 @@ that inherits from the :class:`~MDCardSwipe` class:
 
         MDCardSwipeFrontBox:
 
-            OneLineListItem:
+            MDListItem:
                 id: content
-                text: root.text
-                _no_ripple_effect: True
+                ripple_effect: False
+
+                MDListItemSupportingText:
+                    text: root.text
 
 .. code-block:: python
 

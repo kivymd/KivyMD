@@ -30,17 +30,23 @@ AnchorLayout
 
             from kivy.uix.anchorlayout import AnchorLayout
             from kivy.graphics import Color, Rectangle
-            from kivy.app import App
+            from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     layout = AnchorLayout()
 
                     with layout.canvas:
-                        Color(*self.theme_cls.primary_color)
+                        Color(*self.theme_cls.primaryColor)
                         self.rect = Rectangle(pos=layout.pos, size=layout.size)
 
+                    layout.bind(pos=self.update_rect, size=self.update_rect)
+
                     return layout
+
+                def update_rect(self, layout, value):
+                    self.rect.pos = layout.pos
+                    self.rect.size = layout.size
 
             MyApp().run()
 
@@ -63,7 +69,7 @@ MDAnchorLayout
             from kivymd.uix.anchorlayout import MDAnchorLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return MDAnchorLayout(
                         md_bg_color=self.theme_cls.primaryColor
@@ -90,7 +96,7 @@ IOSAnchorLayout
             from kivymd.uix.anchorlayout import IOSAnchorLayout
             from kivymd.app import MDApp
 
-            class MyApp(App):
+            class MyApp(MDApp):
                 def build(self):
                     return IOSAnchorLayout(
                         bg_color=self.theme_cls.primaryColor

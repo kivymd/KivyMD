@@ -735,7 +735,7 @@ class ThemeManager(EventDispatcher, DynamicColor):
 
                         LabelBase.register(
                             name="nasalization",
-                            fn_regular="/Users/urijivanov/Projects/Dev/MyGithub/Articles/StarTest/data/font/nasalization-rg.ttf",
+                            fn_regular="nasalization.ttf",
                         )
 
                         self.theme_cls.font_styles["nasalization"] = {

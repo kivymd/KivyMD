@@ -107,9 +107,6 @@ For example, let's create a button with a rectangular elevation effect:
                         MDScreen(
                             ElevationWidget(
                                 pos_hint={"center_x": .5, "center_y": .6},
-                                theme_elevation_level="Custom",
-                                theme_shadow_softness="Custom",
-                                theme_shadow_softness="Custom",
                                 shadow_softness=4,
                                 elevation_level=4,
                                 shadow_offset=(0, -6),
@@ -171,7 +168,7 @@ Similarly, create a circular button:
 
 
             MDScreen:
-                 md_bg_color: self.theme_cls.backgroundColor
+                md_bg_color: self.theme_cls.backgroundColor
 
                 CircularElevationButton:
                     pos_hint: {"center_x": .5, "center_y": .6}

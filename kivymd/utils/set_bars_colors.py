@@ -35,37 +35,56 @@ def set_bars_colors(
         KV = '''
         MDBoxLayout:
             orientation: "vertical"
+            md_bg_color: self.theme_cls.backgroundColor
 
             MDTopAppBar:
-                title: "MDTopAppBar"
+                type: "small"
 
-            MDBottomNavigation:
-                panel_color: app.theme_cls.primary_color
-                text_color_active: .2, .2, .2, 1
-                text_color_normal: .9, .9, .9, 1
-                use_text: False
+                MDTopAppBarTitle:
+                    text: "MDTopAppBar"
 
-                MDBottomNavigationItem:
-                    icon: 'gmail'
+            Widget:
 
-                MDBottomNavigationItem:
-                    icon: 'twitter'
+            MDNavigationBar:
 
-                MDBottomNavigationItem:
-                    icon: 'youtube'
+                MDNavigationItem:
+                    active: True
+
+                    MDNavigationItemIcon:
+                        icon: "gmail"
+
+                    MDNavigationItemLabel:
+                        text: "Mail"
+
+                MDNavigationItem:
+
+                    MDNavigationItemIcon:
+                        icon: "twitter"
+
+                    MDNavigationItemLabel:
+                        text: "Twitter"
+
+                MDNavigationItem:
+
+                    MDNavigationItemIcon:
+                        icon: "youtube"
+
+                    MDNavigationItemLabel:
+                        text: "YouTube"
         '''
 
 
         class Test(MDApp):
             def build(self):
+                self.theme_cls.theme_style = "Dark"
                 self.set_bars_colors()
                 return Builder.load_string(KV)
 
             def set_bars_colors(self):
                 set_bars_colors(
-                    self.theme_cls.primary_color,  # status bar color
-                    self.theme_cls.primary_color,  # navigation bar color
-                    "Light",                       # icons color of status bar
+                    self.theme_cls.surfaceColor,  # status bar color
+                    self.theme_cls.surfaceContainerColor,  # navigation bar color
+                    "Light",  # icons color of status bar
                 )
 
 
@@ -80,9 +99,9 @@ def set_bars_colors(
 
         def set_bars_colors(self):
             set_bars_colors(
-                self.theme_cls.primary_color,  # status bar color
-                self.theme_cls.primary_color,  # navigation bar color
-                "Dark",                        # icons color of status bar
+                self.theme_cls.surfaceColor,  # status bar color
+                self.theme_cls.surfaceContainerColor,  # navigation bar color
+                "Dark",  # icons color of status bar
             )
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/status-bar-color-dark.png

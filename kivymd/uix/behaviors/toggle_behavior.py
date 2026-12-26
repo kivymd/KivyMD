@@ -129,14 +129,9 @@ example:
 You can inherit the ``MyToggleButton`` class only from the following classes
 ----------------------------------------------------------------------------
 
-- :class:`~kivymd.uix.button.MDRaisedButton`
-- :class:`~kivymd.uix.button.MDFlatButton`
-- :class:`~kivymd.uix.button.MDRectangleFlatButton`
-- :class:`~kivymd.uix.button.MDRectangleFlatIconButton`
-- :class:`~kivymd.uix.button.MDRoundFlatButton`
-- :class:`~kivymd.uix.button.MDRoundFlatIconButton`
-- :class:`~kivymd.uix.button.MDFillRoundFlatButton`
-- :class:`~kivymd.uix.button.MDFillRoundFlatIconButton`
+- :class:`~kivymd.uix.button.button.MDButton`
+- :class:`~kivymd.uix.button.button.MDIconButton`
+- :class:`~kivymd.uix.button.button.MDFabButton`
 """
 
 __all__ = ("MDToggleButtonBehavior",)

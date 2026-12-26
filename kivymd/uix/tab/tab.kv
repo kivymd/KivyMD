@@ -44,7 +44,13 @@
 <MDTabsItemIcon>
     pos_hint: {"center_x": .5}
     theme_icon_color: "Custom"
-    icon_color: self.theme_cls.onSurfaceVariantColor
+    icon_color:
+        [ \
+        inactive + (active - inactive) * self._active \
+        for inactive, active in zip( \
+        self.theme_cls.onSurfaceVariantColor, self.theme_cls.primaryColor \
+        ) \
+        ]
 
 
 <MDTabsItemText>
@@ -54,7 +60,13 @@
     font_style: "Title"
     role: "small"
     theme_text_color: "Custom"
-    text_color: self.theme_cls.onSurfaceVariantColor
+    text_color:
+        [ \
+        inactive + (active - inactive) * self._active \
+        for inactive, active in zip( \
+        self.theme_cls.onSurfaceVariantColor, self.theme_cls.primaryColor \
+        ) \
+        ]
 
 
 <MDTabsItem>

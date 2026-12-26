@@ -3059,7 +3059,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
     def _on_anim_complete(self, anim, instance):
         self._animating = False
 
-    def _on_item_release(self, item, touch):
+    def _on_item_release(self, item, *args):
         if self.disabled or item is self.current_item:
             return
 

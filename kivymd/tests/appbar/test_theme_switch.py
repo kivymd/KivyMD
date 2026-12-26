@@ -28,24 +28,25 @@ class TestThemeSwitch(MDApp):
             lambda dt: Clock.schedule_once(self.switch_theme, 2)
         )
 
-    def get_brightness(self):
-        return self.appbar.export_as_image().texture.pixels[0]
+    def get_color(self, appbar):
+        # Don't read the pixels: the mock backend (used in CI on macOS) does
+        # not draw anything.
+        return appbar.canvas.get_group("md-top-app-bar-color")[0].rgba
 
     def switch_theme(self, *args):
-        self.dark = self.get_brightness()
-        assert self.dark == round(self.theme_cls.surfaceColor[0] * 255)
+        self.dark = self.theme_cls.surfaceColor
+        assert self.get_color(self.appbar) == self.dark
         self.theme_cls.switch_theme()
-        self.light = round(self.theme_cls.surfaceColor[0] * 255)
+        self.light = self.theme_cls.surfaceColor
         Clock.schedule_once(self.check_transition, 0.5)
         Clock.schedule_once(self.check_result, 2)
 
     def check_transition(self, *args):
-        assert self.dark < self.get_brightness() < self.light
+        assert self.dark[0] < self.get_color(self.appbar)[0] < self.light[0]
 
     def check_result(self, *args):
-        assert self.get_brightness() == self.light
-        pixels = self.custom_appbar.export_as_image().texture.pixels
-        assert tuple(pixels[:4]) == (255, 0, 0, 255)
+        assert self.get_color(self.appbar) == self.light
+        assert self.get_color(self.custom_appbar) == [1, 0, 0, 1]
         self.stop()
 
 

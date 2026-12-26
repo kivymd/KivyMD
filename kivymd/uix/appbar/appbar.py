@@ -875,8 +875,10 @@ class MDTopAppBar(
     _trailing_button_container = ObjectProperty()
     _leading_button_container = ObjectProperty()
     _appbar_title = ObjectProperty()
+    _surface_color = ColorProperty()
 
     def __init__(self, *args, **kwargs):
+        self.bind(theme_cls=self._bind_surface_color)
         super().__init__(*args, **kwargs)
 
     def add_widget(self, widget, *args, **kwargs):
@@ -898,6 +900,20 @@ class MDTopAppBar(
             )
         else:
             return super().add_widget(widget)
+
+    def _bind_surface_color(self, instance, theme_cls) -> None:
+        self._surface_color = theme_cls.surfaceColor
+        theme_cls.bind(surfaceColor=self._update_surface_color)
+
+    def _update_surface_color(self, theme_cls, color: list) -> None:
+        if self.get_root_window() and theme_cls.theme_style_switch_animation:
+            Animation(
+                _surface_color=color,
+                d=theme_cls.theme_style_switch_animation_duration,
+                t="linear",
+            ).start(self)
+        else:
+            self._surface_color = color
 
     def _add_title(self, widget):
         if self.type == "small":

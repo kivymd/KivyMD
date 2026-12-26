@@ -432,6 +432,7 @@ class MDTooltip(TouchBehavior):
                 Clock.unschedule(touch.ud["event"])
             except KeyError:
                 pass
+
             self.on_leave()
 
     def adjust_tooltip_position(self) -> tuple:
@@ -441,6 +442,7 @@ class MDTooltip(TouchBehavior):
         """
 
         pos = self.to_window(self.center_x, self.center_y)
+
         if not self.shift_right and not self.shift_left:
             x = pos[0] - (self._tooltip.width / 2)
         else:
@@ -463,6 +465,7 @@ class MDTooltip(TouchBehavior):
             # of the screen.
             if x < 0:
                 x = "10dp"
+
         # If the tooltip position is below bottom the screen border.
         if y < 0:
             y = dp(10)
@@ -470,6 +473,7 @@ class MDTooltip(TouchBehavior):
         else:
             if Window.height - self._tooltip.height < y:
                 y = Window.height - (self._tooltip.height + dp(10))
+
         return x, y
 
     def display_tooltip(self, *args) -> None:
@@ -483,6 +487,7 @@ class MDTooltip(TouchBehavior):
             return
 
         Window.add_widget(self._tooltip)
+
         x, y = self.adjust_tooltip_position()
         self._tooltip.pos = (x, y)
 

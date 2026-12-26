@@ -410,7 +410,10 @@ class MDSharedAxisTransition(MDTransitionBase):
 
     def _force_layout(self, widget) -> None:
         if hasattr(widget, "do_layout"):
-            widget.do_layout()
+            try:
+                widget.do_layout()
+            except Exception as e:
+                pass
         for child in widget.children:
             self._force_layout(child)
 

@@ -563,7 +563,7 @@ __all__ = [
     "MDCheckbox",
     "MDSwitch",
     "IOSSwitch",
-    "BaseSwitch",
+    "MDBaseSwitch",
     "ActiveBehavior",
 ]
 
@@ -603,7 +603,7 @@ with open(
     Builder.load_string(kv_file.read())
 
 
-class BaseSwitch:
+class MDBaseSwitch:
     """Base class for MD and iOS switches."""
 
     thumb_color_active = ColorProperty(None)
@@ -1104,7 +1104,7 @@ class Thumb(CircularRippleBehavior, ButtonBehavior, MDFloatLayout):
 
 
 class MDSwitch(
-    BaseSwitch,
+    MDBaseSwitch,
     ActiveBehavior,
     StateLayerBehavior,
     ButtonBehavior,
@@ -1114,7 +1114,7 @@ class MDSwitch(
     Switch class.
 
     For more information, see in the
-    :class:`~BaseSwitch` and
+    :class:`~MDBaseSwitch` and
     :class:`~ActiveBehavior` and
     :class:`~kivymd.uix.behaviors.state_layer_behavior.StateLayerBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and
@@ -1390,7 +1390,7 @@ class IOSThumb(IOSGlassBehavior, ThemableBehavior, FloatLayout):
 
 
 class IOSSwitch(
-    BaseSwitch,
+    MDBaseSwitch,
     ThemableBehavior,
     ActiveBehavior,
     ButtonBehavior,
@@ -1402,7 +1402,7 @@ class IOSSwitch(
     .. versionadded:: 2.0.1
 
     For more information, see in the
-    :class:`~BaseSwitch` and
+    :class:`~MDBaseSwitch` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~ActiveBehavior` and
     :class:`~kivy.uix.behaviors.ButtonBehavior` and

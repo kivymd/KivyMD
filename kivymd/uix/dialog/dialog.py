@@ -743,7 +743,7 @@ with open(
     Builder.load_string(kv_file.read())
 
 
-class BaseDialog:
+class MDBaseDialog:
     def on_pre_open(self, *args) -> None:
         """Fired when a dialog pre opened."""
 
@@ -760,14 +760,14 @@ class BaseDialog:
 # ----------------------------------- MD ----------------------------------
 
 
-class MDDialog(MDCard, MotionDialogBehavior, BaseDialog):
+class MDDialog(MDCard, MotionDialogBehavior, MDBaseDialog):
     """
     Dialog class.
 
     For more information, see in the
     :class:`~kivymd.uix.card.card.MDCard` and
     :class:`~kivymd.uix.behaviors.motion_behavior.MotionDialogBehavior`
-    :class:`~BaseDialog`
+    :class:`~MDBaseDialog`
     classes documentation.
 
     :Events:
@@ -960,7 +960,7 @@ class IOSDialog(
     IOSButtonBehavior,
     ScaleBehavior,
     StencilBehavior,
-    BaseDialog,
+    MDBaseDialog,
     FloatLayout,
 ):
     """
@@ -974,7 +974,7 @@ class IOSDialog(
     :class:`~kivymd.uix.behaviors.ios.button_behavior.IOSButtonBehavior` and,
     :class:`~kivymd.uix.behaviors.scale_behavior.ScaleBehavior` and,
     :class:`~kivymd.uix.behaviors.stencil_behavior.StencilBehavior` and,
-    :class:`~BaseDialog`, and
+    :class:`~MDBaseDialog`, and
     :class:`~kivy.uix.floatlayout.FloatLayout`
     classes documentation.
 

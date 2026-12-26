@@ -246,6 +246,7 @@ class MotionExtendedFabButtonBehavior(MotionBase):
 
         def collapse(*args):
             if self._label and self._icon:
+                self._stop_motion()
                 Animation(_x=0, d=self.hide_duration).start(self)
                 anim = Animation(
                     width=dp(56), d=self.hide_duration, t=self.hide_transition
@@ -260,8 +261,10 @@ class MotionExtendedFabButtonBehavior(MotionBase):
 
         def expand(*args):
             if self._label and self._icon:
+                self._stop_motion()
                 anim = Animation(
-                    width=self.width
+                    # `_x` is only 0 if the button is completely collapsed.
+                    width=(dp(56) if self._x else self.width)
                     + self._label.texture_size[0]
                     + (dp(18) if self._icon else 0),
                     d=self.show_duration,
@@ -274,6 +277,18 @@ class MotionExtendedFabButtonBehavior(MotionBase):
                 ).start(self)
 
         Clock.schedule_once(expand)
+
+    def _stop_motion(self) -> None:
+        """
+        Stops a movement that is still running, so that the button doesn't
+        expand and collapse at the same time.
+        """
+
+        Animation.cancel_all(self, "width", "_x")
+
+        if self._anim_opacity:
+            self._anim_opacity.cancel(self._label)
+            self._anim_opacity = None
 
     def set_opacity_text_button(self, value: int) -> None:
         if self._label:

@@ -64,6 +64,7 @@ __all__ = ("TouchBehavior",)
 
 from functools import partial
 
+from kivy.base import EventLoop
 from kivy.clock import Clock
 from kivy.properties import NumericProperty
 
@@ -86,7 +87,7 @@ class TouchBehavior:
     def create_clock(self, widget, touch, *args):
         if self.collide_point(touch.x, touch.y):
             if "event" not in touch.ud:
-                callback = partial(self.on_long_touch, touch)
+                callback = partial(self._check_long_touch, touch)
                 Clock.schedule_once(callback, self.duration_long_touch)
                 touch.ud["event"] = callback
 
@@ -102,6 +103,16 @@ class TouchBehavior:
             if "event" in touch.ud:
                 Clock.unschedule(touch.ud["event"])
                 del touch.ud["event"]
+
+    def _check_long_touch(self, touch, *args):
+        # The finger can be lifted or moved away without an event for this
+        # widget, for example inside a `ScrollView`.
+        if (
+            touch in EventLoop.touches
+            and self.get_root_window()
+            and self.collide_point(*self.parent.to_widget(*touch.pos))
+        ):
+            self.on_long_touch(touch, *args)
 
     def on_long_touch(self, touch, *args):
         """Fired when the widget is pressed for a long time."""

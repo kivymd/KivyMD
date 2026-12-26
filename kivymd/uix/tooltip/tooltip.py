@@ -420,6 +420,8 @@ class MDTooltip(TouchBehavior):
     """
 
     _tooltip = None
+    # The finger that opened the tooltip on a mobile device.
+    _touch = None
 
     __events__ = ("on_open", "on_dismiss")
 
@@ -427,12 +429,13 @@ class MDTooltip(TouchBehavior):
         super().__init__(**kwargs)
 
     def delete_clock(self, widget, touch, *args):
-        if self.collide_point(touch.x, touch.y) and touch.grab_current:
-            try:
-                Clock.unschedule(touch.ud["event"])
-            except KeyError:
-                pass
+        super().delete_clock(widget, touch, *args)
 
+        if (
+            DEVICE_TYPE == "desktop"
+            and self.collide_point(touch.x, touch.y)
+            and touch.grab_current
+        ):
             self.on_leave()
 
     def adjust_tooltip_position(self) -> tuple:
@@ -542,10 +545,10 @@ class MDTooltip(TouchBehavior):
 
     def on_long_touch(self, touch, *args) -> None:
         if DEVICE_TYPE != "desktop":
-            Clock.schedule_once(self.display_tooltip, -1)
-            Clock.schedule_once(
-                self.animation_tooltip_show, self.tooltip_display_delay
-            )
+            # The finger can be lifted anywhere, also outside the widget.
+            self._touch = touch
+            Window.bind(on_touch_up=self._on_window_touch_up)
+            self.display_tooltip()
 
     def on_enter(self, *args) -> None:
         """Fired when mouse enter the bbox of the widget."""
@@ -562,12 +565,7 @@ class MDTooltip(TouchBehavior):
         """Fired when the mouse goes outside the widget border."""
 
         super().on_leave()
-
-        if self._tooltip and (
-            not isinstance(self._tooltip, MDTooltipRich)
-            or self._tooltip.auto_dismiss
-        ):
-            Clock.schedule_once(self.animation_tooltip_dismiss)
+        self._dismiss_tooltip()
 
     def on_open(self) -> None:
         """
@@ -582,6 +580,19 @@ class MDTooltip(TouchBehavior):
 
         .. versionadded:: 1.0.0
         """
+
+    def _on_window_touch_up(self, window, touch):
+        if touch is self._touch:
+            self._touch = None
+            Window.unbind(on_touch_up=self._on_window_touch_up)
+            self._dismiss_tooltip()
+
+    def _dismiss_tooltip(self):
+        if self._tooltip and (
+            not isinstance(self._tooltip, MDTooltipRich)
+            or self._tooltip.auto_dismiss
+        ):
+            Clock.schedule_once(self.animation_tooltip_dismiss)
 
     def _on_dismiss_anim_complete(self, *args):
         self.dispatch("on_dismiss")

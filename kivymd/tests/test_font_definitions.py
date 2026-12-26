@@ -14,3 +14,7 @@ def test_fonts_registration():
     ]
     for font in fonts:
         assert font in LabelBase._fonts.keys()
+
+
+if __name__ == "__main__":
+    test_fonts_registration()

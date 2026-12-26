@@ -23,7 +23,10 @@ class TestThemeSwitch(MDApp):
         )
 
     def on_start(self):
-        Clock.schedule_once(self.switch_theme, 2)
+        # Start to count the two seconds at the first frame.
+        Clock.schedule_once(
+            lambda dt: Clock.schedule_once(self.switch_theme, 2)
+        )
 
     def get_brightness(self):
         return self.appbar.export_as_image().texture.pixels[0]

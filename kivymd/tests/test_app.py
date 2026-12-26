@@ -1,21 +1,24 @@
-from kivy import lang
+"""
+Test that an application without a root widget starts and that it has a theme
+manager.
+
+The application is stopped automatically after successful verification.
+"""
+
 from kivy.clock import Clock
-from kivy.tests.common import GraphicUnitTest
 
 from kivymd.app import MDApp
 from kivymd.theming import ThemeManager
 
 
-class AppTest(GraphicUnitTest):
-    def test_start_raw_app(self):
-        lang._delayed_start = None
-        a = MDApp()
-        Clock.schedule_once(a.stop, 0.1)
-        a.run()
+class TestApp(MDApp):
+    def on_start(self):
+        Clock.schedule_once(self.check_theme_manager)
 
-    def test_theme_manager_existance(self):
-        lang._delayed_start = None
-        a = MDApp()
-        Clock.schedule_once(a.stop, 0.1)
-        a.run()
-        assert isinstance(a.theme_cls, ThemeManager)
+    def check_theme_manager(self, *args):
+        assert isinstance(self.theme_cls, ThemeManager)
+        self.stop()
+
+
+if __name__ == "__main__":
+    TestApp().run()

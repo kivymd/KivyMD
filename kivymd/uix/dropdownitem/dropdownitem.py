@@ -172,14 +172,14 @@ class MDDropDownItem(
     classes documentation.
     """
 
-    _drop_down_text = ObjectProperty()
+    _drop_down_text = ObjectProperty(rebind=True)
     _size = ListProperty()
 
     def add_widget(self, widget, *args, **kwargs):
         if isinstance(widget, MDDropDownItemText):
             self._drop_down_text = widget
+            widget.disabled = self.disabled
             widget.bind(text=self.update_text_item)
-            Clock.schedule_once(lambda x: self.on_disabled(self, self.disabled))
         else:
             return super().add_widget(widget)
 
@@ -197,15 +197,8 @@ class MDDropDownItem(
     def on_disabled(self, instance, value) -> None:
         """Fired when the values of :attr:`disabled` change."""
 
-        self._drop_down_text.disabled = value
-        drop_down_item_triangle_color = self.canvas.get_group(
-            "drop-down-item-triangle-color"
-        )[0]
-        drop_down_item_triangle_color.rgba = (
-            self._drop_down_text.disabled_color
-            if value
-            else self._drop_down_text.color
-        )
+        if self._drop_down_text:
+            self._drop_down_text.disabled = value
 
     def on__drop_down_text(self, instance, value) -> None:
         """Fired when the values of :attr:`_drop_down_text` change."""

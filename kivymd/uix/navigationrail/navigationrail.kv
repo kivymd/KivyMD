@@ -85,7 +85,10 @@
     size_hint_y: None
     height: 0
     halign: "center"
-    text_color: self.theme_cls.onSurfaceVariantColor
+    text_color:
+        self.theme_cls.onSurfaceColor \
+        if self._active else \
+        self.theme_cls.onSurfaceVariantColor
     font_style: "Label"
     role: "medium"
 

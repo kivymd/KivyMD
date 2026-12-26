@@ -1678,10 +1678,12 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
 
         if self._get_uid("cavoid") in touch.ud:
             return
+
         if self._touch is not touch:
             super().on_touch_move(touch)
 
             return self._get_uid() in touch.ud
+
         if touch.grab_current is not self:
             return True
 
@@ -1693,6 +1695,7 @@ class MDTabsCarousel(DeclarativeBehavior, Carousel):
                 distance = abs(touch.ox - touch.x)
             else:
                 distance = abs(touch.oy - touch.y)
+
             if distance > self.scroll_distance:
                 ev = self._change_touch_mode_ev
 
@@ -2022,6 +2025,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         Clock.schedule_once(self._check_panel_height)
 
     def add_widget(self, widget, *args, **kwargs):
@@ -2064,6 +2068,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
 
         if not dst:
             return
+
         if scroll_is_late and instance.center_x > bound_left:
             x = lsx + dst
         elif not scroll_is_late and instance.center_x < bound_right:
@@ -2337,6 +2342,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                                 by_attr,
                             ):
                                 tab_item.dispatch("on_release")
+
                                 break
                     else:
                         if get_match(
@@ -2350,6 +2356,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                             by_attr,
                         ):
                             tab_item.dispatch("on_release")
+
                             break
 
         if instance and isinstance(instance, MDTabsItem):
@@ -2378,6 +2385,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                                 ),
                             ):
                                 item_text_object = w
+
                                 break
                     else:
                         if isinstance(
@@ -2389,6 +2397,7 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                             ),
                         ):
                             item_text_object = child
+
                             break
         return item_text_object
 
@@ -3173,6 +3182,7 @@ class IOSBaseTabBar(ThemableBehavior, IOSButtonBehavior, FloatLayout):
             return
 
         tx, ty, tw, th, radius = self._get_indicator_geometry()
+
         if tw <= 0 or th <= 0:
             return
 

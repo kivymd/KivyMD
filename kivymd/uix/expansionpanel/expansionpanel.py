@@ -347,6 +347,7 @@ class MDExpansionPanelContent(
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
         self._update_full_height()
         self.fbind("height", self._update_full_height)
 
@@ -354,6 +355,7 @@ class MDExpansionPanelContent(
         # The widgets are transparent and over the header while they slide.
         if self._open_progress < 1:
             return False
+
         return super().on_touch_down(touch)
 
     def _update_full_height(self, *args):
@@ -480,6 +482,7 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
             # It's closed or closing. The application can have set `is_open`.
             if not self._content.parent:
                 self.is_open = False
+
             return
 
         def set_content_height(*args):
@@ -492,10 +495,12 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
                 on_complete=lambda *args: self.remove_widget(self._content)
             )
             anim_height.start(self._content)
+
             self.is_open = False
             self.dispatch("on_close")
 
         self._is_open_or_opening = False
+
         Animation.cancel_all(self._content, "opacity", "_open_progress")
         anim_opacity = Animation(
             opacity=0,
@@ -524,6 +529,7 @@ class MDExpansionPanel(DeclarativeBehavior, BoxLayout):
                 t=self.opening_transition,
                 d=self.opening_time,
             ).start(self._content)
+
             self.is_open = True
             self.dispatch("on_open")
 

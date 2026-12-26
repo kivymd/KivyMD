@@ -153,7 +153,7 @@ Equivalent
 """
 
 __all__ = (
-    "BaseScreen",
+    "MDBaseScreen",
     "MDScreen",
     "IOSScreen",
 )
@@ -170,7 +170,7 @@ from kivymd.uix.behaviors.ios.backgroundcolor_behavior import (
 from kivymd.uix.hero import MDHeroTo
 
 
-class BaseScreen(Screen):
+class MDBaseScreen(Screen):
     """
     Base Screen for :class:`~MDScreen` and :class:`~IOSScreen` classes.
 
@@ -220,7 +220,7 @@ class MDScreen(
     DeclarativeBehavior,
     ThemableBehavior,
     BackgroundColorBehavior,
-    BaseScreen,
+    MDBaseScreen,
     MDAdaptiveWidget,
 ):
     """
@@ -231,7 +231,7 @@ class MDScreen(
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.backgroundcolor_behavior.BackgroundColorBehavior` and
-    :class:`~BaseScreen` and
+    :class:`~MDBaseScreen` and
     :class:`~kivymd.uix.MDAdaptiveWidget`
     classes documentation.
     """
@@ -241,7 +241,7 @@ class IOSScreen(
     DeclarativeBehavior,
     ThemableBehavior,
     IOSBackgroundColorBehavior,
-    BaseScreen,
+    MDBaseScreen,
     MDAdaptiveWidget,
 ):
     """
@@ -254,7 +254,7 @@ class IOSScreen(
     :class:`~kivymd.uix.behaviors.declarative_behavior.DeclarativeBehavior` and
     :class:`~kivymd.theming.ThemableBehavior` and
     :class:`~kivymd.uix.behaviors.ios.backgroundcolor_behavior.IOSBackgroundColorBehavior` and
-    :class:`~BaseScreen` and
+    :class:`~MDBaseScreen` and
     :class:`~kivymd.uix.MDAdaptiveWidget`
     classes documentation.
     """

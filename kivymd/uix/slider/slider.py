@@ -121,6 +121,7 @@ __all__ = (
 )
 
 import os
+from decimal import Decimal
 
 from kivy.animation import Animation
 from kivy.clock import Clock
@@ -321,6 +322,11 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.bind(
+            min=self._update_points,
+            max=self._update_points,
+            step=self._update_points,
+        )
         Clock.schedule_once(self._update_state_layer_pos, 0.5)
         Clock.schedule_once(self.on_size)
 
@@ -343,52 +349,38 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
     def update_points(self, instance, step) -> None:
         """Draws the step points on the slider."""
 
-        def update_points(*args):
-            y = (
-                self.center_y
-                if self.orientation == "horizontal"
-                else self.center_x
-            ) - self.track_active_width / 2
-            slider_length = (
-                self.width if self.orientation == "horizontal" else self.height
-            ) - self.padding * 2
-            slider_max_value = int(self.max)
-            multiplier = (
-                slider_length / slider_max_value if slider_max_value > 0 else 0
-            )
-            active_track_width = (
-                (
-                    self.width
-                    if self.orientation == "horizontal"
-                    else self.height
-                )
-                - self.padding * 2
-            ) * self.value_normalized
+        horizontal = self.orientation == "horizontal"
+        track_start = (self.x if horizontal else self.y) + self.padding
+        track_length = (
+            self.width if horizontal else self.height
+        ) - self.padding * 2
+        track_center = (
+            self.center_y if horizontal else self.center_x
+        ) - self.track_active_width / 2
+        active_points = []
+        inactive_points = []
 
-            step_int = max(1, int(step)) if step > 0 else 1
+        if step > 0 and self.max > self.min:
+            step_normalized = step / (self.max - self.min)
 
-            for i in range(0, slider_max_value + 1, step_int):
-                x = i * multiplier
-                if x < active_track_width:
-                    points = self._inactive_points
-                else:
-                    points = self._active_points
-                if self.orientation == "vertical":
-                    points.append(y)
-                points.append(
-                    (self.x if self.orientation == "horizontal" else self.y)
-                    + x
-                    + self.padding
-                    + (
-                        self.ids.handle_container.width / 2
-                        if i != self.max and i
-                        else 0
+            # Points that touch each other would be a line.
+            if step_normalized * track_length >= self.step_point_size * 2:
+                for i in range(round(1 / step_normalized) + 1):
+                    position = min(i * step_normalized, 1)
+                    point = track_start + track_length * position
+                    points = (
+                        inactive_points
+                        if position < self.value_normalized
+                        else active_points
                     )
-                )
-                if self.orientation == "horizontal":
-                    points.append(y)
+                    points.extend(
+                        (point, track_center)
+                        if horizontal
+                        else (track_center, point)
+                    )
 
-        Clock.schedule_once(update_points)
+        self._active_points = active_points
+        self._inactive_points = inactive_points
 
     def on_size(self, *args) -> None:
         """Fired when the widget is resized."""
@@ -445,7 +437,7 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
         if self._value_label and self._value_container:
             # FIXME: I do not know how else I can update the texture.
             self._value_label.text = ""
-            self._value_label.text = f"{int(self.value)}"
+            self._value_label.text = self._get_value_text()
             self._value_label.texture_update()
             label_value_rect = self._value_container.canvas.get_group(
                 "md-slider-label-value-rect"
@@ -500,11 +492,23 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
                 d=self.value_container_hide_anim_duration,
             ).start(self)
 
-    def _update_points(self, *args) -> None:
+    def _get_value_text(self) -> str:
+        """Returns the value with as many decimals as the step has."""
+
+        decimals = 0
+
         if self.step:
-            self._active_points = []
-            self._inactive_points = []
-            self.update_points(self, self.step)
+            for number in (self.min, self.step):
+                exponent = Decimal(str(number)).normalize().as_tuple().exponent
+                decimals = max(decimals, -exponent)
+
+        if not decimals:
+            return f"{int(self.value)}"
+
+        return f"{self.value:.{min(decimals, 3)}f}"
+
+    def _update_points(self, *args) -> None:
+        self.update_points(self, self.step)
 
     def _update_state_layer_pos(self, *args):
         if self._handle:

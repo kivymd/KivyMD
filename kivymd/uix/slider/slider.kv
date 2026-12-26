@@ -107,14 +107,14 @@
         size: self.minimum_size
         pos:
             ( \
-            root.value_pos[0] \
+            root.value_pos[0] - self.width / 2 \
             + (root.width - root.padding * 2) * root._handle_offset, \
             root.center_y - self.height / 2 - root.track_active_width / 2 \
             ) \
             if root.orientation == "horizontal" else \
             ( \
             root.center_x - self.width / 2 - root.track_active_width / 2, \
-            root.value_pos[1] - root.track_active_width / 2 \
+            root.value_pos[1] - self.height / 2 \
             + (root.height - root.padding * 2) * root._handle_offset \
             )
 
@@ -211,6 +211,7 @@
     font_style: "Label"
     role: "medium"
     size_hint: None, None
+    text_size: None, None
     theme_text_color: "Custom"
     text_color: self.theme_cls.onPrimaryColor
     halign: "center"

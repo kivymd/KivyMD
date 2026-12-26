@@ -46,8 +46,8 @@ Usage of tooltip plain
 
                 MDTooltipPlain:
                     text:
-                        "Grant value is calculated using the closing stock price \\n"
-                        "from the day before the grant date. Amounts do not \\n"
+                        "Grant value is calculated using the closing stock price \\\\n" \\
+                        "from the day before the grant date. Amounts do not \\\\n" \\
                         "reflect tax witholdings."
 
 
@@ -105,8 +105,8 @@ Usage of tooltip plain
                     self.widgets = [
                         MDTooltipPlain(
                             text=(
-                                "Grant value is calculated using the closing stock price \n"
-                                "from the day before the grant date. Amounts do not \n"
+                                "Grant value is calculated using the closing stock price \\n"
+                                "from the day before the grant date. Amounts do not \\n"
                                 "reflect tax witholdings."
                             ),
                         )
@@ -184,8 +184,8 @@ Usage of tooltip rich
 
                     MDTooltipRichSupportingText:
                         text:
-                            "Grant value is calculated using the closing stock price \\n"
-                            "from the day before the grant date. Amounts do not \\n"
+                            "Grant value is calculated using the closing stock price \\\\n" \\
+                            "from the day before the grant date. Amounts do not \\\\n" \\
                             "reflect tax witholdings."
 
                     MDTooltipRichActionButton:
@@ -259,8 +259,8 @@ Usage of tooltip rich
                             ),
                             MDTooltipRichSupportingText(
                                 text=(
-                                    "Grant value is calculated using the closing stock price \n"
-                                    "from the day before the grant date. Amounts do not \n"
+                                    "Grant value is calculated using the closing stock price \\n"
+                                    "from the day before the grant date. Amounts do not \\n"
                                     "reflect tax witholdings."
                                 ),
                             ),
@@ -475,7 +475,11 @@ class MDTooltip(TouchBehavior):
     def display_tooltip(self, *args) -> None:
         """Adds a tooltip widget to the screen and animates its display."""
 
-        if not self._tooltip or self._tooltip.parent or not self._tooltip.text:
+        if not self._tooltip or self._tooltip.parent:
+            return
+
+        # Only the plain tooltip has a text of its own.
+        if isinstance(self._tooltip, MDTooltipPlain) and not self._tooltip.text:
             return
 
         Window.add_widget(self._tooltip)

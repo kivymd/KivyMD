@@ -126,6 +126,18 @@
         size_hint: None, None
         size: self.minimum_size
         pos_hint: {"center_x": .5}
+        y:
+            { \
+            "top": \
+            ( \
+            root.fab_button.y - dp(56) if root.fab_button else \
+            root.menu_button.y - dp(56) if root.menu_button else \
+            root.height - dp(24 if root.type == "unselected" else 12) \
+            ) \
+            - self.height, \
+            "center": (root.height - self.height) / 2, \
+            "bottom": dp(56), \
+            }[root.anchor]
         spacing:
             { \
             "selected": "12dp", \

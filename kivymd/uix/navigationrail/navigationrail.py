@@ -529,15 +529,6 @@ class MDNavigationRailItemLabel(ScaleBehavior, MDLabel):
 
     _active = BooleanProperty(False)
 
-    def on__active(self, instance, value) -> None:
-        """Fired when the :attr:`_active` value changes."""
-
-        self.text_color = (
-            self.theme_cls.onSurfaceColor
-            if value
-            else self.theme_cls.onSurfaceVariantColor
-        )
-
 
 class MDNavigationRailItem(
     DeclarativeBehavior,

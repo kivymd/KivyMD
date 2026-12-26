@@ -23,6 +23,14 @@
                 self.x, self.y + dp(8)
         Color:
             group: "drop-down-item-triangle-color"
+            rgba:
+                ( \
+                self._drop_down_text.disabled_color \
+                if self.disabled else \
+                self._drop_down_text.color \
+                ) \
+                if self._drop_down_text else \
+                self.theme_cls.transparentColor
         Triangle:
             points:
                 [ \

@@ -8,3 +8,7 @@ def test_icons_have_size():
         assert len(icon_value) == 1
         lbl.refresh()
         assert lbl.get_extents(icon_value) is not None
+
+
+if __name__ == "__main__":
+    test_icons_have_size()

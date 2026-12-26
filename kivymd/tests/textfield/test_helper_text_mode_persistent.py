@@ -45,10 +45,11 @@ class TestHelperTextModePersistent(MDApp):
         return Builder.load_string(KV)
 
     def check_helper_text_without_focus(self, *args):
+        assert self.root.ids.field._helper_text_label.texture_size != [0, 0]
+
         if self.root.ids.field.focus:
             self.stop()
-
-        assert self.root.ids.field._helper_text_label.texture_size != [0, 0]
+            return
 
         self.root.ids.field.focus = True
         Clock.schedule_once(self.check_helper_text_without_focus, 5)

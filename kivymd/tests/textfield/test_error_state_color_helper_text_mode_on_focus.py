@@ -59,6 +59,7 @@ class TestErrorStateColorHelperTextModeOnFocus(MDApp):
 
         if self.state == "checked":
             self.stop()
+            return
 
         if field.focus:
             field.focus = False
@@ -70,7 +71,10 @@ class TestErrorStateColorHelperTextModeOnFocus(MDApp):
         Clock.schedule_once(self.check_helper_text_focus, 2)
 
     def on_start(self):
-        Clock.schedule_once(self.check_helper_text_focus, 2)
+        # Start to count the two seconds at the first frame.
+        Clock.schedule_once(
+            lambda dt: Clock.schedule_once(self.check_helper_text_focus, 2)
+        )
 
 
 if __name__ == "__main__":

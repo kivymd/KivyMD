@@ -6,7 +6,6 @@ value. It verifies that each layout adds the background color instruction
 to its canvas and that the rendered color matches the specified value.
 """
 
-import asynckivy
 from kivy.clock import Clock
 
 from kivymd.app import MDApp
@@ -27,7 +26,7 @@ class TestMdBgColorLayouts(MDApp):
     def build(self):
         return MDScreen()
 
-    async def generate_layouts(self):
+    def on_start(self):
         for layout in [
             MDBoxLayout,
             MDRelativeLayout,
@@ -41,21 +40,20 @@ class TestMdBgColorLayouts(MDApp):
             MDFloatLayout,
             MDAnchorLayout,
         ]:
-            await asynckivy.sleep(0)
-            layout = layout(md_bg_color="red")
-            self.root.clear_widgets()
-            self.root.add_widget(layout)
-            Clock.schedule_once(lambda x: self.check_md_bg_color(layout), 2)
+            self.root.add_widget(layout(md_bg_color="red"))
+
+        # Start to count the two seconds at the first frame. The color is animated.
+        Clock.schedule_once(
+            lambda dt: Clock.schedule_once(self.check_md_bg_color, 2)
+        )
+
+    def check_md_bg_color(self, *args):
+        for widget in self.root.children:
+            assert widget.canvas.get_group("backgroundcolor-behavior-bg-color")[
+                0
+            ].rgba == [1.0, 0.0, 0.0, 1.0]
 
         self.stop()
-
-    def on_start(self):
-        asynckivy.start(self.generate_layouts())
-
-    def check_md_bg_color(self, widget):
-        assert widget.canvas.get_group("backgroundcolor-behavior-bg-color")[
-            0
-        ].rgba == [1.0, 0.0, 0.0, 1.0]
 
 
 if __name__ == "__main__":

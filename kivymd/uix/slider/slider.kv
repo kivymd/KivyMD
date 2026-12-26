@@ -48,13 +48,15 @@
         SmoothRectangle:
             size:
                 ( \
-                (self.width - self.padding * 2) * self.value_normalized, \
+                (self.width - self.padding * 2) \
+                * (self.value_normalized + self._handle_offset), \
                 self.track_active_width \
                 ) \
                 if self.orientation == "horizontal" else \
                 ( \
                 self.track_active_width, \
-                (self.height - self.padding * 2) * self.value_normalized \
+                (self.height - self.padding * 2) \
+                * (self.value_normalized + self._handle_offset) \
                 )
             pos:
                 (self.x + self.padding, self.center_y - self.track_active_width) \
@@ -105,13 +107,15 @@
         size: self.minimum_size
         pos:
             ( \
-            root.value_pos[0] - dp(0), \
+            root.value_pos[0] \
+            + (root.width - root.padding * 2) * root._handle_offset, \
             root.center_y - self.height / 2 - root.track_active_width / 2 \
             ) \
             if root.orientation == "horizontal" else \
             ( \
             root.center_x - self.width / 2 - root.track_active_width / 2, \
             root.value_pos[1] - root.track_active_width / 2 \
+            + (root.height - root.padding * 2) * root._handle_offset \
             )
 
 

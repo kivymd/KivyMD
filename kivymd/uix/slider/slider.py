@@ -311,6 +311,9 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
     _value_container = ObjectProperty()  # MDSliderValueContainer object
     _value_container_y = NumericProperty(0)  # MDSliderValueContainer object
     _handle = ObjectProperty()  # MDSliderHandle object
+    # Distance from `value_normalized` to the place where the handle is drawn
+    # while it slides to a touch.
+    _handle_offset = NumericProperty(0)
     # List of points displayed on the slider when using the `step` for th
     # active/inactive tracks.
     _active_points = ListProperty()
@@ -416,7 +419,18 @@ class MDSlider(DeclarativeBehavior, ThemableBehavior, Slider):
         else:
             touch.grab(self)
             Clock.schedule_once(self._update_state_layer_pos)
-            Animation(value_pos=touch.pos, d=0.2).start(self)
+            # Only the handle slides, the value is set once. An animated
+            # value would fire `on_value` for each step on the way and go
+            # against a finger that is already moving.
+            handle_position = self.value_normalized + self._handle_offset
+            self.value_pos = touch.pos
+            Animation.cancel_all(self, "_handle_offset")
+            self._handle_offset = handle_position - self.value_normalized
+            Animation(
+                _handle_offset=0,
+                t=self.handle_anim_transition,
+                d=self.handle_anim_duration,
+            ).start(self)
 
         return True
 

@@ -1629,6 +1629,15 @@ class MDExtendedFabButton(
     and defaults to `{0: dp(0), 1: dp(4), 2: dp(8), 3: dp(12), 4: dp(16), 5: dp(18)}`.
     """
 
+    md_bg_color = ColorProperty([0, 0, 0, 0])
+    """
+    Button background color in (r, g, b, a) or string format.
+    It is used if :attr:`theme_bg_color` is `'Custom'`.
+
+    :attr:`md_bg_color` is a :class:`~kivy.properties.ColorProperty`
+    and defaults to `[0, 0, 0, 0]`.
+    """
+
     _icon = ObjectProperty()
     _label = ObjectProperty()
 

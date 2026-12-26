@@ -876,6 +876,9 @@ class MDTopAppBar(
     _leading_button_container = ObjectProperty()
     _appbar_title = ObjectProperty()
     _surface_color = ColorProperty()
+    # The color set by `MDSliverAppbar`. It's used instead of the color of the
+    # theme.
+    _sliver_color = ColorProperty(None)
 
     def __init__(self, *args, **kwargs):
         self.bind(theme_cls=self._bind_surface_color)

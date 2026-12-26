@@ -486,9 +486,7 @@ class MDSliverAppbar(DeclarativeBehavior, ThemableBehavior, BoxLayout):
         """Fired when the `background_color` value changes."""
 
         if self._appbar:
-            self._appbar.canvas.get_group("md-top-app-bar-color")[
-                0
-            ].rgba = color
+            self._appbar._sliver_color = color
 
     def on_vbar(self) -> None:
         if not self.background_color:
@@ -540,9 +538,8 @@ class MDSliverAppbar(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                 value.theme_shadow_color = "Custom"
                 value.shadow_color = self.theme_cls.transparentColor
                 value.md_bg_color = self.theme_cls.transparentColor
-                value.canvas.get_group("md-top-app-bar-color")[
-                    0
-                ].rgba = self.theme_cls.transparentColor
+                value.theme_bg_color = "Primary"
+                value._sliver_color = self.theme_cls.transparentColor
 
         Clock.schedule_once(set_rgba_appbar, 0.5)
 

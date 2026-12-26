@@ -1758,7 +1758,8 @@ class MDTabsItemText(MDLabel):
     .. versionadded:: 2.0.0
     """
 
-    _active = BooleanProperty(False)
+    # From 0 (inactive) to 1 (active), see the color in the `tab.kv` file.
+    _active = NumericProperty(0)
 
 
 class MDTabsItemIcon(MDIcon):
@@ -1770,6 +1771,9 @@ class MDTabsItemIcon(MDIcon):
 
     .. versionadded:: 2.0.0
     """
+
+    # From 0 (inactive) to 1 (active), see the color in the `tab.kv` file.
+    _active = NumericProperty(0)
 
 
 class MDTabsItemBase(
@@ -2196,42 +2200,14 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
                     break
 
                 widget.active = not widget.active
-
-                for widget_item in item.children:
-                    if isinstance(widget_item, MDTabsItemText):
-                        widget_item._active = widget.active
-                        Animation(
-                            text_color=(
-                                self.theme_cls.primaryColor
-                                if widget.active
-                                else self.theme_cls.onSurfaceVariantColor
-                            ),
-                            d=0.2,
-                        ).start(widget_item)
-                    if isinstance(widget_item, MDTabsItemIcon):
-                        widget_item._active = widget.active
-                        Animation(
-                            icon_color=(
-                                self.theme_cls.primaryColor
-                                if widget.active
-                                else self.theme_cls.onSurfaceVariantColor
-                            ),
-                            d=0.2,
-                        ).start(widget_item)
             else:
                 widget.active = False
-                for widget_item in widget.children:
-                    widget_item._active = widget.active
-                    if isinstance(widget_item, MDTabsItemText):
-                        Animation(
-                            text_color=self.theme_cls.onSurfaceVariantColor,
-                            d=0.2,
-                        ).start(widget_item)
-                    if isinstance(widget_item, MDTabsItemIcon):
-                        Animation(
-                            icon_color=self.theme_cls.onSurfaceVariantColor,
-                            d=0.2,
-                        ).start(widget_item)
+
+            for widget_item in widget.children:
+                if isinstance(widget_item, (MDTabsItemText, MDTabsItemIcon)):
+                    Animation(_active=int(widget.active), d=0.2).start(
+                        widget_item
+                    )
 
     def get_tabs_list(self) -> list:
         """

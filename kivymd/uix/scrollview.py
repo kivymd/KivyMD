@@ -540,8 +540,9 @@ class StretchOverScrollBehavior:
 
         if handled:
             touch.ud[self._touch_key()] = True
-            self.effect_x.last_touch_pos = touch.pos
-            self.effect_y.last_touch_pos = touch.pos
+
+            for effect in self._get_stretch_effects():
+                effect.last_touch_pos = touch.pos
 
         return handled
 
@@ -552,8 +553,8 @@ class StretchOverScrollBehavior:
             None,
             self,
         ):
-            self.effect_x.convert_overscroll(touch)
-            self.effect_y.convert_overscroll(touch)
+            for effect in self._get_stretch_effects():
+                effect.convert_overscroll(touch)
 
         return handled
 
@@ -561,11 +562,24 @@ class StretchOverScrollBehavior:
         handled = super().on_touch_up(touch)
 
         if touch.ud.get(self._touch_key()):
-            self.effect_x.reset_scale()
-            self.effect_y.reset_scale()
+            for effect in self._get_stretch_effects():
+                effect.reset_scale()
+
             touch.ud.pop(self._touch_key(), None)
 
         return handled
+
+    def _get_stretch_effects(self):
+        """
+        Returns the effects that stretch the view. Other effects, for example
+        :class:`~kivy.effects.scroll.ScrollEffect`, can't do that.
+        """
+
+        return [
+            effect
+            for effect in (self.effect_x, self.effect_y)
+            if isinstance(effect, StretchOverScrollStencil)
+        ]
 
 
 class MDScrollView(

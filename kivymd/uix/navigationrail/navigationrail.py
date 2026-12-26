@@ -54,6 +54,7 @@ Example
                         icon: "home"
 
                     CommonNavigationRailItem:
+                        active: True
                         icon: "folder-outline"
                         text: "Files"
 
@@ -130,6 +131,7 @@ Example
                             CommonNavigationRailItem(
                                 icon="bookmark-outline",
                                 text="Files",
+                                active=True,
                             ),
                             CommonNavigationRailItem(
                                 icon="folder-outline",
@@ -501,10 +503,24 @@ class MDNavigationRailItemIcon(MDIcon):
 
     _alpha = NumericProperty(0)
     _active = BooleanProperty(False)
-    _navigation_rail = ObjectProperty()
-    _navigation_item = ObjectProperty()
+    _navigation_rail = ObjectProperty(allownone=True, rebind=True)
+    _navigation_item = ObjectProperty(rebind=True)
     _layer_color = ColorProperty([0, 0, 0, 0])
+    _selected_region_scale = NumericProperty(0)
     _selected_region_width = NumericProperty(dp(0))
+
+    def on__active(self, instance, value) -> None:
+        """Fired when the item of the icon becomes active or inactive."""
+
+        if value:
+            self._alpha = 1
+            self._selected_region_scale = 0
+
+        Animation(
+            _alpha=1 if value else 0,
+            _selected_region_scale=1 if value else 0,
+            d=0.2,
+        ).start(self)
 
 
 class MDNavigationRailItemLabel(ScaleBehavior, MDLabel):
@@ -528,6 +544,14 @@ class MDNavigationRailItemLabel(ScaleBehavior, MDLabel):
     """
 
     _active = BooleanProperty(False)
+    _navigation_rail = ObjectProperty(allownone=True, rebind=True)
+    _navigation_item = ObjectProperty(rebind=True)
+    _scale = NumericProperty(0)
+
+    def on__active(self, instance, value) -> None:
+        """Fired when the item of the label becomes active or inactive."""
+
+        Animation(_scale=1 if value else 0, d=0.2).start(self)
 
 
 class MDNavigationRailItem(
@@ -567,14 +591,14 @@ class MDNavigationRailItem(
     and defaults to `[0, 0, 0, 0]`.
     """
 
-    _navigation_rail = ObjectProperty()
+    _navigation_rail = ObjectProperty(rebind=True)
     _icon_item = ObjectProperty()
 
     def on_active(self, instance, value) -> None:
         """Fired when the :attr:`active` value changes."""
 
-        if value:
-            Clock.schedule_once(self.on_leave)
+        if value and self._icon_item:
+            self.on_leave()
 
     def on_enter(self, *args) -> None:
         """Fired when mouse enter the bbox of the widget."""
@@ -585,10 +609,7 @@ class MDNavigationRailItem(
             self._icon_item._layer_color = self.theme_cls.onSurfaceColor[
                 :-1
             ] + [0.12]
-            Animation(
-                _selected_region_width=self._icon_item.width + dp(32),
-                d=0.2,
-            ).start(self._icon_item)
+            Animation(_selected_region_scale=1, d=0.2).start(self._icon_item)
 
     def on_leave(self, *args) -> None:
         """Fired when the mouse goes outside the widget border."""
@@ -597,16 +618,11 @@ class MDNavigationRailItem(
 
     def add_widget(self, widget, *args, **kwargs):
         if isinstance(widget, MDNavigationRailItemLabel):
-            Clock.schedule_once(lambda x: self._check_type_rail(widget))
+            widget._navigation_item = self
         elif isinstance(widget, MDNavigationRailItemIcon):
-            widget._navigation_rail = self._navigation_rail
             widget._navigation_item = self
             self._icon_item = widget
         return super().add_widget(widget)
-
-    def _check_type_rail(self, instance: MDNavigationRailItemLabel):
-        if self._navigation_rail.type == "labeled":
-            instance.scale_value_y = 1
 
 
 class MDNavigationRail(
@@ -678,47 +694,8 @@ class MDNavigationRail(
         for widget in self.ids.box_items.children:
             if item is widget:
                 widget.active = not widget.active
-
-                for widget_item in item.children:
-                    if isinstance(widget_item, MDNavigationRailItemLabel):
-                        widget_item._active = widget.active
-                        if self.type == "selected":
-                            Animation(
-                                scale_value_y=1 if widget.active else 0,
-                                height=(
-                                    widget_item.texture_size[1]
-                                    if widget.active
-                                    else 0
-                                ),
-                                d=0.2,
-                            ).start(widget_item)
-                    if isinstance(widget_item, MDNavigationRailItemIcon):
-                        widget_item._active = widget.active
-                        widget_item._alpha = 1 if widget.active else 0
-                        widget_item._selected_region_width = 0
-                        Animation(
-                            _selected_region_width=(
-                                widget_item.width + dp(32)
-                                if widget.active
-                                else 0
-                            ),
-                            d=0.2,
-                        ).start(widget_item)
             else:
                 widget.active = False
-                for widget_item in widget.children:
-                    widget_item._active = widget.active
-                    if isinstance(widget_item, MDNavigationRailItemLabel):
-                        if self.type == "selected":
-                            Animation(scale_value_y=0, height=0, d=0.2).start(
-                                widget_item
-                            )
-                    if isinstance(widget_item, MDNavigationRailItemIcon):
-                        Animation(
-                            _selected_region_width=0,
-                            _alpha=0,
-                            d=0.2,
-                        ).start(widget_item)
 
     def add_widget(self, widget, *args, **kwargs):
         if isinstance(widget, MDNavigationRailFabButton):

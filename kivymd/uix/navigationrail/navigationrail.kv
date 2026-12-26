@@ -30,6 +30,12 @@
 
 
 <MDNavigationRailItemIcon>
+    _navigation_rail:
+        self._navigation_item._navigation_rail \
+        if self._navigation_item else None
+    _active: self._navigation_item.active if self._navigation_item else False
+    _selected_region_width: (self.width + dp(32)) * self._selected_region_scale
+
     canvas.before:
         Color:
             rgba:
@@ -82,8 +88,24 @@
 
 
 <MDNavigationRailItemLabel>
+    _navigation_rail:
+        self._navigation_item._navigation_rail \
+        if self._navigation_item else None
+    _active: self._navigation_item.active if self._navigation_item else False
+    scale_value_y:
+        ( \
+        { \
+        "selected": self._scale, \
+        "labeled": 1, \
+        "unselected": 0, \
+        }[self._navigation_rail.type] \
+        ) \
+        if self._navigation_rail else 0
     size_hint_y: None
-    height: 0
+    height:
+        self.texture_size[1] * self._scale \
+        if self._navigation_rail and self._navigation_rail.type == "selected" \
+        else 0
     halign: "center"
     text_color:
         self.theme_cls.onSurfaceColor \

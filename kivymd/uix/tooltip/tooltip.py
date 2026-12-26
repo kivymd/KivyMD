@@ -422,6 +422,8 @@ class MDTooltip(TouchBehavior):
     _tooltip = None
     # The finger that opened the tooltip on a mobile device.
     _touch = None
+    # The animation while the tooltip is closing.
+    _closing = None
 
     __events__ = ("on_open", "on_dismiss")
 
@@ -482,17 +484,15 @@ class MDTooltip(TouchBehavior):
     def display_tooltip(self, *args) -> None:
         """Adds a tooltip widget to the screen and animates its display."""
 
+        if self._closing:
+            self._closing.stop(self._tooltip)
+
         if not self._tooltip or self._tooltip.parent:
             return
 
         # Only the plain tooltip has a text of its own.
         if isinstance(self._tooltip, MDTooltipPlain) and not self._tooltip.text:
             return
-
-        Window.add_widget(self._tooltip)
-
-        x, y = self.adjust_tooltip_position()
-        self._tooltip.pos = (x, y)
 
         if DEVICE_TYPE == "desktop":
             Clock.schedule_once(
@@ -504,7 +504,11 @@ class MDTooltip(TouchBehavior):
     def animation_tooltip_show(self, *args) -> None:
         """Animation of opening tooltip on the screen."""
 
-        if self._tooltip:
+        if self._tooltip and not self._tooltip.parent:
+            Window.add_widget(self._tooltip)
+
+            x, y = self.adjust_tooltip_position()
+            self._tooltip.pos = (x, y)
             self._tooltip.shadow_color = self._tooltip.theme_cls.shadowColor
             (
                 Animation(scale_value_x=1, scale_value_y=1, d=0.2)
@@ -519,15 +523,15 @@ class MDTooltip(TouchBehavior):
         .. versionadded:: 1.0.0
         """
 
-        if self._tooltip:
+        if self._tooltip and self._tooltip.parent and not self._closing:
             self._tooltip.shadow_color = (
                 self._tooltip.theme_cls.transparentColor
             )
-            anim = Animation(
+            self._closing = Animation(
                 scale_value_x=0, scale_value_y=0, d=0.2
             ) + Animation(opacity=0, d=0.2)
-            anim.bind(on_complete=self._on_dismiss_anim_complete)
-            anim.start(self._tooltip)
+            self._closing.bind(on_complete=self._on_dismiss_anim_complete)
+            self._closing.start(self._tooltip)
 
     def remove_tooltip(self, *args) -> None:
         """Removes the tooltip widget from the screen."""
@@ -556,15 +560,15 @@ class MDTooltip(TouchBehavior):
         super().on_enter()
 
         if DEVICE_TYPE == "desktop":
-            if self._tooltip:
-                self.remove_tooltip()
-
             Clock.schedule_once(self.display_tooltip, 0.2)
 
     def on_leave(self, *args) -> None:
         """Fired when the mouse goes outside the widget border."""
 
         super().on_leave()
+        # The mouse can leave before the tooltip is shown.
+        Clock.unschedule(self.display_tooltip)
+        Clock.unschedule(self.animation_tooltip_show)
         self._dismiss_tooltip()
 
     def on_open(self) -> None:
@@ -595,6 +599,7 @@ class MDTooltip(TouchBehavior):
             Clock.schedule_once(self.animation_tooltip_dismiss)
 
     def _on_dismiss_anim_complete(self, *args):
+        self._closing = None
         self.dispatch("on_dismiss")
         self.remove_tooltip()
         # self._tooltip = None

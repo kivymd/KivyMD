@@ -242,6 +242,7 @@ class MDTransitionBase(TransitionBase):
                 f"The `heroes_to` attribute is not specified for screen "
                 f"{self.screen_in}"
             )
+
         # The 'MDHeroFrom' widget allows you to place only one widget in
         # itself.
         if len(hero_from_widget.children) > 1:
@@ -414,30 +415,39 @@ class MDSharedAxisTransition(MDTransitionBase):
                 widget.do_layout()
             except Exception as e:
                 pass
+
         for child in widget.children:
             self._force_layout(child)
 
     def _snapshot_screen(self, screen):
         width, height = int(screen.width), int(screen.height)
+
         if width <= 0 or height <= 0:
             return None, None
 
         canvas_parent_index = -1
+
         if screen.parent is not None:
             canvas_parent_index = screen.parent.canvas.indexof(screen.canvas)
+
             if canvas_parent_index > -1:
                 screen.parent.canvas.remove(screen.canvas)
 
         fbo = Fbo(size=(width, height), with_stencilbuffer=True)
+
         with fbo:
             ClearColor(0, 0, 0, 0)
             ClearBuffers(clear_color=True, clear_stencil=True, clear_depth=True)
+
         with fbo.before:
             PushMatrix()
             Translate(-screen.x, -screen.y, 0)
+
         fbo.add(screen.canvas)
+
         with fbo.after:
             PopMatrix()
+
         fbo.draw()
         texture = fbo.texture
         fbo.remove(screen.canvas)
@@ -451,10 +461,12 @@ class MDSharedAxisTransition(MDTransitionBase):
         if self._z_snapshot_event is not None:
             self._z_snapshot_event.cancel()
             self._z_snapshot_event = None
+
         if self.manager is not None:
             for instruction in self._z_instructions:
                 if instruction in self.manager.canvas.after.children:
                     self.manager.canvas.after.remove(instruction)
+
         self._z_instructions = ()
         self._z_fbos = ()
         self._scale_in = None
@@ -464,10 +476,12 @@ class MDSharedAxisTransition(MDTransitionBase):
 
     def _begin_z_snapshots(self, dt=0) -> None:
         self._z_snapshot_event = None
+
         if not self.is_active or self.manager is None:
             return
 
         manager = self.manager
+
         self.screen_out.opacity = 1
         self.screen_in.opacity = 1
         self._force_layout(self.screen_out)
@@ -475,6 +489,7 @@ class MDSharedAxisTransition(MDTransitionBase):
 
         fbo_out, tex_out = self._snapshot_screen(self.screen_out)
         fbo_in, tex_in = self._snapshot_screen(self.screen_in)
+
         if tex_out is not None and tex_in is not None:
             self.screen_out.opacity = 0
             self.screen_in.opacity = 0
@@ -508,8 +523,10 @@ class MDSharedAxisTransition(MDTransitionBase):
                 rect_in,
                 pop_in,
             )
+
             for instruction in instructions:
                 manager.canvas.after.add(instruction)
+
             self._z_instructions = instructions
             self._z_fbos = (fbo_out, fbo_in)
             self.on_progress(self._last_progress)
@@ -536,6 +553,7 @@ class MDSharedAxisTransition(MDTransitionBase):
         if self.transition_axis == "z":
             self.screen_in.size = manager.size
             self.screen_out.size = manager.size
+
             super().start(manager)
 
             # Relative subtracted area.
@@ -557,16 +575,19 @@ class MDSharedAxisTransition(MDTransitionBase):
             self._slide_diff = (
                 (1 if self.opposite else -1) * self.slide_distance * 2
             )
+
             super().start(manager)
 
     def on_progress(self, progress):
         self._last_progress = progress
+
         # This code could be simplyfied with setattr, but it's slow
         progress = getattr(MDAnimationTransition, self.switch_animation)(
             progress
         )
         progress_i = progress - 1
         progress_d = progress * 2
+
         # First half.
         if progress <= 0.5:
             # Screen out animation.
@@ -623,4 +644,5 @@ class MDSharedAxisTransition(MDTransitionBase):
         self.screen_out.opacity = 1
         self.screen_in.opacity = 1
         self._cleanup_z_transition()
+
         super().on_complete()

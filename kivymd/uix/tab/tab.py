@@ -1916,7 +1916,8 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
 
     anim_duration = NumericProperty(0.2)
     """
-    Duration of the slide animation.
+    Duration of the color animation of the tab text and icon when switching
+    tabs. Set it to `0` to change the colors without animation.
 
     :attr:`anim_duration` is an :class:`~kivy.properties.NumericProperty`
     and defaults to `0.2`.
@@ -2210,9 +2211,9 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
 
             for widget_item in widget.children:
                 if isinstance(widget_item, (MDTabsItemText, MDTabsItemIcon)):
-                    Animation(_active=int(widget.active), d=0.2).start(
-                        widget_item
-                    )
+                    Animation(
+                        _active=int(widget.active), d=self.anim_duration
+                    ).start(widget_item)
 
     def get_tabs_list(self) -> list:
         """

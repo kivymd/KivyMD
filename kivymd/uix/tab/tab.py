@@ -1763,6 +1763,7 @@ class MDTabsItemText(MDLabel):
 
     # From 0 (inactive) to 1 (active), see the color in the `tab.kv` file.
     _active = NumericProperty(0)
+    _secondary = BooleanProperty(False)
 
 
 class MDTabsItemIcon(MDIcon):
@@ -1777,6 +1778,7 @@ class MDTabsItemIcon(MDIcon):
 
     # From 0 (inactive) to 1 (active), see the color in the `tab.kv` file.
     _active = NumericProperty(0)
+    _secondary = BooleanProperty(False)
 
 
 class MDTabsItemBase(
@@ -2208,7 +2210,8 @@ class MDTabsPrimary(DeclarativeBehavior, ThemableBehavior, BoxLayout):
             else:
                 widget.active = False
 
-            for widget_item in widget.children:
+            # The text and icon of `MDTabsItemSecondary` are in a container.
+            for widget_item in widget.walk(restrict=True):
                 if isinstance(widget_item, (MDTabsItemText, MDTabsItemIcon)):
                     Animation(_active=int(widget.active), d=0.2).start(
                         widget_item
@@ -2440,6 +2443,9 @@ class MDTabsItemSecondary(MDTabsItemBase, AnchorLayout):
 
     def add_widget(self, widget, *args, **kwargs):
         if isinstance(widget, (MDTabsItemText, MDTabsItemIcon, MDTabsBadge)):
+            if not isinstance(widget, MDTabsBadge):
+                widget._secondary = True
+
             Clock.schedule_once(
                 lambda x: self.ids.box_container.add_widget(widget)
             )

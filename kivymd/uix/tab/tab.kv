@@ -48,7 +48,10 @@
         [ \
         inactive + (active - inactive) * self._active \
         for inactive, active in zip( \
-        self.theme_cls.onSurfaceVariantColor, self.theme_cls.primaryColor \
+        self.theme_cls.onSurfaceVariantColor, \
+        self.theme_cls.onSurfaceColor \
+        if self._secondary else \
+        self.theme_cls.primaryColor \
         ) \
         ]
 
@@ -64,7 +67,10 @@
         [ \
         inactive + (active - inactive) * self._active \
         for inactive, active in zip( \
-        self.theme_cls.onSurfaceVariantColor, self.theme_cls.primaryColor \
+        self.theme_cls.onSurfaceVariantColor, \
+        self.theme_cls.onSurfaceColor \
+        if self._secondary else \
+        self.theme_cls.primaryColor \
         ) \
         ]
 

@@ -756,6 +756,9 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
     """
     Current hour.
 
+    The constructor also accepts 24-hour values: `hour="0"` is midnight and
+    `hour="12"` is noon, unless :attr:`am_pm` is passed too.
+
     :attr:`hour` is an :class:`~kivy.properties.StringProperty`
     and defaults to `'12'`.
     """
@@ -866,6 +869,10 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
     )
 
     def __init__(self, **kwargs):
+        # `hour` can be a 24-hour value, so "12" without `am_pm` is noon.
+        if "hour" in kwargs and int(kwargs["hour"]) == 12:
+            kwargs.setdefault("am_pm", "pm")
+
         super().__init__(**kwargs)
 
         self.bind(
@@ -875,6 +882,12 @@ class MDBaseTimePicker(ThemableBehavior, MotionTimePickerBehavior, BoxLayout):
         )
 
         Clock.schedule_once(lambda x: self._set_time_init())  # default time
+
+    def on_kv_post(self, base_widget) -> None:
+        """Passes the time to the dial before its first layout."""
+
+        super().on_kv_post(base_widget)
+        self._set_time_init()
 
     def _set_time_init(self):
         """Sets time dialog to current hour/minute/am_pm values at init"""

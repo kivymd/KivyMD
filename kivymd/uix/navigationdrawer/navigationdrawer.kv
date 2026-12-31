@@ -31,9 +31,17 @@
     ripple_color: self.theme_cls.onSecondaryContainerColor[:-1] + [0.12]
     theme_bg_color: "Custom"
     md_bg_color:
+        ( \
+        self.active_indicator_color \
+        if self.active_indicator_color else \
+        self.theme_cls.secondaryContainerColor \
+        ) \
+        if self.selected else \
+        ( \
+        self.inactive_indicator_color \
+        if self.inactive_indicator_color else \
         self.theme_cls.surfaceContainerLowColor \
-        if not self.inactive_indicator_color else \
-        self.inactive_indicator_color
+        )
 
 
 <MDNavigationDrawerItemTrailingText>

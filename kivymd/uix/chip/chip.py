@@ -1485,7 +1485,9 @@ class MDChip(
     """
 
     _line_color = ColorProperty(None)
-    _current_md_bg_color = ColorProperty(None)
+    # Background color of the chip before it was marked, `None` if the chip
+    # is not marked.
+    _current_md_bg_color = ColorProperty(None, allownone=True)
     # A flag that disallow ripple animation of the chip
     # at the time of clicking the chip icons.
     _allow_chip_ripple = BooleanProperty(True)
@@ -1584,9 +1586,6 @@ class MDChip(
     def on_active(self, instance_check, active_value: bool) -> None:
         """Called when the values of :attr:`active` change."""
 
-        if active_value:
-            self._current_md_bg_color = self.md_bg_color
-
         Clock.schedule_once(self.complete_anim_ripple, 0.5)
 
     def complete_anim_ripple(self, *args) -> None:
@@ -1596,6 +1595,8 @@ class MDChip(
             if not self.ids.leading_icon_container.children:
                 if self.type == "filter":
                     self.add_marked_icon_to_chip()
+            if not self._current_md_bg_color:
+                self._current_md_bg_color = self.md_bg_color
             self.set_chip_bg_color(
                 self.selected_color
                 if self.selected_color
@@ -1618,6 +1619,7 @@ class MDChip(
                 if self.type == "filter":
                     self.remove_marked_icon_from_chip()
             self.set_chip_bg_color(self._current_md_bg_color)
+            self._current_md_bg_color = None
 
     def remove_marked_icon_from_chip(self) -> None:
         def remove_marked_icon_from_chip(*args):

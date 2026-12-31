@@ -1533,6 +1533,11 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
     _start_coords = []
     _tar_x = 0
     _tar_y = 0
+    # Values of `position`, `ver_growth` and `hor_growth` with which the menu
+    # fits next to the current caller. Set each time the menu is opened.
+    _position = "auto"
+    _ver_growth = None
+    _hor_growth = None
 
     __events__ = ("on_dismiss",)
 
@@ -1584,10 +1589,10 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
         """
 
         if self.target_height > self._start_coords[1] - self.border_margin:
-            self.ver_growth = "up"
+            self._ver_growth = "up"
         else:
             if self._start_coords[1] > Window.height - self._start_coords[1]:
-                self.ver_growth = "down"
+                self._ver_growth = "down"
 
     def check_hor_growth(self) -> None:
         """
@@ -1599,19 +1604,19 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
             Window.width - (self._start_coords[0] + self.border_margin)
             <= self.width
         ):
-            self.hor_growth = "left"
+            self._hor_growth = "left"
         elif self.width >= self._start_coords[0] + self.border_margin:
-            self.hor_growth = "right"
+            self._hor_growth = "right"
 
     def get_target_pos(self) -> [float, float]:
         self._tar_x, self._tar_y = self._start_coords
 
-        if self.ver_growth == "up":
+        if self._ver_growth == "up":
             self._tar_y = self._start_coords[1] + self.height
         else:
             self._tar_y = self._start_coords[1]
 
-        if self.hor_growth == "left":
+        if self._hor_growth == "left":
             self._tar_x = self._start_coords[0] - self.width
         else:
             self._tar_x = self._start_coords[0]
@@ -1637,7 +1642,7 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
                     - self.border_margin
                     - (
                         (self.caller.height / 2 + self.border_margin)
-                        if self.position in ["top", "bottom"]
+                        if self._position in ["top", "bottom"]
                         else 0
                     )
                 )
@@ -1652,6 +1657,9 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
 
         if self.caller:
             self.menu.data = self._items
+            self._position = self.position
+            self._ver_growth = self.ver_growth
+            self._hor_growth = self.hor_growth
             # We need to pick a starting point, see how big we need to be,
             # and where to grow to.
             self._start_coords = self.caller.to_window(*self.caller.center)
@@ -1662,25 +1670,25 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
             self.check_hor_growth()
 
     def set_menu_pos(self, *args) -> None:
-        if self.position == "auto":
+        if self._position == "auto":
             self.menu.x = self._tar_x
             self.menu.y = self._tar_y - (
                 self.header_cls.height if self.header_cls else 0
             )
         else:
-            if self.position == "center":
+            if self._position == "center":
                 self.pos = (
                     self._start_coords[0] - self.width / 2,
                     self._start_coords[1] - self.height / 2,
                 )
-            elif self.position == "bottom":
+            elif self._position == "bottom":
                 self.pos = (
                     (
                         (self._start_coords[0] - self.width / 2)
-                        if not self.hor_growth
+                        if not self._hor_growth
                         else (
                             (self._start_coords[0] - self.width)
-                            if self.hor_growth == "left"
+                            if self._hor_growth == "left"
                             else (self._start_coords[0])
                         )
                     ),
@@ -1691,14 +1699,14 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
                         + self.caller.height / 2
                     ),
                 )
-            elif self.position == "top":
+            elif self._position == "top":
                 self.pos = (
                     (
                         (self._start_coords[0] - self.width / 2)
-                        if not self.hor_growth
+                        if not self._hor_growth
                         else (
                             (self._start_coords[0] - self.width)
-                            if self.hor_growth == "left"
+                            if self._hor_growth == "left"
                             else (self._start_coords[0])
                         )
                     ),
@@ -1755,7 +1763,7 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
         Window.add_widget(self._scrim)
         Window.add_widget(self)
 
-        self.position = self.adjust_position()
+        self._position = self.adjust_position()
 
         if self.width <= 100:
             self.width = dp(240)

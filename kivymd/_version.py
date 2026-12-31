@@ -1,5 +1,5 @@
 release = False
 __version__ = "2.0.1.dev0"
-__hash__ = "124337e1c95e476c2157a4126a35e76d1988c3cd"
-__short_hash__ = "124337e"
-__date__ = "2026-12-27"
+__hash__ = "b526800d3ebae8bb11fbbd691ccd9dc96c6111ab"
+__short_hash__ = "b526800"
+__date__ = "2026-12-31"

@@ -978,12 +978,13 @@ class MDNavigationDrawerItem(
         (i.e. the touch/click that pressed the item goes away).
         """
 
-        self.selected = not self.selected
+        self.selected = True
 
     def on_selected(self, instance, value):
         """Fired when the :attr:`selected` value changes"""
 
-        self._drawer_menu.update_items_color(self)
+        if value and self._drawer_menu:
+            self._drawer_menu.update_items_color(self)
 
 
 class MDNavigationDrawerItemLeadingIcon(
@@ -1066,22 +1067,15 @@ class MDNavigationDrawerMenu(MDScrollView):
             if isinstance(widget, MDNavigationDrawerItem):
                 widget._drawer_menu = self
             self.ids.menu.add_widget(widget)
+            if getattr(widget, "selected", False):
+                self.update_items_color(widget)
 
     def update_items_color(self, item: MDNavigationDrawerItem) -> None:
+        """Leaves `item` as the only selected item of the menu."""
+
         for widget in self.ids.menu.children:
-            if issubclass(widget.__class__, MDNavigationDrawerItem):
-                if widget is not item:
-                    widget.md_bg_color = (
-                        widget.theme_cls.surfaceContainerLowColor
-                        if not widget.inactive_indicator_color
-                        else widget.inactive_indicator_color
-                    )
-                else:
-                    widget.md_bg_color = (
-                        widget.theme_cls.secondaryContainerColor
-                        if not widget.active_indicator_color
-                        else widget.active_indicator_color
-                    )
+            if isinstance(widget, MDNavigationDrawerItem):
+                widget.selected = widget is item
 
 
 class MDNavigationDrawer(MDCard):

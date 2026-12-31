@@ -1245,15 +1245,15 @@ class MDSwitch(
         self.bind(icon_active=self.set_icon, icon_inactive=self.set_icon)
         Clock.schedule_once(lambda x: self.on_active(self, self.active))
 
-    def set_icon(self, instance_switch, icon_value: str) -> None:
+    def set_icon(self, *args) -> None:
         """
         Fired when the values of
         :attr:`icon_active` and :attr:`icon_inactive` change.
         """
 
         def set_icon(*args):
-            icon = icon_value if icon_value else "blank"
-            self.ids.thumb.ids.icon.icon = icon
+            icon = self.icon_active if self.active else self.icon_inactive
+            self.ids.thumb.ids.icon.icon = icon or "blank"
 
         Clock.schedule_once(set_icon, 0.2)
 
@@ -1286,12 +1286,6 @@ class MDSwitch(
             if not active_value
             else (dp(24), dp(24))
         )
-        icon = "blank"
-
-        if self.icon_active and active_value:
-            icon = self.icon_active
-        elif self.icon_inactive and not active_value:
-            icon = self.icon_inactive
 
         # Without animation.
         if self.disable_animation:
@@ -1300,7 +1294,7 @@ class MDSwitch(
         else:
             Animation(size=size, t="out_quad", d=0.2).start(self.ids.thumb)
 
-        self.set_icon(self, icon)
+        self.set_icon()
         self._update_thumb_pos()
 
     # FIXME: If you move the cursor from the switch during the

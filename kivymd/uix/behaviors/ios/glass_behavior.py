@@ -107,6 +107,7 @@ __all__ = (
 
 import os
 
+from kivy.animation import Animation
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.graphics import Fbo, RenderContext, SmoothRectangle
@@ -504,9 +505,47 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
     _touch_pos = ListProperty([0, 0])
     _press_factor = NumericProperty(0.0)
 
+    _BG_WATCHED_PROPERTIES = (
+        "scroll_x",
+        "scroll_y",
+        "pos",
+        "size",
+        "texture",
+        "data",
+        "opacity",
+        "color",
+        "md_bg_color",
+        "_md_bg_color",
+        "bg_color",
+        "indicator_color",
+        "value",
+        "angle",
+        "rotate_value_angle",
+        "scale_value_x",
+        "scale_value_y",
+        "scale_value_z",
+        "_rotation_angle",
+        "_angle_start",
+        "_angle_end",
+        "_alpha",
+        "_x",
+        "is_moving",
+    )
+    _ANCESTOR_WATCHED_PROPERTIES = (
+        "pos",
+        "size",
+        "scroll_x",
+        "scroll_y",
+        "parent",
+    )
+
     def __init__(self, **kwargs):
         self._attached_bg = None
         self._bound_screen = None
+        self._bg_bound_widgets = {}
+        self._ancestor_bound_widgets = {}
+        self._frame_sync_running = False
+        self._window_resize_bound = False
 
         super().__init__(**kwargs)
 
@@ -535,9 +574,249 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
             _scale_factor=self._update_glass_uniforms,
             _touch_pos=self._update_glass_uniforms,
         )
-        Window.bind(size=self._on_glass_window_resize)
+        self._bind_window_resize()
 
         self._start_initial_sync()
+
+    def _bind_window_resize(self):
+        if not self._window_resize_bound:
+            Window.bind(size=self._on_glass_window_resize)
+            self._window_resize_bound = True
+
+    def _unbind_window_resize(self):
+        if self._window_resize_bound:
+            try:
+                Window.unbind(size=self._on_glass_window_resize)
+            except Exception:
+                pass
+            self._window_resize_bound = False
+
+    def _is_window_root(self, widget):
+        return isinstance(widget, Window.__class__) or type(
+            widget
+        ).__name__ in (
+            "WindowSDL",
+            "WindowPygame",
+            "WindowX11",
+        )
+
+    def _iter_ancestors(self):
+        current = self.parent
+        visited = set()
+        depth = 0
+
+        while current is not None and depth <= 100:
+            current_id = id(current)
+            if current_id in visited or self._is_window_root(current):
+                break
+            visited.add(current_id)
+            yield current
+            current = getattr(current, "parent", None)
+            depth += 1
+
+    def _collect_widget_tree(self, root):
+        widgets = {}
+        stack = [root]
+        while stack:
+            w = stack.pop()
+            w_id = id(w)
+            if w_id in widgets:
+                continue
+            widgets[w_id] = w
+            children = getattr(w, "children", None)
+            if children:
+                stack.extend(children)
+        return widgets
+
+    def _toggle_widget_prop_binding(self, widget, prop, callback, unbind=False):
+        props = widget.properties() if hasattr(widget, "properties") else ()
+        if prop not in props and not hasattr(widget, prop):
+            return
+        try:
+            if unbind:
+                widget.unbind(**{prop: callback})
+            else:
+                widget.bind(**{prop: callback})
+        except Exception:
+            pass
+
+    def _bind_bg_widget(self, widget):
+        if not hasattr(widget, "bind"):
+            return
+        self._toggle_widget_prop_binding(
+            widget, "children", self._on_bg_children_changed
+        )
+        for prop in self._BG_WATCHED_PROPERTIES:
+            self._toggle_widget_prop_binding(
+                widget, prop, self._on_bg_update_scheduled
+            )
+        if hasattr(widget, "is_event_type") and widget.is_event_type("on_load"):
+            try:
+                widget.bind(on_load=self._on_bg_update_scheduled)
+            except Exception:
+                pass
+
+    def _unbind_bg_widget(self, widget):
+        if not hasattr(widget, "unbind"):
+            return
+        self._toggle_widget_prop_binding(
+            widget, "children", self._on_bg_children_changed, unbind=True
+        )
+        for prop in self._BG_WATCHED_PROPERTIES:
+            self._toggle_widget_prop_binding(
+                widget, prop, self._on_bg_update_scheduled, unbind=True
+            )
+        if hasattr(widget, "is_event_type") and widget.is_event_type("on_load"):
+            try:
+                widget.unbind(on_load=self._on_bg_update_scheduled)
+            except Exception:
+                pass
+
+    def _sync_bg_bindings(self):
+        if not self._attached_bg:
+            for w in list(self._bg_bound_widgets.values()):
+                self._unbind_bg_widget(w)
+            self._bg_bound_widgets.clear()
+            return
+
+        current = self._collect_widget_tree(self._attached_bg)
+        for w_id in list(self._bg_bound_widgets.keys()):
+            if w_id not in current:
+                self._unbind_bg_widget(self._bg_bound_widgets.pop(w_id))
+
+        for w_id, w in current.items():
+            if w_id not in self._bg_bound_widgets:
+                self._bind_bg_widget(w)
+                self._bg_bound_widgets[w_id] = w
+
+    def _on_bg_children_changed(self, instance, children):
+        self._sync_bg_bindings()
+        self._on_bg_update_scheduled()
+        if self.parent is not None:
+            self._check_moving_widgets()
+
+    def _sync_ancestor_bindings(self):
+        current = {id(w): w for w in self._iter_ancestors()}
+        for w_id in list(self._ancestor_bound_widgets.keys()):
+            if w_id not in current:
+                self._unbind_ancestor_widget(
+                    self._ancestor_bound_widgets.pop(w_id)
+                )
+
+        for w_id, w in current.items():
+            if w_id not in self._ancestor_bound_widgets:
+                self._bind_ancestor_widget(w)
+                self._ancestor_bound_widgets[w_id] = w
+
+    def _bind_ancestor_widget(self, widget):
+        if not hasattr(widget, "bind"):
+            return
+        for prop in self._ANCESTOR_WATCHED_PROPERTIES:
+            cb = (
+                self._on_ancestor_parent_changed
+                if prop == "parent"
+                else self._update_glass_uniforms
+            )
+            self._toggle_widget_prop_binding(widget, prop, cb)
+
+    def _unbind_ancestor_widget(self, widget):
+        if not hasattr(widget, "unbind"):
+            return
+        for prop in self._ANCESTOR_WATCHED_PROPERTIES:
+            cb = (
+                self._on_ancestor_parent_changed
+                if prop == "parent"
+                else self._update_glass_uniforms
+            )
+            self._toggle_widget_prop_binding(widget, prop, cb, unbind=True)
+
+    def _on_ancestor_parent_changed(self, *args):
+        self._sync_ancestor_bindings()
+        self._find_and_bind_screen()
+        self._update_glass_uniforms()
+
+    def _is_in_view(self, widget):
+        if not hasattr(widget, "to_window"):
+            return True
+        w, h = getattr(widget, "size", (0, 0))
+        if w <= 0 or h <= 0:
+            return False
+        x, y = widget.to_window(*widget.pos)
+        return (
+            x < Window.width and x + w > 0 and y < Window.height and y + h > 0
+        )
+
+    def _has_dynamic_bg_activity(self):
+        if not self._attached_bg:
+            return False
+
+        for w in self._bg_bound_widgets.values():
+            if isinstance(w, Video) and getattr(w, "state", None) == "play":
+                if self._is_in_view(w):
+                    return True
+            elif getattr(w, "is_moving", False) and self._is_in_view(w):
+                return True
+            elif (
+                hasattr(w, "_render_wave")
+                and getattr(w, "_init", False)
+                and self._is_in_view(w)
+            ):
+                return True
+
+        if Animation._instances:
+            bg_ids = self._bg_bound_widgets
+            bg_values = tuple(bg_ids.values())
+            for anim in list(Animation._instances):
+                for anim_data in anim._widgets.values():
+                    target = anim_data.get("widget")
+                    if target is None:
+                        continue
+                    try:
+                        matched = id(target) in bg_ids or any(
+                            target == w for w in bg_values
+                        )
+                    except ReferenceError:
+                        continue
+                    if matched and self._is_in_view(target):
+                        return True
+
+        return False
+
+    def _start_frame_sync(self):
+        if not self._frame_sync_running:
+            Clock.unschedule(self._update_video_frame)
+            Clock.schedule_interval(self._update_video_frame, 1 / 60)
+            self._frame_sync_running = True
+
+    def _stop_frame_sync(self):
+        Clock.unschedule(self._update_video_frame)
+        self._frame_sync_running = False
+
+    def _start_bg_watcher(self):
+        Clock.unschedule(self._check_moving_widgets)
+        Clock.schedule_interval(self._check_moving_widgets, 0.1)
+        self._check_moving_widgets()
+
+    def _stop_bg_sync(self):
+        Clock.unschedule(self._check_moving_widgets)
+        self._stop_frame_sync()
+
+    def _check_moving_widgets(self, *args):
+        if not self.parent or not self._attached_bg:
+            self._stop_frame_sync()
+            return
+
+        if self._has_dynamic_bg_activity():
+            self._start_frame_sync()
+        else:
+            self._stop_frame_sync()
+
+    def _attach_target_background(self, value):
+        self._attached_bg = value
+        self._sync_bg_bindings()
+        if self.parent is not None:
+            self._start_bg_watcher()
+        Clock.schedule_once(lambda dt: self._setup_glass_fbo(), 0)
 
     def on_target_background(self, instance, value):
         """
@@ -549,64 +828,26 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
         if hasattr(self, "_attached_bg") and self._attached_bg:
             self._unbind_bg_events(self._attached_bg)
             self._attached_bg = None
-            Clock.unschedule(self._update_video_frame)
+            self._stop_bg_sync()
 
         if not value:
             return
 
-        # 2. We attach the new background.
-        self._attached_bg = value
-
-        # If the background is a Video, start an interval to update the FBO.
-        if isinstance(value, Video):
-            Clock.schedule_interval(self._update_video_frame, 1 / 60)
-
-        def _bind_widget_tree(w):
-            if not hasattr(w, "bind"):
-                return
-
-            # We subscribe each widget to changes in key properties.
-            for prop in ("scroll_y", "scroll_x", "pos", "size", "texture"):
-                if hasattr(w, prop) or (
-                    hasattr(w, "properties") and prop in w.properties()
-                ):
-                    try:
-                        w.bind(**{prop: self._on_bg_update_scheduled})
-                    except Exception:
-                        pass
-
-            # Subscribing to the 'on_load' event for AsyncImage.
-            if hasattr(w, "is_event_type") and w.is_event_type("on_load"):
-                try:
-                    w.bind(on_load=self._on_bg_update_scheduled)
-                except Exception:
-                    pass
-
-            # Recursive traversal of all child elements at any depth.
-            if hasattr(w, "children"):
-                for child in w.children:
-                    _bind_widget_tree(child)
-
-        # We sign the entire target_background tree.
-        _bind_widget_tree(value)
-
-        Clock.schedule_once(lambda dt: self._setup_glass_fbo(), 0)
+        # 2. Attach the new background.
+        self._attach_target_background(value)
 
     def _update_video_frame(self, dt):
-        """Redraws the FBO every video playback frame."""
+        """Redraws the FBO every frame while dynamic background content updates."""
 
         if self._fbo and self.target_background:
             self._draw_bg_to_fbo(self._fbo, self.target_background)
             self._update_glass_uniforms()
 
     def on_parent(self, instance, parent):
-        """Cleanup when removing a widget from the layout."""
+        """Cleanup when removing a widget from the layout, or re-attach when added."""
 
         if parent is None:
-            try:
-                Window.unbind(size=self._on_glass_window_resize)
-            except Exception:
-                pass
+            self._unbind_window_resize()
 
             if self._bound_screen:
                 try:
@@ -615,41 +856,28 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
                     pass
                 self._bound_screen = None
 
+            self._sync_ancestor_bindings()
+
             Clock.unschedule(self._on_bg_update)
             Clock.unschedule(self._on_bg_update_scheduled)
 
             self._stop_initial_sync()
+            self._stop_bg_sync()
 
             if hasattr(self, "_attached_bg") and self._attached_bg:
                 self._unbind_bg_events(self._attached_bg)
                 self._attached_bg = None
         else:
+            self._bind_window_resize()
+            self._sync_ancestor_bindings()
+            if self.target_background and self._attached_bg is None:
+                self._attach_target_background(self.target_background)
+            elif self.target_background:
+                self._start_bg_watcher()
             Clock.schedule_once(lambda dt: self._find_and_bind_screen(), 0)
 
     def _find_and_bind_screen(self):
-        current = self.parent
-        visited = set()
-        depth = 0
-
-        while current is not None:
-            current_id = id(current)
-
-            # Protection against cycles in the widget tree
-            if current_id in visited:
-                break
-
-            visited.add(current_id)
-
-            # Window/WindowSDL is the root — stop here.
-            if isinstance(current, Window.__class__) or type(
-                current
-            ).__name__ in (
-                "WindowSDL",
-                "WindowPygame",
-                "WindowX11",
-            ):
-                break
-
+        for current in self._iter_ancestors():
             # Screen found — bind to it.
             if hasattr(current, "is_event_type") and current.is_event_type(
                 "on_enter"
@@ -667,13 +895,6 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
                     self._bound_screen.bind(on_enter=self._on_screen_enter)
 
                 return
-
-            current = getattr(current, "parent", None)
-            depth += 1
-
-            # Safety net against a too-deep tree.
-            if depth > 100:
-                break
 
         # No screen found — clear the binding..
         if self._bound_screen:
@@ -771,10 +992,11 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
         self._glass_rect.pos = self.pos
         self._glass_rect.size = self.size
 
+        win_x, win_y = self.to_window(*self.pos)
         scaled_w = float(self.size[0] * self._scale_factor)
         scaled_h = float(self.size[1] * self._scale_factor)
-        scaled_x = float(self.center_x - scaled_w / 2.0)
-        scaled_y = float(self.center_y - scaled_h / 2.0)
+        scaled_x = float(win_x + (self.width - scaled_w) / 2.0)
+        scaled_y = float(win_y + (self.height - scaled_h) / 2.0)
 
         r = self.border_radius
         radius_vec = [
@@ -924,33 +1146,16 @@ class IOSGlassBehavior(IOSBaseGlassBehavior):
 
     def _unbind_bg_events(self, widget):
         """
-        Detachment of events from the widget and its children (recursive).
+        Detachment of events from all bound background widgets.
         """
 
-        if not widget:
+        if not widget and not self._bg_bound_widgets:
             return
 
-        def _unbind_widget_tree(w):
-            if not hasattr(w, "unbind"):
-                return
+        for bound_widget in list(self._bg_bound_widgets.values()):
+            self._unbind_bg_widget(bound_widget)
+        self._bg_bound_widgets.clear()
 
-            for prop in ("scroll_y", "scroll_x", "pos", "size", "texture"):
-                if hasattr(w, prop) or (
-                    hasattr(w, "properties") and prop in w.properties()
-                ):
-                    try:
-                        w.unbind(**{prop: self._on_bg_update_scheduled})
-                    except Exception:
-                        pass
-
-            if hasattr(w, "is_event_type") and w.is_event_type("on_load"):
-                try:
-                    w.unbind(on_load=self._on_bg_update_scheduled)
-                except Exception:
-                    pass
-
-            if hasattr(w, "children"):
-                for child in w.children:
-                    _unbind_widget_tree(child)
-
-        _unbind_widget_tree(widget)
+        if widget:
+            for w in self._collect_widget_tree(widget).values():
+                self._unbind_bg_widget(w)

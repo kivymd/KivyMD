@@ -1346,10 +1346,9 @@ class MDBaseDatePicker(ThemableBehavior, MotionDatePickerBehavior, BoxLayout):
         """Fired when a date picker closes."""
 
     def _update_date_label_text(self):
+        # The displayed month, it can differ from the selected one.
         self._current_month_name = (
-            date(self.sel_year, self.sel_month, self.sel_day)
-            .strftime("%b")
-            .capitalize()
+            date(1, self.month, 1).strftime("%b").capitalize()
         )
 
     def _get_date_range(self) -> list:
@@ -1952,7 +1951,7 @@ class MDModalDatePickerYearSelectableItem(RecycleDataViewBehavior, MDLabel):
             return True
         if self.collide_point(*touch.pos):
             self.date_picker.update_calendar(
-                int(self.text), self.date_picker.sel_month
+                int(self.text), self.date_picker.month
             )
             self.date_picker.dispatch("on_select_year", int(self.text))
             return self.parent.select_with_touch(self.index, touch)

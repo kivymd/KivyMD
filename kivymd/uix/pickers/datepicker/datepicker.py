@@ -2192,7 +2192,13 @@ class MDModalInputDatePicker(CommonElevationBehavior, MDBaseDatePicker):
             self.is_open = True
 
     def _set_current_date(self):
-        self.ids.input_date_field.text = self.today.strftime(
+        try:
+            current_date = date(self.sel_year, self.sel_month, self.sel_day)
+        except (OverflowError, TypeError, ValueError):
+            # There is no such date, e.g. February 30.
+            current_date = self.today
+
+        self.ids.input_date_field.text = current_date.strftime(
             self._date_format_strftime[self.date_format]
         )
 

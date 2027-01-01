@@ -1,6 +1,6 @@
 """
-Test that a dropdown menu that is opened again from another place gets the same
-position as a new menu.
+Test that a dropdown menu opens inside the window, and that a menu that is
+opened again from another place gets the same position as a new menu.
 
 The application is stopped automatically after successful verification.
 """
@@ -22,6 +22,8 @@ SETTINGS = (
 )
 # From one corner to the middle, then to the opposite corner and back.
 PLACES = ((0.95, 0.05), (0.5, 0.5), (0.05, 0.95), (0.5, 0.5))
+# From the left edge to the right edge.
+ROW = [(x / 20, 0.5) for x in range(1, 20)]
 
 
 class TestMenuPosition(MDApp):
@@ -31,7 +33,7 @@ class TestMenuPosition(MDApp):
                 MDButtonText(text="Menu"),
                 pos_hint={"center_x": x, "center_y": y},
             )
-            for x, y in PLACES
+            for x, y in (*PLACES, *ROW)
         ]
         return MDFloatLayout(*self.buttons)
 
@@ -62,6 +64,11 @@ class TestMenuPosition(MDApp):
 
             for name, value in settings.items():
                 assert getattr(menu, name) == value, (settings, name)
+
+        for place, button in zip(ROW, self.buttons[len(PLACES) :]):
+            menu = self.get_menu({"position": "auto"})
+            x, y, width, height = self.get_position(menu, button)
+            assert x >= 0 and x + width <= Window.width, place
 
         self.stop()
 

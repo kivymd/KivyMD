@@ -1562,6 +1562,10 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
         # Use the saved initial width.
         width = self._initial_width
 
+        # The menu has no width of its own.
+        if width <= 100:
+            width = dp(240)
+
         if self._start_coords[0] >= Window.width / 2:
             if width > self._start_coords[0]:
                 self.width = (
@@ -1764,9 +1768,6 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
         Window.add_widget(self)
 
         self._position = self.adjust_position()
-
-        if self.width <= 100:
-            self.width = dp(240)
 
         self.height = self.target_height
         self._tar_x, self._tar_y = self.get_target_pos()

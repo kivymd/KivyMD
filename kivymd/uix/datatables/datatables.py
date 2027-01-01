@@ -24,7 +24,6 @@ Components/DataTables
 __all__ = ("MDDataTable",)
 
 import os
-from collections import defaultdict
 from typing import Union
 
 from kivy.clock import Clock
@@ -33,6 +32,7 @@ from kivy.lang import Builder
 from kivy.logger import Logger
 from kivy.metrics import dp
 from kivy.properties import (
+    AliasProperty,
     BooleanProperty,
     ColorProperty,
     DictProperty,
@@ -268,20 +268,11 @@ class CellHeader(BoxLayout, HoverBehavior):
         self.ids.box.add_widget(ib, index=1)
 
     def restore_checks(self, indices: dict) -> None:
-        curr_checks = self.table_data.current_selection_check
-        rows_num = self.table_data.rows_num
         columns = self.table_data.total_col_headings
-        new_checks = defaultdict(list)
-
-        for i, x in enumerate(curr_checks):
-            for j, y in enumerate(curr_checks[x]):
-                new_page = (indices[y // columns + x * rows_num]) // rows_num
-                new_indice = (
-                    (indices[y // columns + x * rows_num]) % rows_num
-                ) * columns
-                new_checks[new_page].append(new_indice)
-
-        self.table_data.current_selection_check = dict(new_checks)
+        self.table_data.checked_row_indices = [
+            indices[index // columns] * columns
+            for index in self.table_data.checked_row_indices
+        ]
 
     def set_sort_btn(self, instance_cell_header) -> None:
         btn = instance_cell_header.ids.box.children[-1]
@@ -320,6 +311,10 @@ class CellHeader(BoxLayout, HoverBehavior):
                 sorted_data = sorted_data[::-1]
                 indices = indices[::-1]
 
+            row_order = self.table_data._row_order
+            self.table_data._row_order = [
+                row_order[index] if row_order else index for index in indices
+            ]
             self.table_data.row_data = sorted_data
             self.table_data.on_rows_num(self, self.table_data.rows_num)
             self.restore_checks(dict(zip(indices, range(len(indices)))))
@@ -551,14 +546,6 @@ class TableData(RecycleView):
     and defaults to `False`.
     """
 
-    current_selection_check = DictProperty()
-    """
-    List of indexes of marked checkboxes.
-
-    :attr:`current_selection_check` is an :class:`~kivy.properties.DictProperty`
-    and defaults to `{}`.
-    """
-
     cell_row_obj_dict = {}
 
     _parent = ObjectProperty()
@@ -567,6 +554,8 @@ class TableData(RecycleView):
     _current_value = NumericProperty(1)
     _to_value = NumericProperty()
     _row_data_parts = ListProperty()
+    # The indices that the rows had before sorting, empty if not sorted.
+    _row_order = ListProperty()
 
     def __init__(self, table_header, **kwargs):
         super().__init__(**kwargs)
@@ -702,33 +691,14 @@ class TableData(RecycleView):
 
         if state == "down":
             # Select all checks on all pages.
-            rows_num = self.rows_num
             columns = self.total_col_headings
-            full_pages = len(self.row_data) // self.rows_num
-            left_over_rows = len(self.row_data) % self.rows_num
-            new_checks = {}
-            all_indices = []
-
-            for page in range(full_pages):
-                page_indices = list(range(0, rows_num * columns, columns))
-                new_checks[page] = page_indices
-                all_indices.extend(page_indices)
-
-            if left_over_rows:
-                page_indices = list(range(0, left_over_rows * columns, columns))
-                new_checks[full_pages] = page_indices
-                all_indices.extend(page_indices)
-
-            self.current_selection_check = new_checks
-            self.checked_row_indices = (
-                all_indices  # updated checked_row_indices
+            self.checked_row_indices = list(
+                range(0, len(self.row_data) * columns, columns)
             )
-            self._update_cell_selection_state()
+        else:
+            # Resets all checks on all pages.
+            self.checked_row_indices = []
 
-            return
-
-        self.current_selection_check = {}  # esets all checks on all pages
-        self.checked_row_indices = []
         self._update_cell_selection_state()
 
     def check_all(self, state: str) -> bool:
@@ -852,6 +822,49 @@ class TableData(RecycleView):
         for i in range(0, len(lst), parts):
             yield lst[i : i + parts]
 
+    def _get_table_index(self, index: int) -> int:
+        """
+        Converts the index of a cell on the current page to its index in the
+        whole table.
+        """
+
+        return (
+            index
+            + self._rows_number * int(self.rows_num) * self.total_col_headings
+        )
+
+    def _get_current_selection_check(self):
+        page_size = int(self.rows_num) * self.total_col_headings
+        checks = {}
+
+        for index in self.checked_row_indices:
+            page, page_index = divmod(index, page_size)
+            checks.setdefault(page, []).append(page_index)
+
+        return checks
+
+    def _set_current_selection_check(self, checks):
+        page_size = int(self.rows_num) * self.total_col_headings
+        self.checked_row_indices = [
+            page * page_size + page_index
+            for page, page_indices in checks.items()
+            for page_index in page_indices
+        ]
+
+    current_selection_check = AliasProperty(
+        _get_current_selection_check,
+        _set_current_selection_check,
+        bind=("checked_row_indices", "rows_num"),
+    )
+    """
+    Indexes of marked checkboxes on each page of the table. This is
+    :attr:`checked_row_indices` split into pages: the keys are page numbers,
+    the values are lists of cell indices, counted from the start of the page.
+
+    :attr:`current_selection_check` is an
+    :class:`~kivy.properties.AliasProperty`.
+    """
+
     def _restore_check_states(self):
         """Restores the state of checkboxes on the current page."""
 
@@ -861,9 +874,7 @@ class TableData(RecycleView):
             if cell_row_obj:
                 # We check whether this index is selected in
                 # `checked_row_indices`.
-                is_checked = i in self.checked_row_indices
-
-                if is_checked:
+                if self._get_table_index(i) in self.checked_row_indices:
                     cell_row_obj.change_check_state_no_notify("down")
                 else:
                     cell_row_obj.change_check_state_no_notify("normal")
@@ -2157,32 +2168,9 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
         if checked:
             if first_cell_index not in self.table_data.checked_row_indices:
                 self.table_data.checked_row_indices.append(first_cell_index)
-
-            page = row_index // self.table_data.rows_num
-
-            if page not in self.table_data.current_selection_check:
-                self.table_data.current_selection_check[page] = []
-            if (
-                first_cell_index
-                not in self.table_data.current_selection_check[page]
-            ):
-                self.table_data.current_selection_check[page].append(
-                    first_cell_index
-                )
         else:
             if first_cell_index in self.table_data.checked_row_indices:
                 self.table_data.checked_row_indices.remove(first_cell_index)
-
-            page = row_index // self.table_data.rows_num
-
-            if page in self.table_data.current_selection_check:
-                if (
-                    first_cell_index
-                    in self.table_data.current_selection_check[page]
-                ):
-                    self.table_data.current_selection_check[page].remove(
-                        first_cell_index
-                    )
 
         self.table_data._update_content_cells_rows()
         self.table_data._update_cell_selection_state()
@@ -2282,6 +2270,15 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
         be updated. you can get better results calling this metod with in a
         coroutine.
         """
+
+        # The rows are shown in the original order again.
+        if self.table_data._row_order:
+            columns = self.table_data.total_col_headings
+            self.table_data.checked_row_indices = [
+                self.table_data._row_order[index // columns] * columns
+                for index in self.table_data.checked_row_indices
+            ]
+            self.table_data._row_order = []
 
         self.table_data.row_data = data
         self.row_data = data
@@ -2490,7 +2487,6 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
                 self.update_row_data(None, self.row_data)
                 # Clear checkboxes.
                 self.table_data.checked_row_indices = []
-                self.table_data.current_selection_check = {}
                 self.table_data.table_header.ids.check.state = "normal"
 
                 return
@@ -2518,7 +2514,6 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
                 self.row_data.pop(i)
                 self.update_row_data(None, self.row_data)
                 self.table_data.checked_row_indices = []
-                self.table_data.current_selection_check = {}
                 self.table_data.table_header.ids.check.state = "normal"
 
                 return
@@ -2787,21 +2782,10 @@ class CellRow(
 
         # Set checkboxes state.
         if (
-            instance_table_data._rows_number
-            in instance_table_data.current_selection_check
+            instance_table_data._get_table_index(index)
+            in instance_table_data.checked_row_indices
         ):
-            for index in instance_table_data.current_selection_check[
-                instance_table_data._rows_number
-            ]:
-                if (
-                    self.index
-                    in instance_table_data.current_selection_check[
-                        instance_table_data._rows_number
-                    ]
-                ):
-                    self.change_check_state_no_notify("down")
-                else:
-                    self.change_check_state_no_notify("normal")
+            self.change_check_state_no_notify("down")
         else:
             self.change_check_state_no_notify("normal")
 
@@ -2816,40 +2800,14 @@ class CellRow(
     ) -> None:
         """Called upon activation/deactivation of the checkbox."""
 
-        if active:
-            if self.index not in self.table.checked_row_indices:
-                self.table.checked_row_indices.append(self.index)
-        else:
-            if self.index in self.table.checked_row_indices:
-                self.table.checked_row_indices.remove(self.index)
+        index = self.table._get_table_index(self.index)
 
         if active:
-            if (
-                self.table._rows_number
-                not in self.table.current_selection_check
-            ):
-                self.table.current_selection_check[self.table._rows_number] = []
-            if (
-                self.index
-                not in self.table.current_selection_check[
-                    self.table._rows_number
-                ]
-            ):
-                self.table.current_selection_check[
-                    self.table._rows_number
-                ].append(self.index)
+            if index not in self.table.checked_row_indices:
+                self.table.checked_row_indices.append(index)
         else:
-            if self.table._rows_number in self.table.current_selection_check:
-                if (
-                    self.index
-                    in self.table.current_selection_check[
-                        self.table._rows_number
-                    ]
-                    and not active
-                ):
-                    self.table.current_selection_check[
-                        self.table._rows_number
-                    ].remove(self.index)
+            if index in self.table.checked_row_indices:
+                self.table.checked_row_indices.remove(index)
 
     def on_touch_down(self, touch):
         if super().on_touch_down(touch):

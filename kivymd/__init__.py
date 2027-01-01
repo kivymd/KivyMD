@@ -22,6 +22,14 @@ may be offered to you without asking too.
 """
 
 import os
+import sys
+
+if os.path.basename(sys.argv[0]) in (
+    "kivymd.create_project",
+    "kivymd.create_ios_project",
+    "kivymd.add_view",
+):
+    os.environ.setdefault("KIVY_NO_ARGS", "1")
 
 import kivy
 from kivy.logger import Logger

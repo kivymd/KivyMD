@@ -237,10 +237,6 @@ class MDBaseScreenManager(ScreenManager):
     and defaults to `[]`.
     """
 
-    # Collection of `MDHeroFrom` objects on all screens of the current
-    # screen manager.
-    _heroes_data = ListProperty()
-
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         Clock.schedule_once(self.check_transition)
@@ -261,17 +257,19 @@ class MDBaseScreenManager(ScreenManager):
         to the tag names specified in the :attr:`~current_heroes` list.
         """
 
-        hero_from_widget = []
+        heroes = [
+            widget
+            for screen in self.screens
+            for widget in screen.walk(restrict=True)
+            if isinstance(widget, MDHeroFrom)
+        ]
 
-        for name_hero in self.current_heroes:
-            for hero_widget in self._heroes_data:
-                if isinstance(hero_widget, MDHeroFrom) or issubclass(
-                    hero_widget.__class__, MDHeroFrom
-                ):
-                    if hero_widget.tag == name_hero:
-                        hero_from_widget.append(hero_widget)
-
-        return hero_from_widget
+        return [
+            hero
+            for name_hero in self.current_heroes
+            for hero in heroes
+            if hero.tag == name_hero
+        ]
 
     def on_current_hero(self, instance, value: str) -> None:
         """
@@ -289,34 +287,6 @@ class MDBaseScreenManager(ScreenManager):
             self.current_heroes = [value]
         else:
             self.current_heroes = []
-
-    def add_widget(self, widget, *args, **kwargs):
-        super().add_widget(widget, *args, **kwargs)
-        Clock.schedule_once(lambda x: self._create_heroes_data(widget))
-
-    # TODO: Add a method to delete an object from the attr:`_heroes_data`
-    #  collection when deleting an object using the `remove_widget` method.
-
-    def _create_heroes_data(self, widget):
-        def find_hero_widget(child_widget):
-            widget_hero = None
-
-            for w in child_widget.children:
-                if isinstance(w, MDHeroFrom) or issubclass(
-                    w.__class__, MDHeroFrom
-                ):
-                    self._heroes_data.append(w)
-                find_hero_widget(w)
-
-            return widget_hero
-
-        for child in widget.children:
-            if isinstance(child, MDHeroFrom) or issubclass(
-                child.__class__, MDHeroFrom
-            ):
-                self._heroes_data.append(child)
-            else:
-                find_hero_widget(child)
 
 
 class MDScreenManager(

@@ -30,13 +30,42 @@ Example command::
         ~/Projects/MyiOSApp
 
 This command will create a project in `~/Projects/MyiOSApp` using the default
-`master` branch of KivyMD and a generated Bundle ID (`com.example.myiosapp`).
+`master` branch of KivyMD, Kivy `>=3.0.0.dev0,<4`, and a generated Bundle ID
+(`com.example.myiosapp`).
 
 .. note::
     iOS builds require macOS with full Xcode installed, Xcode Command Line
     Tools configured, the iOS SDK installed, and `git` available on `PATH`.
     If `kivyforge` is not installed yet, either `uv` or `pipx` must be
     available.
+
+Specifying Kivy version
+-----------------------
+
+Use the `--kivy` option to set an exact Kivy version, a PEP 440 version
+specifier, or a full dependency requirement in `pyproject.toml`:
+
+Template command::
+
+    kivymd.create_ios_project \\
+        project_dir \\
+        --kivy version_or_specifier
+
+Example command (exact version)::
+
+    kivymd.create_ios_project \\
+        ~/Projects/MyiOSApp \\
+        --kivy 3.0.0.dev0
+
+Example command (version range)::
+
+    kivymd.create_ios_project \\
+        ~/Projects/MyiOSApp \\
+        --kivy ">=3.0.0.dev0,<4"
+
+If `--kivy` is omitted, `kivy>=3.0.0.dev0,<4` is written to
+`[project].dependencies`. Plain version values (for example, `3.0.0.dev0`) are
+automatically converted to `kivy==3.0.0.dev0`.
 
 Specifying KivyMD version or branch
 -----------------------------------
@@ -125,6 +154,11 @@ Required Arguments
 Optional arguments
 ------------------
 
+- --kivy
+  - Kivy version (for example, `3.0.0.dev0`), PEP 440 specifier (for example,
+    `">=3.0.0.dev0,<4"` or `"==2.3.1"`), or full dependency string (for
+    example, `"kivy>=3.0.0.dev0,<4"`). Defaults to `>=3.0.0.dev0,<4`
+
 - --kivymd
   - KivyMD version from PyPI (for example, `1.2.0`) or a GitHub branch name
     (for example, `master` or `fix/kivy-3.0-migration`). Defaults to `master`
@@ -156,6 +190,7 @@ from pathlib import Path
 from kivy.logger import Logger
 
 KIVYMD_REPO_URL = "https://github.com/kivymd/KivyMD.git"
+DEFAULT_KIVY_SPEC = ">=3.0.0.dev0,<4"
 DEFAULT_KIVYMD_REF = "master"
 
 
@@ -279,6 +314,23 @@ def make_bundle_id(project_name: str, org_prefix: str = "com.example") -> str:
     safe = re.sub(r"-+", "-", safe).strip("-")
 
     return f"{org_prefix}.{safe or 'app'}"
+
+
+def normalize_kivy_spec(raw: str) -> str:
+    """Normalize a Kivy version or PEP 440 specifier into a dependency string."""
+
+    spec = raw.strip()
+
+    if not spec:
+        return f"kivy{DEFAULT_KIVY_SPEC}"
+
+    if re.match(r"^kivy(?:\[|\s*[<>=!~]|$)", spec, re.IGNORECASE):
+        return spec
+
+    if spec[0] in "<>=!~":
+        return f"kivy{spec}"
+
+    return f"kivy=={spec}"
 
 
 def normalize_path(raw: str) -> Path:
@@ -495,11 +547,12 @@ def write_pyproject(
     extra_deps: list[str],
     wheels_has_files: bool,
     kivymd_spec: str,
+    kivy_spec: str = f"kivy{DEFAULT_KIVY_SPEC}",
 ) -> None:
     """Generate pyproject.toml."""
 
     deps = [
-        "kivy>=3.0.0.dev0,<4",
+        kivy_spec,
         "materialyoucolor>=3.0.3",
         "exceptiongroup",
         "asyncgui",
@@ -582,6 +635,15 @@ def parse_args() -> argparse.Namespace:
         help="Path to the project",
     )
     parser.add_argument(
+        "--kivy",
+        default=DEFAULT_KIVY_SPEC,
+        help=(
+            "Kivy version (e.g., 3.0.0.dev0), PEP 440 specifier "
+            "(e.g., '>=3.0.0.dev0,<4' or '==2.3.1'), or full dependency string. "
+            "Default: %(default)s"
+        ),
+    )
+    parser.add_argument(
         "--kivymd",
         default=DEFAULT_KIVYMD_REF,
         help=(
@@ -602,6 +664,7 @@ def main() -> None:
     args = parse_args()
 
     project_dir = normalize_path(args.project_dir)
+    kivy_spec = normalize_kivy_spec(args.kivy)
     kivymd_ref = args.kivymd.strip()
     extra_deps = args.extra_deps
 
@@ -611,6 +674,7 @@ def main() -> None:
     Logger.info(f"KivyMD: Project path: {project_dir}")
     Logger.info(f"KivyMD: Project name: {project_name}")
     Logger.info(f"KivyMD: Bundle ID: {bundle_id}")
+    Logger.info(f"KivyMD: Kivy specifier: {kivy_spec}")
     Logger.info(f"KivyMD: KivyMD (version/branch): {kivymd_ref}")
     Logger.info(
         f"KivyMD: Extra dependencies: "
@@ -649,6 +713,7 @@ def main() -> None:
         extra_deps,
         wheels_has_files,
         kivymd_spec,
+        kivy_spec,
     )
     write_main_py(project_dir)
 

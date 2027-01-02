@@ -7,6 +7,65 @@ Unreleased
 
        pip install https://github.com/kivymd/KivyMD/archive/master.zip
 
+**Fix bugs**
+
+- [`#1901`](https://github.com/kivymd/KivyMD/pull/1901) — `fix(dropdownmenu): count header height in the target menu height`
+- [`#1913`](https://github.com/kivymd/KivyMD/pull/1913) — `fix(ripple): pass the shader to Fbo() at creation (refs #1900)`
+- [`#1918`](https://github.com/kivymd/KivyMD/pull/1918) — `fix(behaviors): comment out IOSMetaball* imports to break circular import`
+- [`#1919`](https://github.com/kivymd/KivyMD/pull/1919) — `fix(factory): register missing iOS widgets (#1917)`
+- [`#1920`](https://github.com/kivymd/KivyMD/pull/1920) — `Keep merged metaballs aligned when the container moves`
+- [`#1921`](https://github.com/kivymd/KivyMD/pull/1921) — `Resume metaball updates on reattach`
+- [`#1922`](https://github.com/kivymd/KivyMD/pull/1922) — `Fix the error message for an invalid MDTimePicker mode`
+- [`#1923`](https://github.com/kivymd/KivyMD/pull/1923) — `transition: fix bugs with z-axis`
+- [`#1924`](https://github.com/kivymd/KivyMD/pull/1924) — `fix(tests): make the iOS glass tests pass on Linux and macOS`
+- [`#1925`](https://github.com/kivymd/KivyMD/pull/1925) — `fix(fitimage): show the shape in any property order`
+- [`#1926`](https://github.com/kivymd/KivyMD/pull/1926) — `fix(datatables): sort by the first column`
+- [`#1927`](https://github.com/kivymd/KivyMD/pull/1927) — `fix(filemanager): open images sorted by date or size`
+- [`#1928`](https://github.com/kivymd/KivyMD/pull/1928) — `fix(timepicker): show 12-hour values after set_time()`
+- [`#1929`](https://github.com/kivymd/KivyMD/pull/1929) — `chore(deps): require materialshapes 1.0, which works without Cairo`
+- [`#1931`](https://github.com/kivymd/KivyMD/pull/1931) — `fix(packaging): apps packaged with PyInstaller don't start`
+- [`#1932`](https://github.com/kivymd/KivyMD/pull/1932) — `fix(packaging): find the data files if the source path contains kivymd`
+- [`#1933`](https://github.com/kivymd/KivyMD/pull/1933) — `perf(ripple): create the FBO of a ripple when it starts`
+- [`#1934`](https://github.com/kivymd/KivyMD/pull/1934) — `perf(hover): leave out widgets that aren't under the mouse`
+- [`#1935`](https://github.com/kivymd/KivyMD/pull/1935) — `fix(expansionpanel): slide open, survive quick taps`
+- [`#1936`](https://github.com/kivymd/KivyMD/pull/1936) — `fix(slider): change the value once per tap, end where the finger is lifted`
+- [`#1937`](https://github.com/kivymd/KivyMD/pull/1937) — `fix(tooltip): open rich tooltips again`
+- [`#1938`](https://github.com/kivymd/KivyMD/pull/1938) — `fix(tab): let iOS tab bars switch tabs with Kivy 2.3.1`
+- [`#1939`](https://github.com/kivymd/KivyMD/pull/1939) — `fix(hover): let widgets react where they're visible, close stuck tooltips`
+- [`#1940`](https://github.com/kivymd/KivyMD/pull/1940) — `fix(scrollview): allow other scroll effects, repair pull to refresh`
+- [`#1941`](https://github.com/kivymd/KivyMD/pull/1941) — `fix(screen): let applications have their own BaseScreen again`
+- [`#1942`](https://github.com/kivymd/KivyMD/pull/1942) — `fix(appbar): change the color smoothly on theme switching`
+- [`#1943`](https://github.com/kivymd/KivyMD/pull/1943) — `fix(elevation): let shadows follow the corners of their widget`
+- [`#1944`](https://github.com/kivymd/KivyMD/pull/1944) — `fix(tests): run the checks that were skipped silently`
+- [`#1945`](https://github.com/kivymd/KivyMD/pull/1945) — `docs: repair the examples that don't start`
+- [`#1946`](https://github.com/kivymd/KivyMD/pull/1946) — `fix(tests): check the app bar colors without reading pixels`
+- [`#1947`](https://github.com/kivymd/KivyMD/pull/1947) — `fix(button): let extended FAB buttons have their own color`
+- [`#1948`](https://github.com/kivymd/KivyMD/pull/1948) — `fix(button): let extended FAB buttons follow quick taps`
+- [`#1949`](https://github.com/kivymd/KivyMD/pull/1949) — `fix(tooltip): close tooltips when the finger is lifted`
+- [`#1950`](https://github.com/kivymd/KivyMD/pull/1950) — `fix(slider): draw the step points where the handle stops`
+- [`#1951`](https://github.com/kivymd/KivyMD/pull/1951) — `fix(label): update the background when the radius changes`
+- [`#1952`](https://github.com/kivymd/KivyMD/pull/1952) — `fix(tab): keep the color of the active tab when the theme changes`
+- [`#1953`](https://github.com/kivymd/KivyMD/pull/1953) — `fix(behaviors): update the color of disabled widgets`
+- [`#1954`](https://github.com/kivymd/KivyMD/pull/1954) — `fix(sliverappbar): keep the color of the app bar when the theme changes`
+- [`#1955`](https://github.com/kivymd/KivyMD/pull/1955) — `fix(tooltip): keep a tooltip open when the mouse returns`
+- [`#1956`](https://github.com/kivymd/KivyMD/pull/1956) — `fix(theming): keep two colors right when the theme changes`
+- [`#1957`](https://github.com/kivymd/KivyMD/pull/1957) — `fix(slider): deactivate the handle as soon as the mouse leaves it`
+- [`#1958`](https://github.com/kivymd/KivyMD/pull/1958) — `fix(navigationrail): show the active item in every case`
+- [`#1959`](https://github.com/kivymd/KivyMD/pull/1959) — `fix(navigationrail): put the items where the anchor says`
+- [`#1960`](https://github.com/kivymd/KivyMD/pull/1960) — `fix(navigationrail): keep the active item active when it is tapped again`
+- [`#1964`](https://github.com/kivymd/KivyMD/pull/1964) — `fix(timepicker): keep the time passed to the constructor`
+- [`#1965`](https://github.com/kivymd/KivyMD/pull/1965) — `fix(tab): use anim_duration when switching tabs`
+- [`#1966`](https://github.com/kivymd/KivyMD/pull/1966) — `fix(tab): highlight the active tab of MDTabsSecondary`
+- [`#1967`](https://github.com/kivymd/KivyMD/pull/1967) — `fix(datepicker): show the name of the displayed month`
+- [`#1968`](https://github.com/kivymd/KivyMD/pull/1968) — `fix(menu): find the position again each time the menu is opened`
+- [`#1969`](https://github.com/kivymd/KivyMD/pull/1969) — `fix(navigationdrawer): keep one item selected`
+- [`#1970`](https://github.com/kivymd/KivyMD/pull/1970) — `fix(selectioncontrol): show the switch icon of the current state`
+- [`#1971`](https://github.com/kivymd/KivyMD/pull/1971) — `fix(chip): give the chip its own background color back`
+- [`#1975`](https://github.com/kivymd/KivyMD/pull/1975) — `fix(datepicker): show the date passed to the input picker`
+- [`#1976`](https://github.com/kivymd/KivyMD/pull/1976) — `fix(datatables): keep the checked rows right with pagination`
+- [`#1977`](https://github.com/kivymd/KivyMD/pull/1977) — `fix(datatables): show all rows without pagination`
+- [`#1978`](https://github.com/kivymd/KivyMD/pull/1978) — `fix(hero): animate heroes that were added after the start`
+
 **Issues closed**
 
 - [`#1891`](https://github.com/kivymd/KivyMD/issues/1891) — `fix(behaviors): resolve magic behavior effects on touch and MDIconButton`
@@ -26,6 +85,24 @@ Unreleased
 - [`#1853`](https://github.com/kivymd/KivyMD/issues/1853) — `MDTextField` hint and helper text doesn't update correctly while field is focused
 - [`#1852`](https://github.com/kivymd/KivyMD/issues/1852) — `MDTextField` breaks `MDTextFieldHintText` and `MDTextFieldHelperText` if `on_focus` is added to its class
 - [`#1848`](https://github.com/kivymd/KivyMD/issues/1848) — `MDFabBottomAppBarButton` does not appear correctly in Declarative Python Style
+- [`#1900`](https://github.com/kivymd/KivyMD/issues/1900) — MDIconButton tap crashes with SIGSEGV (addr 0x40) on Samsung A20s / Adreno 506 GL driver
+- [`#1917`](https://github.com/kivymd/KivyMD/issues/1917) — factory_registers.py misses several iOS widgets (IOSMetaballContainer, IOSTabBar*, IOSWheelPicker*)
+- [`#1915`](https://github.com/kivymd/KivyMD/issues/1915) — IOSMetaballContainer: removed from its parent and added back, the metaball loop never restarts (show/hide, TabbedPanel tab switch)
+- [`#1566`](https://github.com/kivymd/KivyMD/issues/1566) — Not possible to sort first column in MDDataTable
+- [`#1819`](https://github.com/kivymd/KivyMD/issues/1819) — MDDataTable sort_on method not working for first column
+- [`#1672`](https://github.com/kivymd/KivyMD/issues/1672) — MDFileManager sort_by function
+- [`#1842`](https://github.com/kivymd/KivyMD/issues/1842) — [CRITICAL] Master branch broken for Android/Windows due to MaterialShapes (Cairo) dependency
+- [`#1722`](https://github.com/kivymd/KivyMD/issues/1722) — setup.py omits assets when kivymd is in directory path
+- [`#1619`](https://github.com/kivymd/KivyMD/issues/1619) — hovering Effect is causing a major log
+- [`#1870`](https://github.com/kivymd/KivyMD/issues/1870) — MDNavigationDrawer: drawer height is not adjusted to its content when opened
+- [`#1793`](https://github.com/kivymd/KivyMD/issues/1793) — MDSlider on_value triggers at every step
+- [`#1902`](https://github.com/kivymd/KivyMD/issues/1902) — MDToolTip issue in the kv string
+- [`#1691`](https://github.com/kivymd/KivyMD/issues/1691) — MDSwiper not working
+- [`#1837`](https://github.com/kivymd/KivyMD/issues/1837) — Theme switching is not smooth
+- [`#807`](https://github.com/kivymd/KivyMD/issues/807) — MDTooltip on mobile devices can get permanently stuck on
+- [`#1679`](https://github.com/kivymd/KivyMD/issues/1679) — MDTabsPrimary switch animation duration hardcoded and impossible to disable
+- [`#1216`](https://github.com/kivymd/KivyMD/issues/1216) — MDDataTable row_num should be set to infinity when use_pagination is set to False
+- [`#1514`](https://github.com/kivymd/KivyMD/issues/1514) — Issues with reload MDHero
 
 **New features**
 

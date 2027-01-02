@@ -589,8 +589,9 @@ class TableData(RecycleView):
         data = []
         low = 0
         high = self.total_col_headings - 1
-        self.recycle_data = []
-        self.data_first_cells = []
+        # Filled at the end, since each change of a property is dispatched.
+        recycle_data = []
+        data_first_cells = []
 
         if self._row_data_parts:
             for row in self._row_data_parts[self._rows_number]:
@@ -633,19 +634,20 @@ class TableData(RecycleView):
                     # If x[0] == x[1] (the first cell of the row), etc.
                     if j % self.total_col_headings == 0:
                         r_data["text"] = str(x[0])
-                        self.data_first_cells.append(x[2][0])
+                        data_first_cells.append(x[2][0])
                     else:
                         r_data["text"] = str(x[0])
 
-                self.recycle_data.append(r_data)
+                recycle_data.append(r_data)
 
             if not self.table_header.column_data:
                 raise ValueError("Set value for column_data in class TableData")
 
-            if not self.data_first_cells:
-                self.data_first_cells.append(
-                    self.table_header.column_data[0][0]
-                )
+            if not data_first_cells:
+                data_first_cells.append(self.table_header.column_data[0][0])
+
+        self.data_first_cells = data_first_cells
+        self.recycle_data = recycle_data
 
     def set_text_from_of(self, direction: str) -> None:
         """Sets the text of the numbers of displayed pages in table."""
@@ -1812,7 +1814,8 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
 
     rows_num = NumericProperty(5)
     """
-    The number of rows displayed on one page of the table.
+    The number of rows displayed on one page of the table. If
+    :attr:`use_pagination` is `False`, the table shows all rows.
 
     .. image:: https://github.com/HeaTTheatR/KivyMD-data/raw/master/gallery/kivymddoc/data-tables-use-pagination-rows-num.png
         :align: center
@@ -2003,7 +2006,7 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
             self.header,
             row_data=self.row_data,
             check=self.check,
-            rows_num=self.rows_num,
+            rows_num=self._get_page_rows_num(),
             _parent=self,
         )
         self.register_event_type("on_row_press")
@@ -2282,6 +2285,10 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
 
         self.table_data.row_data = data
         self.row_data = data
+
+        if not self.use_pagination:
+            self.table_data.rows_num = self._get_page_rows_num()
+
         self.table_data.on_rows_num(self, self.table_data.rows_num)
 
         # Set cursors to 0.
@@ -2631,6 +2638,17 @@ class MDDataTable(ThemableBehavior, CommonElevationBehavior, AnchorLayout):
             on_dismiss=self.table_data.close_pagination_menu,
         )
         self.table_data.pagination_menu = pagination_menu
+
+    def _get_page_rows_num(self) -> int:
+        """
+        Returns the number of rows on one page. Without pagination, all rows
+        are on the same page.
+        """
+
+        if self.use_pagination:
+            return self.rows_num
+
+        return max(self.rows_num, len(self.row_data))
 
     def _scroll_with_header(self, instance, value):
         self.header.scroll_x = value

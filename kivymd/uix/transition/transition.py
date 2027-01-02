@@ -100,6 +100,9 @@ class MDTransitionBase(TransitionBase):
     #     'kivymd': <kivymd.uix.fitimage.fitimage.FitImage object>,
     # }
     _hero_from_widget_children = DictProperty()
+    # List of `(hero_from_widget, hero_widget)` for the heroes that take part
+    # in the current transition.
+    _flying_heroes = ()
 
     def start(self, instance_screen_manager: MDScreenManager) -> None:
         super().start(instance_screen_manager)
@@ -111,91 +114,77 @@ class MDTransitionBase(TransitionBase):
     def animated_hero_in(self) -> None:
         """Animates the flight of heroes from screen **A** to screen **B**."""
 
-        if self.manager._heroes_data and self.manager.current_heroes:
-            for hero_from_widget in self.manager.get_hero_from_widget():
-                for heroes_tag in self.manager.current_heroes:
-                    if heroes_tag == hero_from_widget.tag:
-                        self._check_widget_properties(hero_from_widget)
+        self._flying_heroes = []
 
-                        # Get child widget of the 'MDHeroFrom' container.
-                        hero_widget = hero_from_widget.children[0]
-                        self._hero_from_widget_children[
-                            hero_from_widget.tag
-                        ] = hero_widget
+        if not self.manager.current_heroes:
+            return
 
-                        # Removing the child widget from the 'MDHeroFrom'
-                        # container.
-                        hero_from_widget.remove_widget(hero_widget)
+        for hero_from_widget in self.manager.get_hero_from_widget():
+            self._check_widget_properties(hero_from_widget)
 
-                        # We set the size, position of the child widget of the
-                        # 'MDHeroFrom' container and add this widget to the
-                        # root window.
-                        hero_widget.pos = self.screen_out.to_widget(
-                            *hero_from_widget.to_window(*hero_from_widget.pos)
-                        )
-                        hero_widget.size = hero_from_widget.size
-                        self.manager.get_root_window().add_widget(hero_widget)
+            # Get child widget of the 'MDHeroFrom' container.
+            hero_widget = hero_from_widget.children[0]
+            self._hero_from_widget_children[hero_from_widget.tag] = hero_widget
+            self._flying_heroes.append((hero_from_widget, hero_widget))
 
-                        # Animating widgets added to the root window.
-                        if self.screen_in.heroes_to:
-                            for hero_to_widget in self.screen_in.heroes_to:
-                                self._check_hero_to_widget_tag(
-                                    hero_to_widget, hero_from_widget
-                                )
-                                if hero_to_widget.tag == heroes_tag:
-                                    Animation(
-                                        size=hero_to_widget.size,
-                                        d=self.duration,
-                                        pos=hero_to_widget.pos,
-                                    ).start(hero_widget)
-                                    hero_from_widget.dispatch(
-                                        "on_transform_in",
-                                        hero_widget,
-                                        self.duration,
-                                    )
+            # Removing the child widget from the 'MDHeroFrom' container.
+            hero_from_widget.remove_widget(hero_widget)
+
+            # We set the size, position of the child widget of the
+            # 'MDHeroFrom' container and add this widget to the root window.
+            hero_widget.pos = self.screen_out.to_widget(
+                *hero_from_widget.to_window(*hero_from_widget.pos)
+            )
+            hero_widget.size = hero_from_widget.size
+            self.manager.get_root_window().add_widget(hero_widget)
+
+            # Animating widgets added to the root window.
+            for hero_to_widget in self.screen_in.heroes_to:
+                self._check_hero_to_widget_tag(hero_to_widget, hero_from_widget)
+
+                if hero_to_widget.tag == hero_from_widget.tag:
+                    Animation(
+                        size=hero_to_widget.size,
+                        d=self.duration,
+                        pos=hero_to_widget.pos,
+                    ).start(hero_widget)
+                    hero_from_widget.dispatch(
+                        "on_transform_in", hero_widget, self.duration
+                    )
 
     def animated_hero_out(self) -> None:
         """Animates the flight of heroes from screen **B** to screen **A**."""
 
-        if (
-            self.manager._heroes_data
-            and self.manager.current_heroes
-            and self.screen_out.heroes_to
-        ):
-            for heroes_tag in self.manager.current_heroes:
-                for hero_to_widget in self.screen_out.heroes_to:
-                    if hero_to_widget.tag == heroes_tag:
-                        hero_from_children = self._hero_from_widget_children[
-                            heroes_tag
-                        ]
-                        hero_to_widget.remove_widget(hero_from_children)
-                        self.manager.get_root_window().add_widget(
-                            hero_from_children
-                        )
+        self._flying_heroes = []
 
-                        for (
-                            hero_from_widget
-                        ) in self.manager.get_hero_from_widget():
-                            hero_from_widget.dispatch(
-                                "on_transform_out",
-                                self._hero_from_widget_children[
-                                    hero_from_widget.tag
-                                ],
-                                self.duration,
-                            )
-                            Animation(
-                                pos=self.screen_in.to_widget(
-                                    *hero_from_widget.to_window(
-                                        *hero_from_widget.pos
-                                    )
-                                ),
-                                size=hero_from_widget.size,
-                                d=self.duration,
-                            ).start(
-                                self._hero_from_widget_children[
-                                    hero_from_widget.tag
-                                ]
-                            )
+        if not self.manager.current_heroes or not self.screen_out.heroes_to:
+            return
+
+        for hero_from_widget in self.manager.get_hero_from_widget():
+            hero_widget = self._hero_from_widget_children.get(
+                hero_from_widget.tag
+            )
+
+            for hero_to_widget in self.screen_out.heroes_to:
+                if (
+                    hero_to_widget.tag != hero_from_widget.tag
+                    or hero_widget not in hero_to_widget.children
+                ):
+                    continue
+
+                self._flying_heroes.append((hero_from_widget, hero_widget))
+                hero_to_widget.remove_widget(hero_widget)
+                self.manager.get_root_window().add_widget(hero_widget)
+                hero_from_widget.dispatch(
+                    "on_transform_out", hero_widget, self.duration
+                )
+                Animation(
+                    pos=self.screen_in.to_widget(
+                        *hero_from_widget.to_window(*hero_from_widget.pos)
+                    ),
+                    size=hero_from_widget.size,
+                    d=self.duration,
+                ).start(hero_widget)
 
     def on_complete(self) -> None:
         """
@@ -205,29 +194,35 @@ class MDTransitionBase(TransitionBase):
 
         super().on_complete()
 
-        if self.manager._heroes_data and self.manager.current_heroes:
-            for hero_from_widget in self.manager.get_hero_from_widget():
-                for heroes_tag in self.manager.current_heroes:
-                    if heroes_tag == hero_from_widget.tag:
-                        hero_from_children = self._hero_from_widget_children[
-                            heroes_tag
-                        ]
-                        self.manager.get_root_window().remove_widget(
-                            hero_from_children
-                        )
+        for hero_from_widget, hero_widget in self._flying_heroes:
+            self.manager.get_root_window().remove_widget(hero_widget)
 
-                        # Adding a child widget from the 'MDHeraFrom' container
-                        # to the 'MDHeroTo' container.
-                        if self._direction == "in":
-                            for hero_to_widget in self.screen_in.heroes_to:
-                                if hero_to_widget.tag == heroes_tag:
-                                    hero_to_widget.add_widget(
-                                        hero_from_children
-                                    )
-                        # Restores the child widget for the 'MDHeraFrom'
-                        # container.
-                        elif self._direction == "out":
-                            hero_from_widget.add_widget(hero_from_children)
+            # Adding a child widget from the 'MDHeraFrom' container to the
+            # 'MDHeroTo' container.
+            if self._direction == "in":
+                for hero_to_widget in self.screen_in.heroes_to:
+                    if hero_to_widget.tag == hero_from_widget.tag:
+                        hero_to_widget.add_widget(hero_widget)
+            # Restores the child widget for the 'MDHeraFrom' container. If the
+            # container was created again in the meantime, it already has one.
+            elif not hero_from_widget.children:
+                hero_from_widget.add_widget(hero_widget)
+
+        self._flying_heroes = []
+
+        # Removes the heroes that couldn't fly back, because their
+        # 'MDHeroFrom' container was removed in the meantime.
+        if self._direction == "out" and self.manager.current_heroes:
+            for hero_to_widget in self.screen_out.heroes_to:
+                hero_widget = self._hero_from_widget_children.get(
+                    hero_to_widget.tag
+                )
+
+                if (
+                    hero_to_widget.tag in self.manager.current_heroes
+                    and hero_widget in hero_to_widget.children
+                ):
+                    hero_to_widget.remove_widget(hero_widget)
 
         if self._direction == "out":
             self._direction = "in"

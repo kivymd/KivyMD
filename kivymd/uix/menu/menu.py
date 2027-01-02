@@ -1543,6 +1543,7 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
         Window.bind(
             on_resize=self._remove_menu,
             on_maximize=self._remove_menu,
@@ -1633,6 +1634,7 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
         """
 
         self.target_height = self.header_cls.height if self.header_cls else 0
+
         for item in self.menu.data:
             self.target_height += item.get("height", self.min_height)
 
@@ -1867,16 +1869,21 @@ class MDDropdownMenu(MotionDropDownMenuBehavior, StencilBehavior, MDCard):
     def on_touch_down(self, touch):
         if not self.menu.collide_point(*touch.pos):
             self.dispatch("on_dismiss")
+
             return True
+
         super().on_touch_down(touch)
+
         return True
 
     def on_touch_move(self, touch):
         super().on_touch_move(touch)
+
         return True
 
     def on_touch_up(self, touch):
         super().on_touch_up(touch)
+
         return True
 
     def dismiss(self, *args) -> None:
@@ -1916,6 +1923,7 @@ class IOSDropdownMenu(IOSGlassBehavior, IOSButtonBehavior, MDDropdownMenu):
 
     def open(self) -> None:
         super().open()
+
         Clock.schedule_once(lambda dt: self._setup_glass_fbo(), 0)
 
 
@@ -1933,6 +1941,7 @@ if __name__ == "__main__":
 
         def __init__(self, **kwargs):
             super().__init__(**kwargs)
+
             self.screen = MDScreen(md_bg_color=self.theme_cls.backgroundColor)
             self.menu_items = [{"text": f"Item {i}"} for i in range(55)]
 
